@@ -17,6 +17,7 @@ fi
 
 # shellcheck source=/dev/null
 source "${CONFIG_FILE}"
+BENCHMARK_CPU_CORES="${BENCHMARK_PROFILE_CPUS:-${BENCHMARK_CPU_CORES:-}}"
 
 if [ -z "${SYSBENCH_THREADS:-}" ]; then
     SYSBENCH_THREADS=$(nproc)
@@ -26,9 +27,21 @@ fi
 CPU_PREFIX=()
 if [ -n "${BENCHMARK_CPU_CORES:-}" ]; then
     command -v taskset >/dev/null || { echo "ERROR: taskset missing" >&2; exit 1; }
-    taskset -c "${BENCHMARK_CPU_CORES}" true || { echo "ERROR: invalid CPU affinity" >&2; exit 1; }
     CPU_PREFIX=(taskset -c "${BENCHMARK_CPU_CORES}")
 fi
+
+# Linux may silently intersect a requested affinity with a container's cpuset.
+cpu_list_count() {
+    local list="$1" item first last count=0
+    local -a items
+    IFS=, read -ra items <<< "$list"
+    for item in "${items[@]}"; do
+        first="${item%-*}"
+        last="${item#*-}"
+        count=$((count + last - first + 1))
+    done
+    echo "$count"
+}
 
 
 
@@ -77,14 +90,36 @@ parse_benchmark_args() {
 start_benchmark() {
     local kind="$1"
     require_command "$2"
-    require_command git
+    if (( ${#CPU_PREFIX[@]} )); then
+        EFFECTIVE_CPU_CORES=$("${CPU_PREFIX[@]}" awk '/^Cpus_allowed_list:/ {print $2}' /proc/self/status)
+    fi
+    if [[ -n "${BENCHMARK_ENVIRONMENT:-}" ]]; then
+        if [[ $(cpu_list_count "${EFFECTIVE_CPU_CORES:-}") -ne 4 ]]; then
+            log "ERROR: Requested $BENCHMARK_CPU_CORES but got ${EFFECTIVE_CPU_CORES:-none}"
+            exit 1
+        fi
+        case "$BENCHMARK_ENVIRONMENT" in
+            Docker|DOK)
+                local inherited
+                inherited=$(awk '/^Cpus_allowed_list:/ {print $2}' /proc/self/status)
+                if [[ "$inherited" != "$EFFECTIVE_CPU_CORES" ]]; then
+                    log "ERROR: Start the container with --cpuset-cpus=$BENCHMARK_CPU_CORES (got $inherited)"
+                    exit 1
+                fi
+                ;;
+        esac
+        kind+="-$BENCHMARK_ENVIRONMENT-$BENCHMARK_CORE_TYPE"
+    fi
+    if [[ "${BENCHMARK_LOCAL_ONLY:-0}" != 1 ]]; then require_command git; fi
     init_experiment "${kind}${LABEL:+-${LABEL}}"
     collect_system_info
     write_metadata
+    "$2" --version > "${RUN_DIR}/system_info/tool_version.txt" 2>&1 || true
 }
 
 finish_benchmark() {
-    upload_to_github
+    touch "${RUN_DIR}/COMPLETE"
+    if [[ "${BENCHMARK_LOCAL_ONLY:-0}" != 1 ]]; then upload_to_github; fi
     log "Benchmark complete: ${RUN_DIR}"
 }
 
@@ -172,6 +207,13 @@ collect_system_info() {
 
 
     lscpu > "${info_dir}/cpu_info.txt" 2>&1
+    lscpu -e > "${info_dir}/cpu_topology.txt" 2>&1 || true
+    cat /proc/self/cgroup > "${info_dir}/cgroup_membership.txt"
+    for setting in cpuset.cpus.effective cpu.max memory.max memory.swap.max; do
+        if [[ -r "/sys/fs/cgroup/$setting" ]]; then
+            printf '%s: %s\n' "$setting" "$(cat "/sys/fs/cgroup/$setting")"
+        fi
+    done > "${info_dir}/cgroup_limits.txt"
 
 
     {
@@ -190,7 +232,7 @@ collect_system_info() {
 
         echo
         echo "===== lsblk ====="
-        lsblk
+        lsblk || true
     } > "${info_dir}/disk_info.txt" 2>&1
 
 
@@ -261,12 +303,16 @@ collect_system_info() {
 
 write_metadata() {
     cat > "${RUN_DIR}/metadata.txt" <<EOF
-実行日時       : ${TIMESTAMP}
+実行日時       : $(date -Iseconds)
 ホスト名       : $(hostname)
 実行ユーザー   : $(whoami)
 ラベル         : ${LABEL:-なし}
 CPUスレッド数  : ${SYSBENCH_THREADS}
 CPU affinity   : ${BENCHMARK_CPU_CORES:-none}
+Effective CPUs : ${EFFECTIVE_CPU_CORES:-unrestricted}
+Environment    : ${BENCHMARK_ENVIRONMENT:-unspecified}
+Core type      : ${BENCHMARK_CORE_TYPE:-unspecified}
+Host CPU IDs   : ${BENCHMARK_HOST_CPUS:-unspecified}
 実行回数       : ${BENCHMARK_RUNS}
 
 [sysbench]
@@ -277,6 +323,7 @@ Memory size    : ${SYSBENCH_MEMORY_TOTAL_SIZE}
 [fio]
 Size           : ${FIO_SIZE}
 Runtime        : ${FIO_RUNTIME}
+Work directory : ${FIO_WORK_DIR:-inside result directory}
 
 [iperf3]
 Server         : ${IPERF_SERVER_IP}

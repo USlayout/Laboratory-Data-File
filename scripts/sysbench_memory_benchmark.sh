@@ -15,6 +15,7 @@ echo "Running sysbench memory WRITE..."
     --memory-total-size="${SYSBENCH_MEMORY_TOTAL_SIZE}" \
     --memory-oper=write \
     --threads="${SYSBENCH_THREADS}" \
+    --time=0 \
     run \
     > "${OUT_DIR}/memory/sysbench_memory_write.txt" 2>&1
 
@@ -26,6 +27,7 @@ echo "Running sysbench memory READ..."
     --memory-total-size="${SYSBENCH_MEMORY_TOTAL_SIZE}" \
     --memory-oper=read \
     --threads="${SYSBENCH_THREADS}" \
+    --time=0 \
     run \
     > "${OUT_DIR}/memory/sysbench_memory_read.txt" 2>&1
 

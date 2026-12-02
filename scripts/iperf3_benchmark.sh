@@ -11,7 +11,20 @@ for value in "${IPERF_INTERVAL_SECONDS}" "${IPERF_RETRIES}" "${IPERF_RETRY_INTER
         exit 1
     fi
 done
+require_command python3
 start_benchmark iperf3 iperf3
+
+validate_iperf_json() {
+    python3 - "$1" <<'PY'
+import json
+import sys
+
+with open(sys.argv[1], encoding="utf-8") as result:
+    data = json.load(result)
+if data.get("error") or not data.get("end"):
+    sys.exit(data.get("error") or "iperf3 JSON has no end summary")
+PY
+}
 
 # 接続確認も測定自体で行う。失敗した試行は別名で保存する。
 run_iperf() {
@@ -23,7 +36,8 @@ run_iperf() {
         log "iperf3 ${protocol}: run ${RUN_NUMBER}/${BENCHMARK_RUNS}, attempt ${attempt}"
         if "${CPU_PREFIX[@]}" iperf3 -c "${IPERF_SERVER_IP}" \
             -t "${IPERF_DURATION}" -J "$@" \
-            > "${result}.attempt${attempt}.json" 2> "${result}.attempt${attempt}.stderr"; then
+            > "${result}.attempt${attempt}.json" 2> "${result}.attempt${attempt}.stderr" &&
+            validate_iperf_json "${result}.attempt${attempt}.json" 2>> "${result}.attempt${attempt}.stderr"; then
             mv "${result}.attempt${attempt}.json" "${result}.json"
             return 0
         fi
