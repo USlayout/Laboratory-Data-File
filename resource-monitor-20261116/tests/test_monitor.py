@@ -2,6 +2,7 @@ import importlib.util
 import json
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 import tempfile
 import threading
@@ -14,6 +15,7 @@ from http.server import HTTPServer
 spec = importlib.util.spec_from_file_location("monitor", Path(__file__).parents[1] / "monitor.py")
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
+sys.path.insert(0, str(Path(__file__).parents[1]))
 
 
 class MonitorTest(unittest.TestCase):
@@ -65,7 +67,7 @@ class MonitorTest(unittest.TestCase):
         with patch.object(m.time, "monotonic", return_value=102):
             first = monitor.sample()
         self.assertEqual(first["power"][0]["watts"], 1.0)
-        with patch.object(m.time, "monotonic", return_value=103):
+        with patch.object(m.time, "monotonic", return_value=102.5):
             self.assertIs(first, monitor.sample())
         with patch.object(m.time, "monotonic", return_value=200):
             self.assertIsNone(monitor.sample()["power"][0]["watts"])

@@ -7,9 +7,15 @@
 :root{color-scheme:dark;--bg:#0d1218;--panel:#141d27;--line:#293544;--text:#e4edf6;--muted:#94a8bc;--p:#69dfb0;--e:#7cb9ff;--sys:#e9ba68;--wait:#cb8bdf}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px system-ui,sans-serif}main{max-width:1240px;margin:auto;padding:32px 24px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:24px}h1{font-size:24px;margin:0 0 6px;letter-spacing:-.7px}h1 span{color:var(--p)}p{margin:0;color:var(--muted);line-height:1.6}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap}button,select{background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:8px;font:inherit}button{cursor:pointer}.status{font-size:12px;color:var(--p)}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}.card,section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px}.eyebrow{font-size:11px;letter-spacing:1.6px;color:var(--muted)}.big{font:32px ui-monospace,monospace;margin:10px 0}.sub{font-size:12px;color:var(--muted)}section{margin-bottom:14px}h2{margin:0;font-size:15px}h2 small{font-size:12px;font-weight:400;color:var(--muted);margin-left:12px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.badge{color:var(--p);font:12px ui-monospace,monospace}.ecores .badge{color:var(--e)}.cores{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 32px}.core{display:flex;align-items:center;gap:10px;font:12px ui-monospace,monospace}.cpu-label{width:56px;flex-shrink:0;color:var(--muted)}.track{height:15px;background:#090e14;border-radius:3px;overflow:hidden;display:flex;flex:1}.bar{height:100%;background:var(--p)}.ecores .user{background:var(--e)}.bar.system{background:var(--sys)}.bar.wait{background:var(--wait)}.pct{width:54px;text-align:right;font-variant-numeric:tabular-nums}.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:12px 0 20px}.legend i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px}.lower{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sensor{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.sensor:last-child{border-bottom:0}.sensor span{color:var(--muted)}.sensor strong{white-space:nowrap;font:14px ui-monospace,monospace}.note{font-size:12px;margin-top:12px}.memtrack{height:5px;background:#090e14;border-radius:2px;margin:12px 0}.memtrack div{height:100%;background:var(--e);width:0}footer{font-size:11px;color:var(--muted);margin-top:20px;line-height:1.8}[hidden]{display:none!important}@media(min-width:1000px){.cores{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:650px){main{padding:20px 14px}header{align-items:flex-start;flex-direction:column}.summary,.lower{grid-template-columns:1fr}.cores{grid-template-columns:1fr}.big{font-size:28px}.card,section{padding:16px}}
 input{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:8px;font:inherit;min-width:0}input[type=search]{width:220px}.process-head{gap:16px;flex-wrap:wrap}.process-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.table-scroll{overflow:auto;max-height:480px;margin-top:16px}table{width:100%;border-collapse:collapse;font:12px ui-monospace,monospace;white-space:nowrap}th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{position:sticky;top:0;background:#1d2c39;color:var(--muted);font-size:11px;z-index:1}td:nth-child(2),td:last-child,th:nth-child(2),th:last-child{text-align:left}td:last-child{max-width:270px;overflow:hidden;text-overflow:ellipsis}tbody tr:hover{background:#1b2b38}.hot{color:var(--p)}.pager{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:14px}.pager button:disabled{opacity:.35;cursor:default}.sensor span{overflow-wrap:anywhere}.process-tools label{display:flex;gap:6px;align-items:center}.process-note{margin-bottom:4px}@media(max-width:650px){input[type=search]{width:100%}.process-tools{width:100%}.process-tools label{flex-wrap:wrap}}
+.record-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.record-tools input{width:230px}.record-tools .primary{border-color:var(--p);color:var(--p)}.record-tools a{color:var(--p);border:1px solid var(--line);padding:8px 12px;border-radius:6px;text-decoration:none}button:disabled{opacity:.4;cursor:default}.clock{width:66px;text-align:right;color:var(--muted);font-size:11px;flex-shrink:0}.record-status{margin-top:12px;overflow-wrap:anywhere}
 </style>
 <main>
-<header><div><h1><span>▥</span> Core / resource monitor</h1><p id="machine">Ubuntu · 接続中…</p></div><div class="controls"><span class="status" id="status" role="status">接続中</span><label class="sub">更新 <select id="interval" aria-label="更新間隔"><option value="2">2秒</option><option value="5">5秒</option><option value="10">10秒</option></select></label><button id="pause">一時停止</button></div></header>
+<header><div><h1><span>▥</span> Core / resource monitor</h1><p id="machine">Ubuntu · 接続中…</p></div><div class="controls"><span class="status" id="status" role="status">接続中</span><label class="sub">更新 <select id="interval" aria-label="更新間隔"><option value="1">1秒</option><option value="2">2秒</option><option value="5">5秒</option><option value="10">10秒</option></select></label><button id="pause">表示を一時停止</button></div></header>
+<section aria-labelledby="record-heading"><div class="section-head"><h2 id="record-heading">計測の記録 <small>1秒間隔 / CSV ZIP</small></h2><span class="badge" id="record-state">未記録</span></div>
+ <div class="record-tools"><input id="target-pids" type="text" placeholder="測定対象PID（例: 1234,5678）" aria-label="測定対象PID"><button id="record-start" class="primary">スタート</button><button id="record-stop" disabled>ストップ</button><a id="record-download" href="/api/recording/download" download hidden>ZIPをダウンロード</a></div>
+ <p class="note">全体・各CPUの使用率とクロック、温度、負荷、プロセス、電力を保存。対象PIDを入力すると、それ以外のCPU負荷も推定します（子プロセスは個別指定）。記録中はタブを閉じても収集を継続します。</p>
+ <p class="sub record-status" id="record-status" role="status">スタートで記録開始。ストップ後にダウンロードできます。</p><p class="sub" id="record-background">バックグラウンドCPU: 対象PID未指定</p>
+</section>
 <div class="summary"><div class="card"><div class="eyebrow">CPU / ALL LOGICAL CPUS</div><div class="big" id="cpu">— %</div><div class="sub" id="cpu-detail">計測待ち</div></div><div class="card"><div class="eyebrow">MEMORY / USED</div><div class="big" id="memory">— GiB</div><div class="memtrack"><div id="memfill"></div></div><div class="sub" id="memory-detail">使用量 = 総量 − 利用可能量</div></div><div class="card"><div class="eyebrow">SWAP / USED</div><div class="big" id="swap">— GiB</div><div class="sub" id="swap-detail">計測待ち</div></div></div>
 <section id="P"><div class="section-head"><h2>Pコア <small>Performance</small></h2><span class="badge"></span></div><div class="cores"></div></section>
 <section id="E" class="ecores"><div class="section-head"><h2>Eコア <small>Efficiency</small></h2><span class="badge"></span></div><div class="cores"></div></section>
@@ -28,7 +34,7 @@ input{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:
  <div class="pager"><span class="sub" id="process-page" role="status">計測待ち</span><div><button id="process-prev" aria-label="プロセスの前ページ">← 前</button> <button id="process-next" aria-label="プロセスの次ページ">次 →</button></div></div>
 </section>
 <div class="lower"><section><h2>温度 <small>Hardware sensors</small></h2><p class="note">Package → P → Eの順。Coreは物理コアIDで欠番があります。対応が分かる場合は論理CPU番号も表示します。</p><div id="temperatures"></div></section><section><h2>消費電力 <small>RAPL / hwmon</small></h2><div id="power"></div><p class="note">CPUパッケージ・各ドメインなどの計測値です。項目は重複するため合算しません。PC全体の壁コンセント電力とは異なります。</p></section></div>
-<footer id="info">標準ライブラリのみ · 外部通信なし · 履歴保存なし · 非表示タブでは取得停止</footer>
+<footer id="info">標準ライブラリのみ · 記録はUbuntu側へ保存 · 非表示タブでは画面更新停止</footer>
 </main>
 <script>
 'use strict';
@@ -36,6 +42,46 @@ const $=id=>document.getElementById(id);
 const gib=n=>(n/1073741824).toFixed(2);
 const pct=n=>n==null?'—':n.toFixed(1);
 let timer, paused=false, busy=false, rows=new Map(), signature='', minimum=0;
+let recordBusy=false,recordState='idle',recordTimer;
+async function checkRecording(){
+ clearTimeout(recordTimer);
+ if(document.hidden||!paused||!['recording','stopping'].includes(recordState))return;
+ try{const response=await fetch('/api/recording',{signal:AbortSignal.timeout(5000)});if(!response.ok)throw new Error('HTTP '+response.status);renderRecording(await response.json())}
+ catch{recordTimer=setTimeout(checkRecording,1000)}
+}
+function renderRecording(r){
+ if(!r)return;
+ recordState=r.state;clearTimeout(recordTimer);
+ const active=r.state==='recording'||r.state==='stopping';
+ const labels={idle:'未記録',recording:'記録中',stopping:'ZIP準備中',ready:'ダウンロード可能',error:'記録エラー'};
+ text('record-state',labels[r.state]||r.state);
+ $('record-start').disabled=active||recordBusy;$('record-stop').disabled=r.state!=='recording'||recordBusy;$('target-pids').disabled=active||recordBusy;
+ $('record-download').hidden=!r.download_url;
+ const reason=r.stop_reason==='size_limit'?' · 保存量の上限で自動停止':'';
+ text('record-status',`${r.samples}サンプル · ${(r.bytes/1048576).toFixed(2)} MiB · 欠測間隔 ${r.missed_intervals}回`+(r.started_utc?' · 開始 '+new Date(r.started_utc).toLocaleString():'')+reason+(r.error?' · '+r.error:''));
+ text('record-background',r.target_pids.length?`バックグラウンドCPU（推定・全CPU基準）: ${r.background_cpu_percent==null?'計測待ち / 対象PIDの終了・取得不可':r.background_cpu_percent.toFixed(1)+'%'} · 対象PID ${r.target_pids.join(',')}`:'バックグラウンドCPU: 対象PID未指定（全体CPU・load average・プロセス別負荷は保存）');
+ if(active&&paused&&!document.hidden)recordTimer=setTimeout(checkRecording,1000);
+}
+async function recordAction(action){
+ if(recordBusy)return;
+ recordBusy=true;$('record-start').disabled=true;$('record-stop').disabled=true;
+ try{
+  let pids=[];
+  if(action==='start'){
+   const value=$('target-pids').value.trim();
+   if(value&&!/^\d+(?:[\s,]+\d+)*$/.test(value))throw new Error('対象PIDは半角数字をカンマか空白で区切ってください。');
+   pids=value?value.split(/[\s,]+/).map(Number):[];
+  }
+  const response=await fetch('/api/recording/'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target_pids:pids}),signal:AbortSignal.timeout(15000)});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'記録操作に失敗しました');
+  recordBusy=false;renderRecording(data);
+ }catch(error){
+  recordBusy=false;
+  try{const response=await fetch('/api/recording',{signal:AbortSignal.timeout(5000)});if(response.ok)renderRecording(await response.json())}catch{}
+  text('record-status',error.message);
+ }
+ if(!paused&&!document.hidden)update();
+}
 let processData={enabled:true,items:[],total:0,running:0,unreadable:0},processPage=0,processRows=[];
 const compactBytes=n=>n>=1073741824?(n/1073741824).toFixed(2)+'G':n>=1048576?(n/1048576).toFixed(1)+'M':Math.round(n/1024)+'K';
 function duration(seconds){const minutes=Math.floor(seconds/60);return minutes+':'+(seconds%60).toFixed(1).padStart(4,'0')}
@@ -72,11 +118,12 @@ function coreRows(cores){
     const track=document.createElement('div');track.className='track';
     const bars=['user','system','wait'].map(kind=>{const b=document.createElement('div');b.className='bar '+kind;track.append(b);return b});
     const value=document.createElement('span');value.className='pct';
-    row.append(label,track,value);container.append(row);rows.set(c.id,{bars,value});
+    const clock=document.createElement('span');clock.className='clock';
+    row.append(label,track,value,clock);container.append(row);rows.set(c.id,{bars,value,clock});
    }
   }
  }
- for(const c of cores){const r=rows.get(c.id);['user','system','wait'].forEach((key,i)=>r.bars[i].style.width=c[key]+'%');r.value.textContent=pct(c.usage)+'%'}
+ for(const c of cores){const r=rows.get(c.id);['user','system','wait'].forEach((key,i)=>r.bars[i].style.width=c[key]+'%');r.value.textContent=pct(c.usage)+'%';r.clock.textContent=c.mhz==null?'— MHz':Math.round(c.mhz)+' MHz';r.clock.title=c.frequency_source||'クロック取得不可'}
 }
 function sensors(id,items,key,unit,empty){
  const container=$(id);container.replaceChildren();
@@ -92,23 +139,26 @@ async function update(){
   if(!response.ok)throw new Error('HTTP '+response.status);
   const d=await response.json();minimum=d.interval;
   text('machine',d.hostname+' · '+d.model);
-  text('cpu',pct(d.cpu.usage)+' %');text('cpu-detail',d.cores.length+' logical CPUs · I/O wait '+pct(d.cpu.wait)+'%');
+  text('cpu',pct(d.cpu.usage)+' %');text('cpu-detail',d.cores.length+' logical CPUs · I/O wait '+pct(d.cpu.wait)+'% · load '+(d.load.one==null?'—':d.load.one.toFixed(2)));
   const m=d.memory;text('memory',gib(m.used)+' GiB');text('memory-detail',gib(m.used)+' / '+gib(m.total)+' GiB · 利用可能 '+gib(m.available)+' GiB');$('memfill').style.width=(m.total?100*m.used/m.total:0)+'%';
   text('swap',gib(m.swap_used)+' GiB');text('swap-detail',m.swap_total?gib(m.swap_total)+' GiB 中':'Swapなし');
   coreRows(d.cores);sensors('temperatures',d.temperatures,'celsius','°C','取得可能な温度センサーがありません。');sensors('power',d.power,'watts','W','取得可能な電力センサーがありません。RAPL対応・読み取り権限を確認してください。');
   processData=d.processes;renderProcesses();
+  renderRecording(d.recording);
   text('status','● '+new Date(d.timestamp*1000).toLocaleTimeString()+' 更新');$('status').style.color='var(--p)';
-  text('info',`標準ライブラリのみ · 履歴保存なし · 分類: ${d.classification} · 最小計測間隔 ${d.interval}秒 · 非表示タブでは取得停止`);
+  text('info',`標準ライブラリのみ · 記録中は1秒ごとにUbuntuへ保存 · 分類: ${d.classification} · 表示の最小計測間隔 ${d.interval}秒 · 非表示タブでは画面更新停止`);
  }catch(error){text('status','接続エラー · 再接続待ち');$('status').style.color='var(--sys)'}
  finally{busy=false;schedule()}
 }
 $('interval').addEventListener('change',schedule);
-$('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'再開':'一時停止';clearTimeout(timer);if(paused)text('status','一時停止');else update()});
-document.addEventListener('visibilitychange',()=>{clearTimeout(timer);if(!document.hidden)update()});
+$('pause').addEventListener('click',()=>{paused=!paused;$('pause').textContent=paused?'表示を再開':'表示を一時停止';clearTimeout(timer);if(paused){text('status','表示のみ一時停止（記録は継続）');checkRecording()}else{clearTimeout(recordTimer);update()}});
+document.addEventListener('visibilitychange',()=>{clearTimeout(timer);clearTimeout(recordTimer);if(!document.hidden){update();checkRecording()}});
 $('process-search').addEventListener('input',()=>{processPage=0;renderProcesses()});
 for(const id of ['process-sort','process-size','process-running'])$(id).addEventListener('change',()=>{processPage=0;renderProcesses()});
 $('process-prev').addEventListener('click',()=>{processPage--;renderProcesses()});
 $('process-next').addEventListener('click',()=>{processPage++;renderProcesses()});
+$('record-start').addEventListener('click',()=>recordAction('start'));
+$('record-stop').addEventListener('click',()=>recordAction('stop'));
 update();
 </script>
 </html>

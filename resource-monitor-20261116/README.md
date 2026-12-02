@@ -17,7 +17,7 @@ sudo apt install --no-install-recommends python3
 
 ## 起動
 
-このフォルダーをUbuntuにコピーし、その中で実行します。`monitor.py` と `index.html` を同じフォルダーに置いてください。
+このフォルダーをUbuntuにコピーし、その中で実行します。`monitor.py`・`recording.py`・`index.html` を同じフォルダーに置いてください。追加ライブラリは不要で、`uv init` や `uv add` は必要ありません。
 
 ```bash
 cd resource-monitor-20261116
@@ -74,11 +74,47 @@ lscpu -e=CPU,SOCKET,CORE,ONLINE
 | 項目 | 取得方法 / 意味 |
 | --- | --- |
 | CPU | `/proc/stat` の差分。guestを二重加算せず、idleとI/O waitを使用率から除外。緑/青=user・nice、黄=system・IRQ・steal、紫=I/O wait。 |
+| クロック | 各CPUの `cpuinfo_cur_freq` → `scaling_cur_freq` → `/proc/cpuinfo` の `cpu MHz` の順に取得。MHz単位、取得元も保存。 |
+| システム負荷 | `/proc/loadavg` の1・5・15分load average、実行可能タスク数・タスク数。CPU%とは異なる指標。 |
 | メモリ | `/proc/meminfo` の `MemTotal - MemAvailable`。再利用可能キャッシュをすべて使用中とは数えません。GiB = 1024³ bytes。 |
 | Swap | `SwapTotal - SwapFree`。 |
 | 温度 | hwmonの `temp*_input`。なければthermal zone。CPU以外のGPU・SSD等もセンサー名とともに表示。未公開の各コア温度は推定しません。 |
 | 電力 | RAPL `energy_uj` の時間差からWを算出。hwmonの `power*_input` / `power*_average` も取得。 |
 | プロセス | `/proc/PID/stat` とPIDディレクトリの所有者。CPU%はCPU時間差分 ÷ 経過実時間。RESはRSSページ数 × ページサイズ。 |
+
+## 1秒ごとの記録（2026-12-02追加）
+
+1. 必要なら画面上部の「測定対象PID」に、ベンチマーク等のPIDを `1234,5678` のように入力します。指定しなくても記録できます。
+2. **スタート**を押します。開始時のカウンターを基準にし、約1秒後から1秒間隔でUbuntu側のCSVへ追記します。
+3. **ストップ**を押し、「ダウンロード可能」になるまで待ちます。
+4. **ZIPをダウンロード**を押すと、閲覧中のPCへ取得できます。
+
+タブを非表示にしたり閉じたりしてもサーバー側の記録は継続します。「表示を一時停止」は記録を止めません。再び開くと現在の記録状態を確認できます。記録はサーバー全体で1つを共有し、複数ブラウザからも同じ状態が見えます。新しい記録を開始すると画面のダウンロード対象は最新記録に切り替わりますが、以前のファイルはUbuntu側に残します。
+
+| ZIP内のファイル | 内容 |
+| --- | --- |
+| `summary.csv` | UTC日時、開始からの秒数、実際の計測間隔、全体CPU%、I/O wait、対象CPU%、背景CPU推定値、load average、タスク数、メモリ、プロセス数、欠測数 |
+| `cpus.csv` | 各論理CPUのP/E区分・物理コアID、CPU使用率、クロックMHz・取得元 |
+| `temperatures.csv` | 各温度センサーのラベルと℃。物理コアID・論理CPU対応は表示と同じ |
+| `processes.csv` | 全取得可能プロセスのPID・起動時刻tick・ユーザー・名前・状態・CPU%・メモリ・スレッド数・測定対象かどうか |
+| `power.csv` | 取得可能な各電力ドメインのW・状態 |
+| `metadata.json` | 測定開始・終了日時、OS・CPU・Python、対象PID・起動時刻tick、間隔、指標の定義、停止理由・エラー |
+
+CSVはUTF-8 BOM付きです。取得できない値・差分待ちは空欄にし、0と区別します。プロセス名等が表計算ソフトの式として解釈されないよう、式に見える文字列の先頭には `'` を付けます。記録の生データや以前の記録を自動で上書き・削除しません。
+
+**バックグラウンドCPU負荷の定義:** `max(0, 全体CPU% − 指定PIDのCPU%合計 ÷ 論理CPU数)`。全体100%を全論理CPUの使用として扱う**推定値**です。指定PIDの子プロセスや別ワーカーは自動追加しないため、必要なPIDをすべて入力してください。モニター自身の負荷、カーネル処理等も背景側に含みます。採取時刻の差や丸めにより誤差があり、厳密な原因の分離ではありません。PIDが終了・再利用されたり取得できなくなった場合は背景値を空欄にします。PID未指定時も全体CPU・load average・プロセス別の負荷は記録し、背景CPU値だけを空欄にします。`--no-processes` 使用時は対象PIDを指定できません。
+
+クロックはカーネルが公開する値です。特に `scaling_cur_freq` はドライバーにより要求P-stateに対応する値などになり、実効クロックの1秒平均を保証しません。取得元と一緒に比較してください。[CPUFreq仕様](https://docs.kernel.org/admin-guide/pm/cpufreq.html)
+
+通常起動時の保存先は `~/.local/state/resource-monitor/` です。`STATE_DIRECTORY` 環境変数がある場合はそちらを使います。保存先を変更する例:
+
+```bash
+python3 monitor.py --record-dir /home/kitalab/monitor-recordings
+```
+
+記録中は履歴をRAMへ蓄積せず、1サンプルずつディスクへ書きます。生CSVが標準256 MiBに達すると自動停止してZIPを作成します（最後の1サンプル分は上限を超える場合があります）。一式をRAMに読み込まずZIP化・ダウンロードします。圧縮にはCPUとI/Oが必要で、生CSVとZIPの両方がディスクに残ります。過去の記録も残るので空き容量を管理してください。上限変更は `--record-max-mib 512` などで指定します。
+
+記録時だけ収集用スレッドを1本追加します。OSのスケジューリング・読み取り・ディスク書き込みにより、厳密な1秒周期は保証しません。遅延して間隔を飛ばした場合、架空の行で埋めず欠測間隔と実際の時刻・間隔を保存します。ストップまで1秒未満の場合はサンプル0件です。電源断・強制終了時はZIPが完成しない場合もありますが、そこまで追記したCSVは保存先に残ります。サービス再起動後は画面の記録状態を引き継がず、以前のデータは保存先から取り出せます。
 
 ### 温度のCore番号について
 
@@ -142,10 +178,10 @@ find /sys/devices/virtual/powercap -type f -name energy_uj -exec cat {} \;
 ## メモリ・負荷を抑える設計
 
 - Python標準ライブラリのみ。Webフレームワーク・外部コマンド実行なし。
-- 単一プロセス・単一スレッド。アクセスがない間は計測しません。
-- 最新スナップショットと直前カウンターだけを保持。履歴・時系列DB・アクセスログを保存しません。
-- 標準2秒更新。複数ブラウザでも最小計測間隔内は同じキャッシュを返します。
-- ブラウザのタブが非表示・一時停止中は、そのタブからのポーリングを止めます。
+- 単一プロセス。通常は単一スレッドで、記録中だけ収集スレッドを1本追加。記録しておらずアクセスもない間は計測しません。
+- 最新スナップショットと直前カウンターだけをRAMへ保持。記録履歴はディスクへ追記し、時系列DB・アクセスログは使いません。
+- 標準1秒更新。複数ブラウザでも最小計測間隔内は同じキャッシュを返します。記録中の表示は記録用サンプルを共有し、記録周期を乱しません。
+- 非表示タブからのポーリングを止めます。表示を一時停止しても、記録中は状態だけを取得しストップ・ダウンロード操作ができます。
 - フロントは素のHTML/CSS/JS。外部ライブラリ・フォント・CDNなし。
 - プロセス一覧は前回のPID別カウンターと最新一覧のみ保持。終了したPIDのカウンターは次回計測で破棄。個別スレッド・コマンド引数は収集せず、画面は最大100行だけ描画します。プロセス数に応じたメモリ・走査負荷は追加されます。
 
@@ -155,7 +191,7 @@ find /sys/devices/virtual/powercap -type f -name energy_uj -exec cat {} \;
 python3 monitor.py --interval 5
 ```
 
-`--interval` はサーバーの最小計測間隔です。画面の更新設定と比べて長い方がポーリング間隔になります。0.5秒以上を指定できます。起動直後やCPU追加直後は差分の基準がなく、使用率が `—` になる場合があります。
+`--interval` は通常表示の最小計測間隔です。画面の更新設定と比べて長い方がポーリング間隔になります。0.5秒以上を指定できます。記録中はこの設定と独立して1秒ごとに計測します。起動直後やCPU追加直後は差分の基準がなく、使用率が `—` になる場合があります。
 
 Python本体のメモリは必要です。対象Ubuntuでの使用量は未測定であり、一定のMB以下を保証するものではありません。実際のRSSは別の端末から確認できます。RSS表示単位はKiBです。ブラウザ側のメモリは別途必要です。
 
@@ -167,6 +203,21 @@ ps -p 上で確認したPID -o pid,rss,vsz,%cpu,etime,cmd
 ## 自動起動（任意 / systemdユーザーサービス）
 
 `resource-monitor.service` を編集し、`ExecStart` のフォルダーを実際の絶対パスに直してください。初期値は `0.0.0.0:8765` 待受です。
+
+付属サービスは `StateDirectory=resource-monitor` を指定し、記録用の書き込み先を確保しています。`ProtectHome=read-only` のままでも、この管理対象ディレクトリは書き込めます。`--record-dir` で別の保存先を指定する場合は、サービスの書き込み許可も合わせて設定してください。[systemdのディレクトリ管理仕様](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html#StateDirectory=)
+
+既存サービスを更新する場合は、アプリの3ファイルを上書きしたうえで、インストール済みサービスに次を反映します。旧設定の `--interval 2` は `--interval 1` に変更してください。
+
+```ini
+[Service]
+StateDirectory=resource-monitor
+StateDirectoryMode=0700
+```
+
+```bash
+systemctl --user daemon-reload
+systemctl --user restart resource-monitor
+```
 
 ```bash
 mkdir -p ~/.config/systemd/user
@@ -187,10 +238,10 @@ sudo loginctl enable-linger "$USER"
 python3 -m unittest discover -s tests -v
 ```
 
-模擬proc/sysを使ってCPU差分・分類・メモリ・電力の折り返し・取得失敗からの復帰・プロセスCPU/RSS・PID再利用・温度対応付け・HTTP応答を検証します。開発ホストにNode.jsがある場合のみJavaScript構文検証も行います（実行環境へのNode.js導入は不要）。Windows上のブラウザでは模擬データで表示・検索・並べ替え・ページ切替・実行中フィルターを確認済みです。実機Ubuntuでの追加プロセス機能・温度対応付けとRSS測定は未確認です。
+模擬proc/sysを使ってCPU差分・分類・メモリ・電力の折り返し・取得失敗からの復帰・プロセスCPU/RSS・PID再利用・温度対応付け・クロック取得・自動記録・停止・ZIP内容・保存上限・I/Oエラー・HTTP応答を検証します。開発ホストにNode.jsがある場合のみJavaScript構文検証も行います（実行環境へのNode.js導入は不要）。Windowsのブラウザで模擬データによるスタート、画面再読み込み後の記録継続、表示停止中のストップ、ZIPダウンロードまで確認しています。実機Ubuntuでのクロック・センサー取得、systemdの記録先、負荷・RSS測定は未確認です。開発用の模擬値は実測・研究結果として使わないでください。
 
 開発時の模擬画面は `python3 tests/preview.py` で確認できます（localhost:8876、実測値ではありません）。
 
-実装日: 2026-11-16。対象: Ubuntu/Linuxリソース計測。実行コマンド・必要環境は上記参照。
+実装日: 2026-11-16。記録機能追加: 2026-12-02。対象: Ubuntu/Linuxリソース計測。実行コマンド・必要環境は上記参照。
 
 仕様の参照先: [Linux /proc](https://docs.kernel.org/filesystems/proc.html)、[Intel hybrid PMU](https://github.com/torvalds/linux/blob/master/tools/perf/Documentation/intel-hybrid.txt)、[hwmon](https://docs.kernel.org/hwmon/sysfs-interface.html)、[powercap / RAPL](https://docs.kernel.org/power/powercap/powercap.html)。

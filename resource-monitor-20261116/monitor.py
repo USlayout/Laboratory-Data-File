@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Small Linux web monitor. Python standard library only; no background sampler."""
+"""Small Linux web monitor. Python standard library only; disk-backed recording."""
 import argparse
 import json
 import math
 import os
 import re
 import socket
+import signal
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -91,9 +93,10 @@ def utilization(before, after):
 
 
 class Monitor:
-    def __init__(self, proc=Path("/proc"), sysfs=Path("/sys"), interval=2,
+    def __init__(self, proc=Path("/proc"), sysfs=Path("/sys"), interval=1,
                  pcores=None, ecores=None, processes=True):
         self.proc, self.sysfs, self.interval = proc, sysfs, interval
+        self.lock = threading.RLock()
         self.manual = pcores is not None or ecores is not None
         self.pcores, self.ecores = pcores or set(), ecores or set()
         self.previous = cpu_times(proc)
@@ -218,7 +221,8 @@ class Monitor:
                                   "cpu": cpu, "memory": round(rss / memory_total * 100, 2) if memory_total else 0,
                                   "rss": rss, "virtual": stat["virtual"], "priority": stat["priority"],
                                   "nice": stat["nice"], "threads": stat["threads"],
-                                  "seconds": round(stat["ticks"] / self.clock_ticks, 2), "name": stat["name"]})
+                                  "seconds": round(stat["ticks"] / self.clock_ticks, 2), "name": stat["name"],
+                                  "start_ticks": stat["start"]})
                 except (OSError, ValueError, IndexError):
                     # Processes may exit or become unreadable during collection.
                     unreadable += 1
@@ -255,24 +259,47 @@ class Monitor:
                                "status": "hwmon" if value is not None else "取得不可"})
         return result
 
-    def sample(self):
+    def sample(self, force=False):
+        with self.lock:
+            return self._sample(force)
+
+    def _sample(self, force=False):
         now = time.monotonic()
-        if self.cached is not None and now - self.sampled < self.interval:
+        if not force and self.cached is not None and now - self.sampled < self.interval:
             return self.cached
         self.discover(now)
         times = cpu_times(self.proc)
         if "cpu" not in times:
             raise RuntimeError("/proc/stat is unavailable; run this monitor on Ubuntu/Linux")
         cores = []
+        fallback_mhz = {}
+        for block in read(self.proc / "cpuinfo").split("\n\n"):
+            fields = dict(line.split(":", 1) for line in block.splitlines() if ":" in line)
+            fields = {k.strip(): v.strip() for k, v in fields.items()}
+            try:
+                value = float(fields["cpu MHz"])
+                if math.isfinite(value) and value >= 0:
+                    fallback_mhz[int(fields["processor"])] = value
+            except (ValueError, KeyError):
+                pass
         for key, counters in times.items():
             if key == "cpu":
                 continue
             index = int(key[3:])
             topology = self.sysfs / f"devices/system/cpu/cpu{index}/topology"
+            frequency, source = None, None
+            for name in ("cpuinfo_cur_freq", "scaling_cur_freq"):
+                khz = number(topology.parent / "cpufreq" / name)
+                if khz is not None and khz >= 0:
+                    frequency, source = round(khz / 1000, 1), name
+                    break
+            if frequency is None and index in fallback_mhz:
+                frequency, source = round(fallback_mhz[index], 1), "proc_cpu_mhz"
             cores.append({"id": index,
                           "group": "P" if index in self.pcores else "E" if index in self.ecores else "U",
                           "core": read(topology / "core_id", "?"),
                           "package": read(topology / "physical_package_id", "?"),
+                          "mhz": frequency, "frequency_source": source,
                           **utilization(self.previous.get(key), counters)})
         mem = {}
         for line in read(self.proc / "meminfo").splitlines():
@@ -280,8 +307,19 @@ class Monitor:
             mem[key] = int(value.split()[0]) * 1024
         total = mem.get("MemTotal", 0)
         available = mem.get("MemAvailable", mem.get("MemFree", 0))
+        load = read(self.proc / "loadavg").split()
+        try:
+            averages = [float(v) for v in load[:3]]
+            runnable, tasks = map(int, load[3].split("/"))
+            if len(averages) != 3 or not all(math.isfinite(v) for v in averages):
+                raise ValueError("Invalid loadavg")
+        except (ValueError, IndexError):
+            averages, runnable, tasks = [None, None, None], None, None
         self.cached = {"hostname": self.hostname, "model": self.model, "timestamp": time.time(),
                        "interval": self.interval, "classification": "manual" if self.manual else "Intel hybrid PMU",
+                       "sample_interval_s": round(now - self.sampled, 6),
+                       "load": {"one": averages[0], "five": averages[1], "fifteen": averages[2],
+                                "runnable": runnable, "tasks": tasks},
                        "cpu": utilization(self.previous.get("cpu"), times["cpu"]),
                        "cores": sorted(cores, key=lambda c: c["id"]),
                        "memory": {"total": total, "used": max(0, total - available),
@@ -293,7 +331,10 @@ class Monitor:
         return self.cached
 
 
-def make_handler(monitor):
+def make_handler(monitor, recorder=None):
+    if recorder is not None:
+        from recording import make_recording_handler
+        return make_recording_handler(monitor, recorder, make_handler(monitor))
     page = Path(__file__).with_name("index.html").read_bytes()
 
     class Handler(BaseHTTPRequestHandler):
@@ -340,15 +381,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8765)
-    parser.add_argument("--interval", type=float, default=2, help="Sampling interval in seconds (>= 0.5)")
+    parser.add_argument("--interval", type=float, default=1, help="Display sampling interval (>= 0.5); recording is always 1s")
     parser.add_argument("--p-cores", help="Logical CPU IDs, e.g. 0-7")
     parser.add_argument("--e-cores", help="Logical CPU IDs, e.g. 8-19")
     parser.add_argument("--no-processes", action="store_true", help="Disable process collection to reduce overhead")
+    parser.add_argument("--record-dir", type=Path, default=Path(os.environ.get("STATE_DIRECTORY", str(Path.home() / ".local/state/resource-monitor"))))
+    parser.add_argument("--record-max-mib", type=int, default=256, help="Raw recording size limit (MiB)")
     args = parser.parse_args()
     if not sys.platform.startswith("linux"):
         parser.error("Run this program on Ubuntu/Linux (/proc and /sys required)")
     if not math.isfinite(args.interval) or args.interval < 0.5:
         parser.error("--interval must be a finite number >= 0.5")
+    if args.record_max_mib < 1:
+        parser.error("--record-max-mib must be >= 1")
     try:
         p = cpulist(args.p_cores) if args.p_cores is not None else None
         e = cpulist(args.e_cores) if args.e_cores is not None else None
@@ -357,13 +402,19 @@ def main():
     except ValueError as error:
         parser.error(str(error))
     monitor = Monitor(interval=args.interval, pcores=p, ecores=e, processes=not args.no_processes)
-    server = HTTPServer((args.host, args.port), make_handler(monitor))
+    from recording import Recorder
+    recorder = Recorder(monitor, args.record_dir, args.record_max_mib * 1024 * 1024)
+    server = HTTPServer((args.host, args.port), make_handler(monitor, recorder))
     print(f"Monitor: http://{args.host}:{args.port} (interval: {args.interval}s)", flush=True)
     try:
+        def terminate(_signum, _frame):
+            raise KeyboardInterrupt
+        signal.signal(signal.SIGTERM, terminate)
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        recorder.close()
         server.server_close()
 
 

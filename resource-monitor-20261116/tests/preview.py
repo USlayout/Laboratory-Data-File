@@ -13,14 +13,17 @@ for sensor, core in (("temp14", 12), ("temp6", 4)):
 for cpu, core in ((0, 4), (1, 12)):
     fixture.write(f"sys/devices/system/cpu/cpu{cpu}/topology/core_id", str(core))
     fixture.write(f"sys/devices/system/cpu/cpu{cpu}/topology/physical_package_id", "0")
+from recording import Recorder
 monitor = fixture.monitor()
 monitor.hostname = "DEMO / synthetic data"
-server = HTTPServer(("127.0.0.1", 8876), m.make_handler(monitor))
+recorder = Recorder(monitor, fixture.root / "recordings")
+server = HTTPServer(("127.0.0.1", 8876), m.make_handler(monitor, recorder))
 print("Synthetic QA preview: http://127.0.0.1:8876", flush=True)
 try:
     server.serve_forever()
 except KeyboardInterrupt:
     pass
 finally:
+    recorder.close()
     server.server_close()
     fixture.doCleanups()
