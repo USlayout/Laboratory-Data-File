@@ -10,10 +10,14 @@ from http.server import HTTPServer
 import zipfile
 
 import test_monitor as fixtures
-from recording import Recorder, background, safe_cell
+from recording import Recorder, background, safe_cell, jst
 
 
 class RecordingTest(unittest.TestCase):
+    def test_jst_format_and_date_rollover(self):
+        self.assertEqual(jst(0), "1970-01-01T09:00:00.000+09:00")
+        self.assertEqual(jst(16 * 3600), "1970-01-02T01:00:00.000+09:00")
+
     def setUp(self):
         self.fixture = fixtures.MonitorTest()
         self.fixture.setUp()
@@ -70,6 +74,15 @@ class RecordingTest(unittest.TestCase):
             self.assertIsNone(bundle.testzip())
             metadata = json.loads(bundle.read("metadata.json"))
             self.assertEqual(metadata["interval_s"], 1)
+            self.assertEqual(metadata["schema_version"], 2)
+            self.assertEqual(metadata["timezone"], "Asia/Tokyo")
+            self.assertTrue(metadata["started_jst"].endswith("+09:00"))
+            self.assertTrue(metadata["stopped_jst"].endswith("+09:00"))
+            self.assertIn("-JST-", recorder.archive.name)
+            for name in ("summary", "cpus", "temperatures", "processes", "power"):
+                rows = list(csv.DictReader(io.StringIO(bundle.read(name + ".csv").decode("utf-8-sig"))))
+                self.assertTrue(rows)
+                self.assertTrue(all(row["timestamp_jst"].endswith("+09:00") for row in rows))
             self.assertEqual(metadata["target_processes"], [{"pid": 123, "start_ticks": 1000}])
             summary = list(csv.DictReader(io.StringIO(bundle.read("summary.csv").decode("utf-8-sig"))))
             self.assertGreater(float(summary[0]["elapsed_s"]), 0.9)

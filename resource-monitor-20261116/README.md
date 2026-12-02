@@ -93,12 +93,14 @@ lscpu -e=CPU,SOCKET,CORE,ONLINE
 
 | ZIP内のファイル | 内容 |
 | --- | --- |
-| `summary.csv` | UTC日時、開始からの秒数、実際の計測間隔、全体CPU%、I/O wait、対象CPU%、背景CPU推定値、load average、タスク数、メモリ、プロセス数、欠測数 |
+| `summary.csv` | JST日時、開始からの秒数、実際の計測間隔、全体CPU%、I/O wait、対象CPU%、背景CPU推定値、load average、タスク数、メモリ、プロセス数、欠測数 |
 | `cpus.csv` | 各論理CPUのP/E区分・物理コアID、CPU使用率、クロックMHz・取得元 |
 | `temperatures.csv` | 各温度センサーのラベルと℃。物理コアID・論理CPU対応は表示と同じ |
 | `processes.csv` | 全取得可能プロセスのPID・起動時刻tick・ユーザー・名前・状態・CPU%・メモリ・スレッド数・測定対象かどうか |
 | `power.csv` | 取得可能な各電力ドメインのW・状態 |
 | `metadata.json` | 測定開始・終了日時、OS・CPU・Python、対象PID・起動時刻tick、間隔、指標の定義、停止理由・エラー |
+
+時刻はサーバー・ブラウザのタイムゾーン設定にかかわらず **JST（UTC+09:00）** で記録・表示します。全CSVの日時列は `timestamp_jst`、メタ情報は `started_jst` / `stopped_jst` で、値は `2026-12-02T12:34:56.789+09:00` 形式です。ZIP・保存フォルダー名もJST時刻に `JST` を添えます（schema_version=2）。以前のUTC記録は変更しません。
 
 CSVはUTF-8 BOM付きです。取得できない値・差分待ちは空欄にし、0と区別します。プロセス名等が表計算ソフトの式として解釈されないよう、式に見える文字列の先頭には `'` を付けます。記録の生データや以前の記録を自動で上書き・削除しません。
 

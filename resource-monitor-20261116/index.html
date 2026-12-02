@@ -41,6 +41,7 @@ input{background:var(--bg);border:1px solid var(--line);border-radius:6px;color:
 const $=id=>document.getElementById(id);
 const gib=n=>(n/1073741824).toFixed(2);
 const pct=n=>n==null?'—':n.toFixed(1);
+const jstDate=value=>new Date(value).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',hour12:false})+' JST';
 let timer, paused=false, busy=false, rows=new Map(), signature='', minimum=0;
 let recordBusy=false,recordState='idle',recordTimer;
 async function checkRecording(){
@@ -58,7 +59,7 @@ function renderRecording(r){
  $('record-start').disabled=active||recordBusy;$('record-stop').disabled=r.state!=='recording'||recordBusy;$('target-pids').disabled=active||recordBusy;
  $('record-download').hidden=!r.download_url;
  const reason=r.stop_reason==='size_limit'?' · 保存量の上限で自動停止':'';
- text('record-status',`${r.samples}サンプル · ${(r.bytes/1048576).toFixed(2)} MiB · 欠測間隔 ${r.missed_intervals}回`+(r.started_utc?' · 開始 '+new Date(r.started_utc).toLocaleString():'')+reason+(r.error?' · '+r.error:''));
+ text('record-status',`${r.samples}サンプル · ${(r.bytes/1048576).toFixed(2)} MiB · 欠測間隔 ${r.missed_intervals}回`+(r.started_jst?' · 開始 '+jstDate(r.started_jst):'')+reason+(r.error?' · '+r.error:''));
  text('record-background',r.target_pids.length?`バックグラウンドCPU（推定・全CPU基準）: ${r.background_cpu_percent==null?'計測待ち / 対象PIDの終了・取得不可':r.background_cpu_percent.toFixed(1)+'%'} · 対象PID ${r.target_pids.join(',')}`:'バックグラウンドCPU: 対象PID未指定（全体CPU・load average・プロセス別負荷は保存）');
  if(active&&paused&&!document.hidden)recordTimer=setTimeout(checkRecording,1000);
 }
@@ -145,7 +146,7 @@ async function update(){
   coreRows(d.cores);sensors('temperatures',d.temperatures,'celsius','°C','取得可能な温度センサーがありません。');sensors('power',d.power,'watts','W','取得可能な電力センサーがありません。RAPL対応・読み取り権限を確認してください。');
   processData=d.processes;renderProcesses();
   renderRecording(d.recording);
-  text('status','● '+new Date(d.timestamp*1000).toLocaleTimeString()+' 更新');$('status').style.color='var(--p)';
+  text('status','● '+new Date(d.timestamp*1000).toLocaleTimeString('ja-JP',{timeZone:'Asia/Tokyo',hour12:false})+' JST 更新');$('status').style.color='var(--p)';
   text('info',`標準ライブラリのみ · 記録中は1秒ごとにUbuntuへ保存 · 分類: ${d.classification} · 表示の最小計測間隔 ${d.interval}秒 · 非表示タブでは画面更新停止`);
  }catch(error){text('status','接続エラー · 再接続待ち');$('status').style.color='var(--sys)'}
  finally{busy=false;schedule()}

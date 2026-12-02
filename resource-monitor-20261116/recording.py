@@ -1,6 +1,6 @@
 """Disk-backed 1 Hz recording; no third-party packages or in-memory history."""
 import csv
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import json
 import math
 import os
@@ -14,8 +14,11 @@ import uuid
 import zipfile
 
 
-def utc(timestamp):
-    return datetime.fromtimestamp(timestamp, timezone.utc).isoformat(timespec="milliseconds")
+JST = timezone(timedelta(hours=9), "JST")
+
+
+def jst(timestamp):
+    return datetime.fromtimestamp(timestamp, JST).isoformat(timespec="milliseconds")
 
 
 def safe_cell(value):
@@ -42,16 +45,16 @@ def background(data, identities):
 
 
 SCHEMAS = {
-    "summary": ["timestamp_utc", "elapsed_s", "sample_interval_s", "cpu_percent", "iowait_percent",
+    "summary": ["timestamp_jst", "elapsed_s", "sample_interval_s", "cpu_percent", "iowait_percent",
                 "target_cpu_percent_machine", "background_cpu_percent_estimate", "background_status",
                 "load_1m", "load_5m", "load_15m", "runnable", "tasks", "memory_used_bytes",
                 "memory_total_bytes", "process_count", "processes_unreadable", "missed_intervals"],
-    "cpus": ["timestamp_utc", "elapsed_s", "cpu_id", "group", "package", "physical_core_id",
+    "cpus": ["timestamp_jst", "elapsed_s", "cpu_id", "group", "package", "physical_core_id",
              "usage_percent", "user_percent", "system_percent", "iowait_percent", "frequency_mhz", "frequency_source"],
-    "temperatures": ["timestamp_utc", "elapsed_s", "sensor", "celsius"],
-    "processes": ["timestamp_utc", "elapsed_s", "pid", "start_ticks", "user", "name", "state",
+    "temperatures": ["timestamp_jst", "elapsed_s", "sensor", "celsius"],
+    "processes": ["timestamp_jst", "elapsed_s", "pid", "start_ticks", "user", "name", "state",
                   "cpu_percent_one_cpu_100", "memory_percent", "rss_bytes", "threads", "is_target"],
-    "power": ["timestamp_utc", "elapsed_s", "domain", "watts", "status"],
+    "power": ["timestamp_jst", "elapsed_s", "domain", "watts", "status"],
 }
 
 
@@ -73,8 +76,8 @@ class Recorder:
     def status(self):
         with self.lock:
             return {"state": self.state, "samples": self.count, "bytes": self.byte_count,
-                    "started_utc": utc(self.started) if self.started else None,
-                    "stopped_utc": utc(self.stopped) if self.stopped else None,
+                    "started_jst": jst(self.started) if self.started else None,
+                    "stopped_jst": jst(self.stopped) if self.stopped else None,
                     "target_pids": list(self.identities), "background_cpu_percent": self.last_background,
                     "error": self.error, "stop_reason": self.reason, "missed_intervals": self.missed,
                     "download_url": "/api/recording/download" if self.archive else None}
@@ -92,7 +95,7 @@ class Recorder:
                     raise ValueError("指定PIDが取得できません。プロセス一覧で確認してください。")
                 identities = {pid: found[pid] for pid in dict.fromkeys(pids)}
                 started = time.time()
-                directory = self.root / ("recording-" + datetime.now().strftime("%Y%m%d-%H%M%S") + "-" + uuid.uuid4().hex[:8])
+                directory = self.root / ("recording-" + datetime.fromtimestamp(started, JST).strftime("%Y%m%d-%H%M%S-JST") + "-" + uuid.uuid4().hex[:8])
                 directory.mkdir(parents=True, mode=0o700)
                 files = {}
                 try:
@@ -110,7 +113,8 @@ class Recorder:
                 self.stopped = self.archive = self.error = self.reason = self.last_background = None
                 self.count = self.byte_count = self.missed = 0
                 self.event = threading.Event()
-                self.metadata = {"schema_version": 1, "started_utc": utc(started), "interval_s": 1,
+                self.metadata = {"schema_version": 2, "timezone": "Asia/Tokyo", "utc_offset": "+09:00",
+                                 "started_jst": jst(started), "interval_s": 1,
                                  "hostname": baseline["hostname"], "cpu_model": baseline["model"],
                                  "os": platform.platform(), "python": platform.python_version(),
                                  "classification": baseline["classification"],
@@ -165,7 +169,7 @@ class Recorder:
         self.writers[name].writerow([safe_cell(v) for v in values])
 
     def _append(self, data, elapsed):
-        prefix = [utc(data["timestamp"]), round(elapsed, 6)]
+        prefix = [jst(data["timestamp"]), round(elapsed, 6)]
         bg, target, status = background(data, self.identities)
         self._row("summary", prefix + [data["sample_interval_s"], data["cpu"]["usage"], data["cpu"]["wait"],
                    target, bg, status, data["load"]["one"], data["load"]["five"], data["load"]["fifteen"],
@@ -217,7 +221,7 @@ class Recorder:
                     self.error, self.reason = str(error), "recording_error"
             self.stopped = time.time()
             try:
-                self.metadata.update({"stopped_utc": utc(self.stopped), "samples": self.count,
+                self.metadata.update({"stopped_jst": jst(self.stopped), "samples": self.count,
                                       "missed_intervals": self.missed, "stop_reason": self.reason,
                                       "error": self.error, "raw_csv_bytes": self.byte_count})
                 self._write_metadata()
