@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+MEMORY_BLOCK_SIZE="${SYSBENCH_MEMORY_BLOCK_SIZE:-256M}"
+MEMORY_SCOPE="${SYSBENCH_MEMORY_SCOPE:-local}"
+
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
@@ -11,7 +14,8 @@ mkdir -p "${OUT_DIR}/memory"
 echo "Running sysbench memory WRITE..."
 
 "${CPU_PREFIX[@]}" sysbench memory \
-    --memory-block-size=1M \
+    --memory-block-size="${MEMORY_BLOCK_SIZE}" \
+    --memory-scope="${MEMORY_SCOPE}" \
     --memory-total-size="${SYSBENCH_MEMORY_TOTAL_SIZE}" \
     --memory-oper=write \
     --threads="${SYSBENCH_THREADS}" \
@@ -23,7 +27,8 @@ echo "Running sysbench memory WRITE..."
 echo "Running sysbench memory READ..."
 
 "${CPU_PREFIX[@]}" sysbench memory \
-    --memory-block-size=1M \
+    --memory-block-size="${MEMORY_BLOCK_SIZE}" \
+    --memory-scope="${MEMORY_SCOPE}" \
     --memory-total-size="${SYSBENCH_MEMORY_TOTAL_SIZE}" \
     --memory-oper=read \
     --threads="${SYSBENCH_THREADS}" \
