@@ -38,5 +38,11 @@ class History:
         return json.loads(row[0])
 
     def delete(self, identity):
+        return self.delete_many([identity])
+
+    def delete_many(self, identities):
+        # One transaction: a failure rolls back the complete selection.
+        identities = sorted({int(identity) for identity in identities})
         with self.connect() as connection:
-            connection.execute("DELETE FROM analyses WHERE id=?", (identity,))
+            cursor = connection.executemany("DELETE FROM analyses WHERE id=?", [(identity,) for identity in identities])
+            return cursor.rowcount

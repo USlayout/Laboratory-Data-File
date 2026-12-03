@@ -6,7 +6,7 @@ import os
 import io
 import copy
 import multiprocessing
-from collections import OrderedDict
+from collections import Counter, OrderedDict
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 import tkinter as tk
 from pathlib import Path
@@ -161,11 +161,14 @@ class BenchmarkApp(ttk.Frame):
             self.events.put((kind, False, str(exc), context))
             return None
         self.pending.add(future)
+        # Completion callbacks run on worker threads. Never retain the Tk app
+        # there: its final reference could otherwise be released off the UI thread.
+        events = self.events
         def done(result):
             try:
-                self.events.put((kind, True, result.result(), context))
+                events.put((kind, True, result.result(), context))
             except Exception as exc:
-                self.events.put((kind, False, str(exc), context))
+                events.put((kind, False, str(exc), context))
         future.add_done_callback(done)
         return future
 
@@ -203,6 +206,9 @@ class BenchmarkApp(ttk.Frame):
                         messagebox.showerror("一括保存のエラー", "\n".join(self.batch_errors))
                 continue
             if not ok:
+                if kind == "history_deleted":
+                    self.history_delete_pending = False
+                    self.update_history_checks()
                 if kind in {"analysis", "analysis_export"} and self.report:
                     self.save_button.configure(state="normal")
                 if kind == "report_loaded":
@@ -217,9 +223,17 @@ class BenchmarkApp(ttk.Frame):
             elif kind == "history_saved":
                 self.refresh_history()
             elif kind == "history_list":
+                self.checked_history.intersection_update(str(row[0]) for row in result)
                 self.history_table.delete(*self.history_table.get_children())
                 for identity, created, environment, source in result:
-                    self.history_table.insert("", "end", iid=str(identity), values=(created, environment, source))
+                    self.history_table.insert("", "end", iid=str(identity), text="☑" if str(identity) in self.checked_history else "☐", values=(created, environment, source))
+                self.update_history_checks()
+            elif kind == "history_deleted":
+                self.history_delete_pending = False
+                self.checked_history.difference_update(context)
+                self.update_history_checks()
+                self.refresh_history()
+                self.status.set(f"履歴を{result}件削除しました。元データは変更していません。")
             elif kind == "history_open":
                 self.display_report(result)
                 self.folder.set(result["source"])
@@ -248,6 +262,8 @@ class BenchmarkApp(ttk.Frame):
             self.poll_id = self.after(50, self.poll)
 
     def build_history(self, parent):
+        self.checked_history = set()
+        self.history_delete_pending = False
         ttk.Label(parent, text="解析履歴", style="Heading.TLabel").pack(anchor="w")
         ttk.Label(parent, text="自動保存された解析結果を、いつでも開き直せます。", style="Page.TLabel").pack(anchor="w", pady=(4, 14))
         card = ttk.Frame(parent, style="Card.TFrame", padding=16)
@@ -256,11 +272,17 @@ class BenchmarkApp(ttk.Frame):
         row.pack(fill="x")
         ttk.Button(row, text="履歴を開く", command=self.open_history, style="Accent.TButton").pack(side="left")
         ttk.Button(row, text="更新", command=self.refresh_history).pack(side="left", padx=10)
+        ttk.Button(row, text="すべて選択", command=lambda: self.check_all_history(True)).pack(side="left", padx=(0, 8))
+        ttk.Button(row, text="すべて解除", command=lambda: self.check_all_history(False)).pack(side="left")
         ttk.Button(row, text="選択履歴を削除", command=self.delete_history, style="Danger.TButton").pack(side="right")
+        self.bulk_delete_button = ttk.Button(row, text="チェックを削除（0）", command=self.delete_checked_history, style="Danger.TButton", state="disabled")
+        self.bulk_delete_button.pack(side="right", padx=10)
         ttk.Label(card, text=f"保存場所: {self.history.path}", style="Muted.TLabel", wraplength=1100).pack(anchor="w", pady=(12, 0))
         frame = ttk.Frame(parent, style="Card.TFrame", padding=1)
         frame.pack(fill="both", expand=True)
-        self.history_table = ttk.Treeview(frame, columns=("created", "environment", "source"), show="headings", selectmode="browse")
+        self.history_table = ttk.Treeview(frame, columns=("created", "environment", "source"), show="tree headings", selectmode="browse")
+        self.history_table.heading("#0", text="選択", command=self.toggle_all_history)
+        self.history_table.column("#0", width=54, minwidth=54, stretch=False, anchor="center")
         for col, title, width in (("created", "解析日時", 230), ("environment", "環境", 120), ("source", "測定フォルダ", 650)):
             self.history_table.heading(col, text=title)
             self.history_table.column(col, width=width)
@@ -268,8 +290,10 @@ class BenchmarkApp(ttk.Frame):
         self.history_table.configure(yscrollcommand=scroll.set)
         self.history_table.pack(side="left", fill="both", expand=True)
         scroll.pack(side="right", fill="y")
-        self.history_table.bind("<Double-1>", lambda event: self.open_history())
-        ttk.Label(parent, text="行をダブルクリックして復元  ·  元の測定データは変更しません", style="Page.TLabel").pack(anchor="w", pady=(10, 0))
+        self.history_table.bind("<Button-1>", self.click_history_check)
+        self.history_table.bind("<space>", self.key_history_check)
+        self.history_table.bind("<Double-1>", self.double_click_history)
+        ttk.Label(parent, text="左のチェック欄で複数選択・一括削除  ·  行の本文をダブルクリックして復元  ·  元データは削除しません", style="Page.TLabel").pack(anchor="w", pady=(10, 0))
         self.refresh_history()
 
     def refresh_history(self):
@@ -282,16 +306,76 @@ class BenchmarkApp(ttk.Frame):
 
     def delete_history(self):
         selection = self.history_table.selection()
-        if selection and messagebox.askyesno("履歴の削除", "選択した履歴を削除しますか？元データは削除されません。"):
-            self.submit(self.io_pool, "history_saved", self.history.delete, int(selection[0]))
+        if selection:
+            self.delete_history_ids(selection)
+
+    def delete_checked_history(self):
+        self.delete_history_ids(sorted(self.checked_history))
+
+    def delete_history_ids(self, identities):
+        if self.history_delete_pending or not identities:
+            return
+        identities = tuple(identities)
+        if messagebox.askyesno("履歴の削除", f"履歴を{len(identities)}件削除しますか？\n元の測定データと保存済みJSON・CSVは削除されません。"):
+            self.history_delete_pending = True
+            self.update_history_checks()
+            self.submit(self.io_pool, "history_deleted", self.history.delete_many, identities, context=identities)
+
+    def update_history_checks(self):
+        for identity in self.history_table.get_children():
+            self.history_table.item(identity, text="☑" if identity in self.checked_history else "☐")
+        count = len(self.checked_history)
+        all_checked = count > 0 and count == len(self.history_table.get_children())
+        self.history_table.heading("#0", text="☑" if all_checked else "選択")
+        self.bulk_delete_button.configure(text=f"チェックを削除（{count}）", state="normal" if count and not self.history_delete_pending else "disabled")
+
+    def check_all_history(self, checked):
+        if self.history_delete_pending:
+            return
+        self.checked_history = set(self.history_table.get_children()) if checked else set()
+        self.update_history_checks()
+
+    def toggle_all_history(self):
+        self.check_all_history(len(self.checked_history) != len(self.history_table.get_children()))
+
+    def toggle_history_check(self, identity):
+        if self.history_delete_pending or not identity:
+            return
+        if identity in self.checked_history:
+            self.checked_history.remove(identity)
+        else:
+            self.checked_history.add(identity)
+        self.update_history_checks()
+
+    def click_history_check(self, event):
+        if self.history_table.identify_region(event.x, event.y) == "tree":
+            identity = self.history_table.identify_row(event.y)
+            if identity:
+                self.history_table.focus_set()
+                self.history_table.focus(identity)
+                self.history_table.selection_set(identity)
+                self.toggle_history_check(identity)
+                return "break"
+
+    def key_history_check(self, event):
+        self.toggle_history_check(self.history_table.focus())
+        return "break"
+
+    def double_click_history(self, event):
+        if self.history_table.identify_column(event.x) != "#0":
+            self.open_history()
+        return "break"
 
     def close(self):
+        if self.closed:
+            return
         self.closed = True
         self.after_cancel(self.poll_id)
         for future in self.pending:
             future.cancel()
         self.io_pool.shutdown(wait=False, cancel_futures=True)
         self.graph_pool.shutdown(wait=False, cancel_futures=True)
+        self.pending.clear()
         self.winfo_toplevel().destroy()
 
     def set_detail(self, text):
@@ -366,7 +450,7 @@ class BenchmarkApp(ttk.Frame):
         ttk.Button(row, text="PNG / SVG保存", command=self.export_graph).pack(side="left", padx=10)
         self.batch_button = ttk.Button(row, text="全指標PNG一括保存", command=self.export_all)
         self.batch_button.pack(side="right")
-        self.compare_notice = tk.StringVar(value="2～4環境に対応。4環境すべて選択すると4環境比較になります。")
+        self.compare_notice = tk.StringVar(value="1～4環境に対応。未選択の環境は飛ばしてグラフを表示します。")
         ttk.Label(parent, textvariable=self.compare_notice, style="Page.TLabel", wraplength=1150).pack(anchor="w", pady=(0, 10))
         self.plot_frame = ttk.Frame(parent, style="Card.TFrame", padding=6)
         self.plot_frame.pack(fill="both", expand=True)
@@ -411,13 +495,19 @@ class BenchmarkApp(ttk.Frame):
 
     def graph_inputs(self):
         selected = [(r, label.get().strip()) for r, label in zip(self.comparisons, self.labels) if r]
-        if len(selected) < 2 or not self.metric.get():
-            messagebox.showerror("比較データを確認", "2～4環境と共通指標を選択してください。")
+        if not selected or not self.metric.get():
+            messagebox.showerror("比較データを確認", "1環境以上の解析JSONと表示する指標を選択してください。")
             return None
         labels = [label for _, label in selected]
-        if any(label not in ENVIRONMENTS for label in labels) or len(set(labels)) != len(labels):
-            messagebox.showerror("環境名を確認", "空欄や重複がない環境名を入力してください。")
+        if any(label not in ENVIRONMENTS for label in labels):
+            messagebox.showerror("環境名を確認", "選択したデータの環境名をHost / KVM / Docker / DOKから選択してください。")
             return None
+        counts = Counter(labels)
+        occurrences = Counter()
+        for index, label in enumerate(labels):
+            if counts[label] > 1:
+                occurrences[label] += 1
+                labels[index] = f"{label} ({occurrences[label]})"
         return copy.deepcopy([r for r, _ in selected]), labels
 
     def draw(self):
@@ -519,9 +609,36 @@ class BenchmarkApp(ttk.Frame):
 
 def main():
     multiprocessing.freeze_support()
-    root = tk.Tk()
-    BenchmarkApp(root)
-    root.mainloop()
+    from .diagnostics import session_diagnostics
+    with session_diagnostics() as logger:
+        root = None
+        app = None
+        try:
+            root = tk.Tk()
+            logger.info("Tk initialized: Tcl=%s Tk=%s", root.tk.call("info", "patchlevel"), root.tk.call("package", "provide", "Tk"))
+            def report_callback_exception(kind, value, trace):
+                logger.error("Tk callback failed", exc_info=(kind, value, trace))
+                import traceback
+                traceback.print_exception(kind, value, trace)
+                try:
+                    messagebox.showerror("処理エラー", "エラーを記録しました。tools/.gui_state/logs/runtime.log を確認してください。", parent=root)
+                except tk.TclError:
+                    pass
+            root.report_callback_exception = report_callback_exception
+            app = BenchmarkApp(root)
+            logger.info("UI ready")
+            root.mainloop()
+        except KeyboardInterrupt:
+            logger.info("Console interrupt requested")
+        except Exception:
+            logger.exception("Application failed")
+            raise
+        finally:
+            if app is not None:
+                app.close()
+            elif root is not None:
+                root.destroy()
+            logger.info("UI closed")
 
 
 if __name__ == "__main__":
