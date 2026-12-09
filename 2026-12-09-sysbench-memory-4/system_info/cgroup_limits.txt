@@ -1,0 +1,1 @@
+cpuset.cpus.effective: 0-19
