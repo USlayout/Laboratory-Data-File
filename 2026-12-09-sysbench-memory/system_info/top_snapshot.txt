@@ -1,0 +1,10 @@
+top - 13:06:14 up 5 days, 22:31,  0 users,  load average: 0.01, 0.05, 0.09
+Tasks:   3 total,   1 running,   2 sleeping,   0 stopped,   0 zombie
+%Cpu(s):  2.3 us,  0.0 sy,  0.0 ni, 97.7 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st 
+MiB Mem :   3910.0 total,   2068.0 free,    565.9 used,   1535.5 buff/cache     
+MiB Swap:      0.0 total,      0.0 free,      0.0 used.   3344.1 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+      1 root      20   0    4776   4340   3716 S   0.0   0.1   0:00.02 bash
+      8 root      20   0    4644   3928   3496 S   0.0   0.1   0:00.01 bash
+     35 root      20   0    7804   5388   3360 R   0.0   0.1   0:00.00 top
