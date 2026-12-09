@@ -1,0 +1,144 @@
+{
+  "schema": "benchmark-analysis-v1",
+  "environment": "Docker",
+  "source": "D:\\Laboratory-Data-File\\pcore4\\20261209\\docker-memory\\2026-12-09-sysbench-memory-docker-10",
+  "created": "2026-12-09T23:07:51+09:00",
+  "policy": {
+    "stddev": "sample (ddof=1)",
+    "outliers": "Tukey 1.5 IQR; inclusive quartiles; n>=4",
+    "warning_percent": 20.0,
+    "excluded_automatically": false
+  },
+  "metadata": {
+    "metadata.txt": "実行日時       : 2026-12-09\nホスト名       : 99ba92c336df\n実行ユーザー   : root\nラベル         : sysbench-memory\nCPUスレッド数  : 4\nCPU affinity   : 0,2,4,6\n実行回数       : 10\n\n[sysbench]\nCPU max prime  : 20000\nCPU time       : 60\nMemory size    : 100G\n\n[fio]\nSize           : 1G\nRuntime        : 30\n\n[iperf3]\nServer         : 192.168.50.65\nDuration       : 30\nInterval       : 10\nRetries        : 3\nRetry interval : 10\n"
+  },
+  "warnings": [],
+  "metrics": [
+    {
+      "key": "sysbench.memory.read",
+      "unit": "MiB/s",
+      "samples": [
+        {
+          "value": 35327.28,
+          "source": "sysbench/run01/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35330.06,
+          "source": "sysbench/run02/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35310.15,
+          "source": "sysbench/run03/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35311.84,
+          "source": "sysbench/run04/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35324.19,
+          "source": "sysbench/run05/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35338.58,
+          "source": "sysbench/run06/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35335.83,
+          "source": "sysbench/run07/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35283.1,
+          "source": "sysbench/run08/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35297.09,
+          "source": "sysbench/run09/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35322.02,
+          "source": "sysbench/run10/memory/sysbench_memory_read.txt"
+        }
+      ],
+      "n": 10,
+      "mean": 35318.013999999996,
+      "median": 35323.104999999996,
+      "stddev": 17.582466139753887,
+      "minimum": 35283.1,
+      "maximum": 35338.58,
+      "q1": 35310.5725,
+      "q3": 35329.365,
+      "outlier_indices": [],
+      "outlier_percent": 0.0,
+      "warnings": [],
+      "filtered": {
+        "n": 10,
+        "mean": 35318.013999999996,
+        "median": 35323.104999999996,
+        "stddev": 17.582466139753887
+      }
+    },
+    {
+      "key": "sysbench.memory.write",
+      "unit": "MiB/s",
+      "samples": [
+        {
+          "value": 17118.65,
+          "source": "sysbench/run01/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17112.47,
+          "source": "sysbench/run02/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17116.71,
+          "source": "sysbench/run03/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17117.32,
+          "source": "sysbench/run04/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17120.65,
+          "source": "sysbench/run05/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17115.33,
+          "source": "sysbench/run06/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17113.95,
+          "source": "sysbench/run07/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17122.07,
+          "source": "sysbench/run08/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17123.32,
+          "source": "sysbench/run09/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17123.0,
+          "source": "sysbench/run10/memory/sysbench_memory_write.txt"
+        }
+      ],
+      "n": 10,
+      "mean": 17118.347,
+      "median": 17117.985,
+      "stddev": 3.8347390176295697,
+      "minimum": 17112.47,
+      "maximum": 17123.32,
+      "q1": 17115.675000000003,
+      "q3": 17121.715,
+      "outlier_indices": [],
+      "outlier_percent": 0.0,
+      "warnings": [],
+      "filtered": {
+        "n": 10,
+        "mean": 17118.347,
+        "median": 17117.985,
+        "stddev": 3.8347390176295697
+      }
+    }
+  ]
+}

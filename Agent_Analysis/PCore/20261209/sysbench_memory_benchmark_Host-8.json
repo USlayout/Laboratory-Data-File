@@ -1,0 +1,148 @@
+{
+  "schema": "benchmark-analysis-v1",
+  "environment": "Host",
+  "source": "C:\\Users\\masan\\Documents\\GitHub\\Laboratory-Data-File\\pcore4\\20261209\\host-memory\\2026-12-09-sysbench-memory-host-8",
+  "created": "2026-12-09T17:06:29+09:00",
+  "policy": {
+    "stddev": "sample (ddof=1)",
+    "outliers": "Tukey 1.5 IQR; inclusive quartiles; n>=4",
+    "warning_percent": 20.0,
+    "excluded_automatically": false
+  },
+  "metadata": {
+    "metadata.txt": "実行日時       : 2026-12-09T16:28:56+09:00\nホスト名       : kitalab\n実行ユーザー   : kitalab\nラベル         : sysbench-memory\nCPUスレッド数  : 4\nCPU affinity   : 0,2,4,6\nEffective CPUs : 0,2,4,6\nEnvironment    : unspecified\nCore type      : unspecified\nHost CPU IDs   : unspecified\n実行回数       : 10\n\n[sysbench]\nCPU max prime  : 20000\nCPU time       : 60\nMemory size    : 100G\n\n[fio]\nSize           : 1G\nRuntime        : 30\nWork directory : inside result directory\n\n[iperf3]\nServer         : 192.168.50.65\nDuration       : 30\nInterval       : 10\nRetries        : 3\nRetry interval : 10\n"
+  },
+  "warnings": [],
+  "metrics": [
+    {
+      "key": "sysbench.memory.read",
+      "unit": "MiB/s",
+      "samples": [
+        {
+          "value": 35211.41,
+          "source": "sysbench/run01/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35206.07,
+          "source": "sysbench/run02/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35184.0,
+          "source": "sysbench/run03/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35108.94,
+          "source": "sysbench/run04/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35212.88,
+          "source": "sysbench/run05/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35202.02,
+          "source": "sysbench/run06/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35203.27,
+          "source": "sysbench/run07/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35163.99,
+          "source": "sysbench/run08/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35196.2,
+          "source": "sysbench/run09/memory/sysbench_memory_read.txt"
+        },
+        {
+          "value": 35139.93,
+          "source": "sysbench/run10/memory/sysbench_memory_read.txt"
+        }
+      ],
+      "n": 10,
+      "mean": 35182.871,
+      "median": 35199.11,
+      "stddev": 34.77093756125686,
+      "minimum": 35108.94,
+      "maximum": 35212.88,
+      "q1": 35168.9925,
+      "q3": 35205.369999999995,
+      "outlier_indices": [
+        3
+      ],
+      "outlier_percent": 10.0,
+      "warnings": [
+        "外れ値 1/10件 (10.0%)"
+      ],
+      "filtered": {
+        "n": 9,
+        "mean": 35191.08555555555,
+        "median": 35202.02,
+        "stddev": 24.51545385624684
+      }
+    },
+    {
+      "key": "sysbench.memory.write",
+      "unit": "MiB/s",
+      "samples": [
+        {
+          "value": 17096.45,
+          "source": "sysbench/run01/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17102.45,
+          "source": "sysbench/run02/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17090.7,
+          "source": "sysbench/run03/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17101.27,
+          "source": "sysbench/run04/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17110.81,
+          "source": "sysbench/run05/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17110.65,
+          "source": "sysbench/run06/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17114.37,
+          "source": "sysbench/run07/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17098.0,
+          "source": "sysbench/run08/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17097.4,
+          "source": "sysbench/run09/memory/sysbench_memory_write.txt"
+        },
+        {
+          "value": 17113.52,
+          "source": "sysbench/run10/memory/sysbench_memory_write.txt"
+        }
+      ],
+      "n": 10,
+      "mean": 17103.562,
+      "median": 17101.86,
+      "stddev": 8.233774347162868,
+      "minimum": 17090.7,
+      "maximum": 17114.37,
+      "q1": 17097.550000000003,
+      "q3": 17110.770000000004,
+      "outlier_indices": [],
+      "outlier_percent": 0.0,
+      "warnings": [],
+      "filtered": {
+        "n": 10,
+        "mean": 17103.562,
+        "median": 17101.86,
+        "stddev": 8.233774347162868
+      }
+    }
+  ]
+}

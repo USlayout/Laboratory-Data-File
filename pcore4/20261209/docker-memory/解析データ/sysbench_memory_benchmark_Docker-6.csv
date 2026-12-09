@@ -1,0 +1,3 @@
+﻿key,unit,n,mean,median,stddev,minimum,maximum,outlier_percent,warnings
+sysbench.memory.read,MiB/s,10,35263.202,35270.165,24.021993533702993,35221.87,35294.85,0.0,
+sysbench.memory.write,MiB/s,10,17112.985,17113.805,4.63584883753247,17105.17,17118.98,0.0,
