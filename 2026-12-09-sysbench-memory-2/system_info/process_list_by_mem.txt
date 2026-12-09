@@ -1,0 +1,4 @@
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+root          32  0.0  0.0   6764  4060 pts/0    R+   14:13   0:00 ps aux --sort=-%mem
+root           1  0.2  0.0   4776  4020 pts/0    Ss   14:13   0:00 /bin/bash
+root           8  0.0  0.0   4644  3664 pts/0    S+   14:13   0:00 bash ./sysbench_memory_benchmark.sh --runs 10
