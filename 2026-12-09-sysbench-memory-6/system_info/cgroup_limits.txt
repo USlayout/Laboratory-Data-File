@@ -1,0 +1,4 @@
+cpuset.cpus.effective: 0-3
+cpu.max: 400000 100000
+memory.max: 4294967296
+memory.swap.max: 0

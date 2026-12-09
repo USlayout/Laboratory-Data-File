@@ -1,0 +1,11 @@
+===== systemd-detect-virt =====
+/benchmark/scripts/common.sh: line 258: systemd-detect-virt: command not found
+
+===== hypervisor flag =====
+hypervisor
+
+===== docker ps -a =====
+docker is not installed
+
+===== virsh list --all =====
+virsh is not installed

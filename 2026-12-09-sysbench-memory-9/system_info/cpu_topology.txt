@@ -1,0 +1,5 @@
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE
+  0    0      0    0 0:0:0:0          yes
+  1    0      1    1 1:1:1:1          yes
+  2    0      2    2 2:2:2:2          yes
+  3    0      3    3 3:3:3:3          yes
