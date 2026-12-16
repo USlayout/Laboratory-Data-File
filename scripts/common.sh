@@ -62,11 +62,24 @@ fi
 # =============================================================================
 
 jst_now() {
-    TZ="Asia/Tokyo" date +"%Y-%m-%dT%H:%M:%S.%3N+09:00" 2>/dev/null || TZ="Asia/Tokyo" date +"%Y-%m-%dT%H:%M:%S+09:00"
+    # Avoid %3N due to Ubuntu 26.04 uutils date 0.10.0 dropping leading zeros in %3N.
+    local ts_sec ts_ns
+    read -r ts_sec ts_ns <<< "$(TZ="Asia/Tokyo" date +"%Y-%m-%dT%H:%M:%S %N")"
+    if [[ "${ts_ns}" =~ ^[0-9]{3} ]]; then
+        printf '%s.%s+09:00\n' "${ts_sec}" "${ts_ns:0:3}"
+    else
+        printf '%s+09:00\n' "${ts_sec}"
+    fi
 }
 
 epoch_now() {
-    date +%s.%3N 2>/dev/null || date +%s
+    local ts_sec ts_ns
+    read -r ts_sec ts_ns <<< "$(date +"%s %N")"
+    if [[ "${ts_ns}" =~ ^[0-9]{3} ]]; then
+        printf '%s.%s\n' "${ts_sec}" "${ts_ns:0:3}"
+    else
+        printf '%s\n' "${ts_sec}"
+    fi
 }
 
 log() {
