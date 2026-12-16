@@ -30,11 +30,19 @@ def process_stat(value):
     if start < 0 or end <= start:
         raise ValueError("Invalid process stat")
     fields = value[end + 1:].split()
+    processor = None
+    if len(fields) > 36:
+        try:
+            processor = int(fields[36])
+        except ValueError:
+            processor = None
     return {"name": value[start + 1:end][:160], "state": fields[0],
+            "ppid": int(fields[1]),
             "ticks": int(fields[11]) + int(fields[12]),
             "priority": int(fields[15]), "nice": int(fields[16]),
             "threads": int(fields[17]), "start": int(fields[19]),
-            "virtual": int(fields[20]), "rss_pages": int(fields[21])}
+            "virtual": int(fields[20]), "rss_pages": int(fields[21]),
+            "processor": processor}
 
 
 def read(path, default=""):
@@ -78,6 +86,26 @@ def cpu_times(proc):
     return result
 
 
+def system_counters(proc):
+    """Read lightweight kernel counters (ctxt, intr, pgmajfault, swap I/O)."""
+    counters = {}
+    for line in read(proc / "stat").splitlines():
+        fields = line.split()
+        if len(fields) >= 2 and fields[0] in ("ctxt", "intr"):
+            try:
+                counters[fields[0]] = int(fields[1])
+            except ValueError:
+                pass
+    for line in read(proc / "vmstat").splitlines():
+        fields = line.split()
+        if len(fields) == 2 and fields[0] in ("pgmajfault", "pswpin", "pswpout"):
+            try:
+                counters[fields[0]] = int(fields[1])
+            except ValueError:
+                pass
+    return counters
+
+
 def utilization(before, after):
     if before is None:
         return {"usage": None, "user": 0, "system": 0, "wait": 0}
@@ -100,6 +128,7 @@ class Monitor:
         self.manual = pcores is not None or ecores is not None
         self.pcores, self.ecores = pcores or set(), ecores or set()
         self.previous = cpu_times(proc)
+        self.counter_previous = system_counters(proc)
         self.energy = {}
         self.cached = None
         self.sampled = time.monotonic()
@@ -217,12 +246,12 @@ class Monitor:
                         cpu = round(max(0, stat["ticks"] - old[1]) / self.clock_ticks / elapsed * 100, 1)
                     current[pid] = (stat["start"], stat["ticks"])
                     rss = max(0, stat["rss_pages"]) * self.page_size
-                    items.append({"pid": pid, "user": users[uid], "state": stat["state"],
+                    items.append({"pid": pid, "ppid": stat["ppid"], "user": users[uid], "state": stat["state"],
                                   "cpu": cpu, "memory": round(rss / memory_total * 100, 2) if memory_total else 0,
                                   "rss": rss, "virtual": stat["virtual"], "priority": stat["priority"],
                                   "nice": stat["nice"], "threads": stat["threads"],
                                   "seconds": round(stat["ticks"] / self.clock_ticks, 2), "name": stat["name"],
-                                  "start_ticks": stat["start"]})
+                                  "start_ticks": stat["start"], "processor": stat["processor"]})
                 except (OSError, ValueError, IndexError):
                     # Processes may exit or become unreadable during collection.
                     unreadable += 1
@@ -259,6 +288,17 @@ class Monitor:
                                "status": "hwmon" if value is not None else "取得不可"})
         return result
 
+    def _counter_rates(self, current, elapsed):
+        rates = {}
+        for key in ("ctxt", "intr", "pgmajfault", "pswpin", "pswpout"):
+            before = self.counter_previous.get(key)
+            after = current.get(key)
+            if before is not None and after is not None and elapsed > 0 and after >= before:
+                rates[key + "_per_s"] = round((after - before) / elapsed, 2)
+            else:
+                rates[key + "_per_s"] = None
+        return rates
+
     def sample(self, force=False):
         with self.lock:
             return self._sample(force)
@@ -271,6 +311,9 @@ class Monitor:
         times = cpu_times(self.proc)
         if "cpu" not in times:
             raise RuntimeError("/proc/stat is unavailable; run this monitor on Ubuntu/Linux")
+        elapsed = now - self.sampled
+        counters_now = system_counters(self.proc)
+        rates = self._counter_rates(counters_now, elapsed)
         cores = []
         fallback_mhz = {}
         for block in read(self.proc / "cpuinfo").split("\n\n"):
@@ -317,7 +360,7 @@ class Monitor:
             averages, runnable, tasks = [None, None, None], None, None
         self.cached = {"hostname": self.hostname, "model": self.model, "timestamp": time.time(),
                        "interval": self.interval, "classification": "manual" if self.manual else "Intel hybrid PMU",
-                       "sample_interval_s": round(now - self.sampled, 6),
+                       "sample_interval_s": round(elapsed, 6),
                        "load": {"one": averages[0], "five": averages[1], "fifteen": averages[2],
                                 "runnable": runnable, "tasks": tasks},
                        "cpu": utilization(self.previous.get("cpu"), times["cpu"]),
@@ -325,9 +368,10 @@ class Monitor:
                        "memory": {"total": total, "used": max(0, total - available),
                                   "available": available, "swap_total": mem.get("SwapTotal", 0),
                                   "swap_used": max(0, mem.get("SwapTotal", 0) - mem.get("SwapFree", 0))},
+                       "system_rates": rates,
                        "temperatures": self.temperatures(cores), "power": self.power(now),
                        "processes": self.processes(now, total)}
-        self.previous, self.sampled = times, now
+        self.previous, self.counter_previous, self.sampled = times, counters_now, now
         return self.cached
 
 

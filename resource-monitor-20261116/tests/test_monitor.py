@@ -90,11 +90,12 @@ class MonitorTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 m.cpulist(value)
 
-    def put_process(self, pid=123, ticks=100, start=1000, name="worker (a) )", rss=10):
+    def put_process(self, pid=123, ticks=100, start=1000, name="worker (a) )", rss=10, ppid=1, processor=0):
         fields = ["0"] * 40
-        fields[0], fields[11], fields[12] = "R", str(ticks), "0"
+        fields[0], fields[1], fields[11], fields[12] = "R", str(ppid), str(ticks), "0"
         fields[15:18] = ["20", "0", "4"]
         fields[19:22] = [str(start), "10485760", str(rss)]
+        fields[36] = str(processor)
         self.write(f"proc/{pid}/stat", f"{pid} ({name}) " + " ".join(fields))
 
     def test_process_cpu_rss_and_pid_reuse(self):

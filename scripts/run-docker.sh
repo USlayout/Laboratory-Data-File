@@ -1,4 +1,3 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source "$(dirname "${BASH_SOURCE[0]}")/run-environment.sh"
-run_environment Docker "$@"
+exec bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/docker/run-docker.sh" "$@"
