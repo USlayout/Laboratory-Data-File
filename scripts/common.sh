@@ -44,6 +44,7 @@ IPERF_SERVER_IP="${BENCHMARK_IPERF_SERVER:-${IPERF_SERVER_IP}}"
 IPERF_UDP_TARGET_RATE="${BENCHMARK_IPERF_UDP_RATE:-${IPERF_UDP_TARGET_RATE:-1G}}"
 MONITOR_URL="${BENCHMARK_MONITOR_URL:-${MONITOR_URL:-}}"
 MONITOR_AUTO_RECORD="${BENCHMARK_MONITOR_AUTO_RECORD:-${MONITOR_AUTO_RECORD:-1}}"
+MONITOR_PROCESS_LOG_MODE="${BENCHMARK_MONITOR_PROCESS_LOG_MODE:-${MONITOR_PROCESS_LOG_MODE:-active}}"
 BENCHMARK_CPU_CORES="${BENCHMARK_PROFILE_CPUS:-${BENCHMARK_CPU_CORES:-}}"
 
 if [ -z "${SYSBENCH_THREADS:-}" ]; then
@@ -252,9 +253,9 @@ monitor_start_recording() {
     local target_cpus="${BENCHMARK_HOST_CPUS:-${BENCHMARK_CPU_CORES:-}}"
     local payload
     if command -v python3 >/dev/null 2>&1; then
-        payload=$(python3 - "${RUN_NAME}" "${BENCHMARK_ENVIRONMENT:-unspecified}" "${BENCHMARK_CORE_TYPE:-unspecified}" "${workload}" "${target_names}" "${target_cpus}" <<'PY'
+        payload=$(python3 - "${RUN_NAME}" "${BENCHMARK_ENVIRONMENT:-unspecified}" "${BENCHMARK_CORE_TYPE:-unspecified}" "${workload}" "${target_names}" "${target_cpus}" "${MONITOR_PROCESS_LOG_MODE:-active}" <<'PY'
 import json, sys
-run_name, env, core, workload, names, cpus = sys.argv[1:7]
+run_name, env, core, workload, names, cpus, proc_mode = sys.argv[1:8]
 name_list = [x.strip() for x in names.split(",") if x.strip()]
 cpu_list = [int(x.strip()) for x in cpus.split(",") if x.strip().isdigit()]
 print(json.dumps({
@@ -262,6 +263,7 @@ print(json.dumps({
     "target_names": name_list,
     "target_cpus": cpu_list,
     "track_children": True,
+    "process_log_mode": proc_mode,
     "label": run_name,
     "context": {
         "environment": env,
