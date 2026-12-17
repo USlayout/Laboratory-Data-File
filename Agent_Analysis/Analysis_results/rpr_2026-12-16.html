@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="4環境別ベンチマーク基盤・リソースモニターv3の整備と、4環境×P/E両条件×n=10本測定およびKVM非対称オフロードの実測評価をまとめた研究経過報告書です。">
+  <title>研究経過報告書（2026.12.16） | 卒業研究</title>
+  <link rel="stylesheet" href="../../static/css/style.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span><strong>卒業研究</strong><small>GRADUATION RESEARCH · Gr03</small></span></a></header>
+    <main class="page-grid article-layout">
+      <section class="main-column">
+        <a class="back-link" href="../index.html">← トップページへ戻る</a>
+        <article class="article-paper">
+          <div class="article-date">2026.12.16</div>
+          <h1>研究経過報告書</h1>
+          <p class="article-subtitle">4環境別測定基盤・背景計測の改善と、4環境×P/E両条件（n=10）およびKVM非対称オフロードの本測定評価</p>
+          <div class="article-meta">
+            <span><strong>グループ：</strong>C-8</span>
+            <span><strong>学籍番号・氏名：</strong>123D024 大槻 雅宜</span>
+            <span><strong>学籍番号・氏名：</strong>123D075 添野 真之介</span>
+          </div>
+
+          <section class="article-section">
+            <h2>研究テーマ</h2>
+            <p>サーバー仮想化技術とコンテナ技術の性能比較および最適化に関する研究</p>
+          </section>
+
+          <section class="article-section">
+            <h2>進捗状況</h2>
+
+            <h3>1. 実験計画書の改訂と研究独自性の確立</h3>
+            <p>実機（Intel Core Ultra 7 265：Pコア8基・Eコア12基、計20コア／20スレッド、SMT非搭載）上で、Host・KVM・Docker・DOK（Docker on KVM）の4環境におけるP/Eコア最適用途と最適設定を導出するため、実験計画書を改訂した（<code>実験計画書_改訂版_2026-12-16.md</code>）。主な方針は以下のとおりである。</p>
+            <ul>
+              <li><strong>P/E両条件の全面評価：</strong>CPUだけでなくメモリ・ストレージ・ネットワークもP/E両条件で測定し、処理量・テール遅延（p99）・RAPL電力効率（Perf/W）・ばらつき（SD/IQR）の4軸で評価する。</li>
+              <li><strong>ハイブリッドCPU向け独自提案「非対称オフロード（Asymmetric Offloading）」：</strong>ワークロード本体（vCPU）をPコア4基へ固定しつつ、仮想化管理オーバーヘッド（KVMの<code>emulatorpin</code>）をEコア4基へ分離配置する最適化手法を提案・検証した。</li>
+            </ul>
+
+            <h3>2. 測定スクリプトの4環境別再構築・実行条件の厳密統一</h3>
+            <ul>
+              <li><strong>4環境別の独立構成：</strong>従来の共通スクリプトを<code>scripts/host/</code>・<code>scripts/kvm/</code>・<code>scripts/docker/</code>・<code>scripts/dok/</code>へ分離し、環境固有の前提検証（HostのIntel hybrid PMU照合・他VM停止強制、KVMの<code>virsh</code>証跡自動採取・ライブピニング切替<code>set_kvm_pinning.sh</code>、Docker/DOKの統一ランチャーと外側コンテキスト自動保存）を実装した。</li>
+              <li><strong>環境・設定の厳密統一：</strong>Dockerイメージ（<code>ubuntu-benchmark:26.04</code>）へ<code>python3</code>を追加してHost・DOK間で同一イメージID（<code>sha256:0eaddf5e...</code>）へ統一し、全4環境で<code>sysbench 1.0.20</code>・<code>fio-3.41</code>・<code>iperf 3.20</code>・<code>Python 3.14.4</code>を揃えた。さらに、予備試運転で発覚したKVM仮想ディスクのホストキャッシュ混入を解消するため、XMLへ<code>cache="none" io="native"</code>を適用した。またUbuntu 26.04の<code>date (uutils 0.10.0)</code>における<code>%3N</code>先頭ゼロ欠落バグを回避する修正も反映した。</li>
+              <li><strong>背景監視ツール（<code>resource-monitor</code> v3）の改修：</strong>動的プロセス名・子プロセス自動追跡、モニター自身負荷分離、測定用4コアと非測定16コア（<code>other_cpus_avg_usage_percent</code>）の直接分離計測、<code>/api/recording/mark</code>による<code>events.csv</code>自動同期、省I/O記録（<code>active</code>モード）を実装し実機サービスへ反映した。</li>
+            </ul>
+
+            <h3>3. 基礎ベンチマーク本測定（n=10 × 全33セット＝330試行）の計測結果</h3>
+            <p>KVMディスクを<code>cache="none" io="native"</code>へ統一し、Host/Docker測定時はKVM VMを完全停止した無干渉状態で、4環境 × P/E両条件 × 基礎4種（各n=10）およびKVM非対称オフロード<code>p-offload-e</code>（n=10）を実施した。全33本の同期録画で<strong>欠測間隔0回</strong>、<code>sysbench memory</code>の<code>pgmajfault</code>は全条件<strong>0.0/s</strong>、非測定16コアの背景負荷は<strong>0.06%〜0.85%</strong>（<code>p-offload-e</code>のE側エミュレータ稼働分4.28%除く）であり、極めて高い測定品質を確認した。</p>
+
+            <h4>（a）【主要成果】KVM <code>fio</code> における非対称オフロード（n=10, <code>cache="none" io="native"</code>）</h4>
+            <table>
+              <thead>
+                <tr>
+                  <th>KVMピニング設定</th>
+                  <th>Rand Write IOPS 中央値±SD（平均 / p99遅延）</th>
+                  <th>Rand Read IOPS 中央値±SD（平均 / p99遅延）</th>
+                  <th>RAPL電力</th>
+                  <th>Rand Read 電力効率</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>KVM E</code>（<code>e-shared</code>）</td>
+                  <td>211,033 ± 5,461（606 / 2,343 µs）</td>
+                  <td>209,728 ± 8,805（610 / 3,228 µs）</td>
+                  <td>21.52 W</td>
+                  <td>9,746 IOPS/W</td>
+                </tr>
+                <tr>
+                  <td><code>KVM P</code>（<code>p-shared</code>）</td>
+                  <td>257,136 ± 2,216（498 / 999 µs）</td>
+                  <td>244,649 ± 18,465（523 / 1,974 µs）</td>
+                  <td>29.75 W</td>
+                  <td>8,223 IOPS/W</td>
+                </tr>
+                <tr>
+                  <td><strong><code>KVM P</code>（<code>p-offload-e</code> 提案手法）</strong></td>
+                  <td><strong>373,064 ± 2,322（343 / 537 µs）</strong></td>
+                  <td><strong>409,410 ± 965（312 / 528 µs）</strong></td>
+                  <td><strong>35.11 W</strong></td>
+                  <td><strong>11,661 IOPS/W</strong></td>
+                </tr>
+              </tbody>
+            </table>
+            <p>提案手法<code>p-offload-e</code>は、<code>p-shared</code>比で<strong>ランダムRead IOPS +67.3%（標準偏差 18,465→965へ約1/19化）・p99遅延 -73.3%（1,974→528 µs）</strong>、<strong>ランダムWrite IOPS +45.1%・p99遅延 -46.2%</strong>を達成した。電力増は+18.0%にとどまり、<strong>電力効率（IOPS/W）でも +41.8% 向上し全KVM条件中トップ</strong>となった。</p>
+
+            <h4>（b）4環境 × P/E両条件 × 基礎4種の本測定結果（n=10 中央値・RAPL平均電力）</h4>
+            <table>
+              <thead>
+                <tr>
+                  <th>環境・コア</th>
+                  <th>CPU (ev/s, W, ev/s/W)</th>
+                  <th>Mem W / R (MiB/s, W)</th>
+                  <th>fio Seq W / R (MiB/s)</th>
+                  <th>fio Rand W / R IOPS (p99R, W)</th>
+                  <th>iperf3 TCP / UDP (Mbps, Loss, W)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Host P</td>
+                  <td>6,059 (41.9W, 145)</td>
+                  <td>17,135 / 35,308 (37.3W)</td>
+                  <td>3,172 / 2,527</td>
+                  <td>506k / 628k (618µs, 25.5W)</td>
+                  <td>936.5 / 927.4 (2.5%, 12.9W)</td>
+                </tr>
+                <tr>
+                  <td>Host E</td>
+                  <td>11,297 (30.2W, 374)</td>
+                  <td>16,026 / 37,014 (25.6W)</td>
+                  <td>3,582 / 2,516</td>
+                  <td>490k / 628k (610µs, 20.9W)</td>
+                  <td>939.6 / 942.1 (1.5%, 12.8W)</td>
+                </tr>
+                <tr>
+                  <td>Docker P</td>
+                  <td>6,059 (41.9W, 145)</td>
+                  <td>17,118 / 35,252 (37.3W)</td>
+                  <td>3,549 / 2,530</td>
+                  <td>508k / 629k (618µs, 25.5W)</td>
+                  <td>940.5 / 942.2 (5.7%, 14.7W)</td>
+                </tr>
+                <tr>
+                  <td>Docker E</td>
+                  <td>11,290 (30.6W, 369)</td>
+                  <td>16,015 / 36,975 (25.5W)</td>
+                  <td>3,315 / 2,513</td>
+                  <td>554k / 628k (610µs, 20.9W)</td>
+                  <td>939.8 / 936.2 (6.3%, 13.5W)</td>
+                </tr>
+                <tr>
+                  <td>KVM P (p-shared)</td>
+                  <td>6,043 (41.3W, 146)</td>
+                  <td>17,039 / 35,557 (37.4W)</td>
+                  <td>3,159 / 2,270</td>
+                  <td>257k / 245k (1974µs, 29.8W)</td>
+                  <td>902.2 / 879.3 (12.0%, 26.4W)</td>
+                </tr>
+                <tr>
+                  <td>KVM E (e-shared)</td>
+                  <td>11,267 (30.9W, 365)</td>
+                  <td>16,039 / 36,693 (25.4W)</td>
+                  <td>2,876 / 2,295</td>
+                  <td>211k / 210k (3228µs, 21.5W)</td>
+                  <td>894.4 / 837.5 (16.2%, 17.8W)</td>
+                </tr>
+                <tr>
+                  <td>DOK P (p-shared)</td>
+                  <td>6,043 (42.0W, 144)</td>
+                  <td>17,124 / 34,889 (37.5W)</td>
+                  <td>3,274 / 2,359</td>
+                  <td>255k / 239k (2073µs, 29.8W)</td>
+                  <td>892.1 / 840.7 (15.9%, 26.1W)</td>
+                </tr>
+                <tr>
+                  <td>DOK E (e-shared)</td>
+                  <td>11,265 (30.8W, 365)</td>
+                  <td>16,052 / 36,636 (25.3W)</td>
+                  <td>2,750 / 2,409</td>
+                  <td>206k / 206k (3244µs, 21.0W)</td>
+                  <td>885.1 / 841.4 (15.8%, 17.9W)</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <h4>（c）n=10 本測定から得られた主要知見</h4>
+            <ul>
+              <li><strong>仮想化層によるストレージ最適コアの明確な逆転：</strong>Host・DockerのネイティブNVMe I/OではEコアがPコアと完全に同等のRand Read（628k IOPS、p99 610µs）を維持しつつ消費電力を<strong>約18%削減（IOPS/W +22%）</strong>し最適であった。一方、KVM・DOKでは<code>e-shared</code>でp99遅延が3,228µsへ悪化するため、<strong>Pコア＋E非対称オフロード（<code>p-offload-e</code>）が最適</strong>である。</li>
+              <li><strong>メモリ・TCPネットワークにおけるEコアの圧倒的電力効率：</strong>メモリでは全4環境でEコアがRead +4.8%高速かつ消費電力 -32%（電力効率 +53%）を示した。1 Gbit/s TCP通信でも同帯域のままKVM/DOKの消費電力を -32% 削減し、Host Eは最安定（939.6±1.1 Mbps、UDP損失1.49%、12.77 W）であった。</li>
+              <li><strong>仮想ネットワークのUDP損失課題：</strong>1 Gbit/s UDPではHost 1.5〜2.5%に対し、Docker 5.7〜6.3%、KVM/DOK 12.0〜16.2%の損失が発生しており、ネットワークモード（<code>bridge</code> vs <code>host</code>）や送信レート別の無損失限界調査が必要である。</li>
+              <li><strong><code>sysbench cpu</code>のEコア優位と単発外れ値：</strong>全4環境でEコア（4.60 GHz、30.2〜30.9 W）がPコア（5.09 GHz、41.3〜42.0 W）の約1.86倍・電力効率2.55倍を安定記録した。なおHost Eのrun03のみ一時的なクロック低下に伴い8,481 ev/sへ低下したため、中央値評価の重要性が裏付けられた。</li>
+            </ul>
+          </section>
+
+          <section class="article-section">
+            <h2>今後の計画</h2>
+            <ul>
+              <li><strong>DOK 非対称オフロード（<code>p-offload-e</code>）および <code>iothreadpin</code> の追加検証：</strong>KVM単体で顕著な効果を示した<code>p-offload-e</code>をDOK環境でもn=10で測定し、さらに専用IOThreadをEコアへ割り当てた場合の追加改善幅を検証する。</li>
+              <li><strong>ネットワーク最適化実験（OPT-4）：</strong>Dockerの<code>--network host</code> vs <code>bridge</code>比較、および<code>iperf3</code> UDP送信レートスイープ（200M／500M／800M／1G）と対向機側ログ記録により、各環境の無損失限界帯域と損失発生要因を切り分ける。</li>
+              <li><strong>実用サーバーベンチマーク（Nginx + wrk / PostgreSQL + pgbench）の導入と測定：</strong>整備済みの<code>web_nginx_benchmark.sh</code>・<code>db_pgbench_benchmark.sh</code>を用いて4環境 × P/E × <code>p-offload-e</code>を測定し、合成ベンチマーク（<code>sysbench cpu</code>）とのP/E傾向乖離を分析して最終的な用途別最適配置マトリクスを完成させる。</li>
+              <li><strong>グラフ化と論文執筆準備：</strong>本測定データ（<code>n10_summary_2026-12-16.json</code>）から環境比較・P/E比較・電力効率（Perf/W）・p99遅延の図表を生成し、卒業論文の実験・考察章へまとめる。</li>
+            </ul>
+          </section>
+
+          <section class="article-section">
+            <h2>参考文献</h2>
+            <ol class="reference-list">
+              <li>libvirt Project、Domain XML format - CPU Tuning、<a href="https://libvirt.org/formatdomain.html#cpu-tuning">https://libvirt.org/formatdomain.html#cpu-tuning</a>、2026年12月16日閲覧</li>
+              <li>Jens Axboe、fio - Flexible I/O Tester Documentation、<a href="https://fio.readthedocs.io/en/latest/fio_doc.html">https://fio.readthedocs.io/en/latest/fio_doc.html</a>、2026年12月16日閲覧</li>
+              <li>The Linux Kernel Organization、Power Capping Framework (RAPL) &amp; /proc filesystem、<a href="https://docs.kernel.org/power/powercap/powercap.html">https://docs.kernel.org/power/powercap/powercap.html</a>、2026年12月16日閲覧</li>
+              <li>NGINX、Module ngx_http_core_module、<a href="https://nginx.org/en/docs/http/ngx_http_core_module.html">https://nginx.org/en/docs/http/ngx_http_core_module.html</a>、2026年12月16日閲覧</li>
+              <li>Will Glozer、wrk - a HTTP benchmarking tool、<a href="https://github.com/wg/wrk">https://github.com/wg/wrk</a>、2026年12月16日閲覧</li>
+              <li>PostgreSQL Global Development Group、pgbench Documentation、<a href="https://www.postgresql.org/docs/current/pgbench.html">https://www.postgresql.org/docs/current/pgbench.html</a>、2026年12月16日閲覧</li>
+            </ol>
+          </section>
+
+          <div class="article-end">研究経過報告書 · C-8</div>
+        </article>
+      </section>
+      <aside class="sidebar" aria-label="報告書一覧">
+        <div class="sidebar-sticky">
+          <div class="sidebar-heading">
+            <span class="sidebar-heading-mark"></span>
+            <div>
+              <span class="section-kicker">ARCHIVE</span>
+              <h2>レポート一覧</h2>
+            </div>
+          </div>
+          <section class="archive-group">
+            <div class="archive-title"><span class="archive-icon report-icon" aria-hidden="true">▤</span><h3>研究経過報告書</h3></div>
+            <a class="archive-link" href="rpr_2026-12-16.html"><span class="archive-date">2026.12.16</span><span class="archive-label">4環境×P/E本測定(n=10)とKVM非対称オフロード評価</span><span class="archive-arrow" aria-hidden="true">↗</span></a>
+            <a class="archive-link" href="rpr_2026-11-26.html"><span class="archive-date">2026.11.26</span><span class="archive-label">性能測定結果の分析</span><span class="archive-arrow" aria-hidden="true">↗</span></a>
+          </section>
+          <section class="archive-group">
+            <div class="archive-title"><span class="archive-icon plan-icon" aria-hidden="true"></span><h3>実験計画書</h3></div>
+            <a class="archive-link" href="../ep/ep_2026-12-16.html"><span class="archive-date">2026.12.16</span><span class="archive-label">ハイブリッドCPU仮想化環境の性能・電力効率・最適設定</span><span class="archive-arrow" aria-hidden="true">↗</span></a>
+          </section>
+        </div>
+      </aside>
+    </main>
+  </div>
+</body>
+</html>
