@@ -1,0 +1,93 @@
+# 卒業論文 実験・結果・考察章 ドラフト（2026-12-22版）
+
+**研究テーマ**：サーバー仮想化技術とコンテナ技術の性能比較および最適化に関する研究  
+**サブタイトル案**：ハイブリッドCPU（Pコア／Eコア）における4仮想化環境の性能・電力効率分析と非対称オフロード最適化  
+**対象データ**：
+- Phase 1 全4環境 × P/E両条件 × 基礎4種 × n=10：[n10_summary_2026-12-16.json](file:///c:/Users/masan/Documents/GitHub/Laboratory-Data-File/Agent_Analysis/Analysis_results/n10_summary_2026-12-16.json)
+- Phase 2 OPT-2（DOK `p-offload-e`・KVM/DOK `iothreadpin(E)` 各 n=10）：[opt2_extended_2026-12-22.json](file:///c:/Users/masan/Documents/GitHub/Laboratory-Data-File/Agent_Analysis/Analysis_results/opt2_extended_2026-12-22.json)
+- 生成図表（300dpi PNG / SVG）：`Agent_Analysis/Analysis_results/charts_2026-12-22/`
+
+---
+
+## 第4章 実験環境および測定手法
+
+### 4.1 実験環境の構成
+本研究では、性能重視の Pコア（Performance-core）8基と効率重視の Eコア（Efficiency-core）12基を搭載した Intel Core Ultra 7 265（計20コア／20スレッド、SMT非搭載）を実験ホストとして用いた。詳細なハードウェアおよびソフトウェア仕様を表4.1に示す。
+
+| 項目 | 仕様（実測値） |
+|---|---|
+| CPU | Intel Core Ultra 7 265（Pコア 0–7、Eコア 8–19、L2 36 MiB、L3 30 MiB、SMT=0） |
+| マザーボード / BIOS | ASUSTeK PRIME B860M-A WIFI / BIOS 9005（2026-02-06） |
+| メモリ / Swap | 実効 14 GiB（搭載 16 GB）、Swap 4.0 GiB（KVMゲストは固定 4 GiB、Swap 0 B） |
+| ストレージ | KINGSTON OM8PGP41024Q-A0（953.9 GiB、PCIe NVMe DRAM-less、ext4 on LVM） |
+| ネットワーク | Realtek RTL8125 2.5GbE（`eno1`, 2500 Mb/s Full, MTU 1500）、対向機 192.168.50.65 |
+| OS / カーネル | Ubuntu 26.04.1 LTS（Host: 7.0.0-44-generic / KVM: 7.0.0-48-generic） |
+| 仮想化基盤 | QEMU 10.2.1 / libvirt 12.0.0 / Docker 29.8.2(Host)・29.9.2(KVM) |
+| 測定ツール | sysbench 1.0.20 / fio-3.41 / iperf 3.20 / Python 3.14.4（4環境完全統一） |
+
+比較対象は同一ホスト上の **Host（ベアメタル）・Docker（Host上コンテナ）・KVM（4 vCPU仮想マシン）・DOK（KVM上Docker）** の4環境とし、Docker と DOK には `docker save` / `docker load` により同一イメージ（`ubuntu-benchmark:26.04`, `sha256:0eaddf5e...`）を配布した。KVM 仮想ディスクには `cache="none" io="native"` を明示指定してホスト側ページキャッシュの混入を排除し、Host・Docker 測定時には KVM 仮想マシンを完全停止した。
+
+### 4.2 1Hz 同期リソース監視と測定品質保証
+従来の単発スナップショットでは測定中の消費電力・クロック・外部干渉を把握できないため、Python 標準ライブラリのみで動作する軽量1Hz監視ツール（`resource-monitor` schema v3）を開発した。測定スクリプトと HTTP API（`/api/recording/start`, `/mark`, `/stop`）で自動連携し、①対象プロセス名および子プロセスの動的追跡、②モニター自身のCPU負荷分離、③測定用4コアと非測定16コア（`other_cpus_avg_usage_percent`）の直接分離計測、④RAPL（`package-0`）区間平均電力の同時記録を実現した。全36セット（計360試行）の測定において欠測間隔はすべて **0回**、外部背景負荷は **0.06%〜0.85%**（意図的オフロード時を除く）、メモリベンチマーク中の `pgmajfault` は **0.0/s** であり、高い再現性を確保した。
+
+---
+
+## 第5章 実験結果および考察
+
+### 5.1 CPU・メモリ性能と電力効率（図1）
+![図1](file:///c:/Users/masan/Documents/GitHub/Laboratory-Data-File/Agent_Analysis/Analysis_results/charts_2026-12-22/fig01_cpu_memory_pe_perf_per_watt.png)
+
+1. **`sysbench cpu`（素数計算、4スレッド、60秒、n=10）**：
+   - 仮想化オーバーヘッドは同一コア種別内で極めて小さく、Pコア・Eコアともに Host 比 **99.7%〜100.0%**（KVM/DOK の低下は -0.26% 以内）であった。
+   - コア種別間では、Eコア（4.60 GHz、30.2〜30.9 W）が **11,265〜11,297 events/s** を記録し、Pコア（5.09 GHz、41.3〜42.0 W）の **6,043〜6,059 events/s** に対し **約1.86倍の処理量** と **約2.55倍の電力効率（365〜374 vs 144〜146 events/s/W）** を示した。
+   - なお、`Host E` の第3試行のみ一時的なクロック低下に伴い 8,481 events/s へ低下した（他9回は 11,282〜11,312 events/s）。この結果から、外れ値を自動削除せず中央値で評価する設計と、実行中クロックの1Hz記録の有効性が確認された。
+2. **`sysbench memory`（総転送量 100G、block-size 256M、n=10）**：
+   - 全4環境で仮想化による帯域低下は 1.2% 以内に収まった。
+   - Eコアは Pコア比で Write が約 -6.3% 低下する一方、Read は約 **+4.8% 高速（36,636〜37,014 vs 34,889〜35,557 MiB/s）** となり、RAPL消費電力も **37.3〜37.5 W → 25.3〜25.6 W（約 -32%）** へ大幅減少したため、Read 電力効率は **+53% 向上（約 1,447 vs 945 MiB/s/W）** した。
+
+### 5.2 ストレージ性能における「仮想化層ごとの最適コア逆転」（図2）
+![図2](file:///c:/Users/masan/Documents/GitHub/Laboratory-Data-File/Agent_Analysis/Analysis_results/charts_2026-12-22/fig02_fio_4env_pe_p99_efficiency.png)
+
+`cache="none" io="native"` で統一した `fio`（n=10）では、**同じストレージI/O負荷であっても仮想化層によって最適なコア種別が逆転する**という極めて重要な知見が得られた。
+
+- **Host・Docker（ネイティブ NVMe I/O）→ Eコアが最適**：Host の Random Read 中央値は Pコア 628,238 IOPS（p99 618 µs, 25.53 W）に対し Eコア 628,215 IOPS（p99 610 µs, 20.87 W）と性能が完全同等（差 0.004%）のまま **消費電力を -18.3% 削減し、電力効率（IOPS/W）を +22.3% 向上** させた。Docker でも同様に 628,773 vs 628,491 IOPS で -17.9% 省電力となった。
+- **KVM・DOK（仮想化 I/O）→ Eコアでは大幅に劣化**：`p-shared`（Pコア4基共有）の段階で Host 比 38.9%（244,649 IOPS、p99 1,974 µs）へ低下し、`e-shared`（Eコア4基共有）ではさらに 209,728 IOPS・**p99 3,228 µs**（Host 比 5.2倍のテール遅延悪化）へ劣化した。これは virtio-blk / VM-exit / QEMU 完了割り込み処理が CPU 単体遅延とエミュレータ競合の影響を強く受けるためと考えられる。
+
+### 5.3 独自提案「ハイブリッドCPU非対称オフロードおよびEコア専用IOThread分離」の効果（図3）
+![図3](file:///c:/Users/masan/Documents/GitHub/Laboratory-Data-File/Agent_Analysis/Analysis_results/charts_2026-12-22/fig03_asymmetric_offload_iothread.png)
+
+前節で判明した KVM・DOK のランダムI/Oボトルネックを解消するため、ハイブリッドCPUの異種コア構造を活かした **2段階の非対称オフロード構成** を提案・検証した（各 n=10）。
+
+| 環境・チューニング構成 | Rand Write IOPS 中央値±SD（p99） | Rand Read IOPS 中央値±SD（p99） | RAPL 電力 | Rand Read 電力効率 |
+|---|---:|---:|---:|---:|
+| KVM `e-shared`（vCPU=E, emu=E） | 211,033 ± 5,461（2,343 µs） | 209,728 ± 8,805（3,228 µs） | 21.52 W | 9,746 IOPS/W |
+| KVM `p-shared`（vCPU=P, emu=P） | 257,136 ± 2,216（999 µs） | 244,649 ± 18,465（1,974 µs） | 29.75 W | 8,223 IOPS/W |
+| KVM `p-offload-e`（vCPU=P, **emu=E**） | 373,064 ± 2,322（537 µs） | 409,410 ± 965（528 µs） | 35.11 W | 11,661 IOPS/W |
+| **KVM `p-offload-e + IOThread(E)`** | **406,687 ± 2,269（522 µs）** | **447,079 ± 1,974（463 µs）** | **34.67 W** | **12,895 IOPS/W** |
+| DOK `p-shared`（vCPU=P, emu=P） | 254,943 ± 1,482（995 µs） | 238,795 ± 3,674（2,073 µs） | 29.84 W | 8,003 IOPS/W |
+| DOK `p-offload-e`（vCPU=P, **emu=E**） | 370,727 ± 2,104（532 µs） | 409,893 ± 1,176（528 µs） | 32.64 W | 12,558 IOPS/W |
+| **DOK `p-offload-e + IOThread(E)`** | **404,786 ± 2,703（541 µs）** | **446,264 ± 1,732（461 µs）** | **35.31 W** | **12,638 IOPS/W** |
+
+- **第1段階（`p-offload-e`）**：エミュレータのみを Eコアへ分離することで、KVM・DOK ともに `p-shared` 比で **Rand Read +67.3%〜+71.7%・p99 遅延 -73%〜-75%** へ劇的に改善した。
+- **第2段階（`+ IOThread(E)`）**：さらに仮想ディスク専用の IOThread を Eコアへ割り当てることで、**KVM では Rand Read +82.7%（447,079 IOPS）・Rand Write +58.2%（406,687 IOPS）・p99 遅延 -76.5%（463 µs）**、**DOK では Rand Read +86.9%（446,264 IOPS）・Rand Write +58.8%（404,786 IOPS）・p99 遅延 -77.8%（461 µs）** を達成した。
+- **電力効率と二重仮想化の相殺**：消費電力は `p-offload-e` 単体とほぼ同等（34.67〜35.31 W）でありながら IOPS がさらに伸びたため、**電力効率（IOPS/W）は `p-shared` 比 +56.8%〜+57.9% 向上し、`e-shared` すら大きく上回る全 KVM/DOK 条件中最高値**となった。また、最適化後の DOK（446.3k IOPS）は KVM（447.1k IOPS）と 0.2% 差に収まり、**適切な非対称オフロードを施せば KVM 上の Docker（DOK）でも I/O 追加オーバーヘッドを事実上ゼロに抑えられる**ことを実証した。
+
+### 5.4 ネットワーク性能と UDP 損失（図4）
+![図4](file:///c:/Users/masan/Documents/GitHub/Laboratory-Data-File/Agent_Analysis/Analysis_results/charts_2026-12-22/fig04_iperf3_4env_pe_loss_power.png)
+
+- 1 Gbit/s LAN 上の TCP 通信では、Host・Docker が 936.5〜940.5 Mbps（P/E 同等）、KVM・DOK が 885.1〜902.2 Mbps となった。特に **Host E は 939.6 ± 1.1 Mbps・UDP 損失 1.49%・12.77 W** で全条件中最安定かつ最省電力であった。
+- KVM・DOK でも Eコアは TCP スループットを維持したまま **消費電力を -32% 削減（26.1〜26.4 W → 17.8〜17.9 W）** した。一方、UDP 1 Gbit/s では Docker（5.7〜6.3%）および KVM/DOK（12.0〜16.2%）で損失が増加したため、今後は `opt4_network_sweep.sh` による `--network host` 比較と UDP レートスイープ（200M/500M/800M/1G）で無損失限界を特定する。
+
+---
+
+## 第6章 まとめ（用途別最適配置マトリクスと今後の課題）
+
+基礎4負荷（n=10）および非対称オフロード検証（n=10）から導出した、ハイブリッドCPU上の仮想化環境における最適配置指針を表6.1にまとめる。
+
+| 用途カテゴリ | 推奨仮想化層・コア配置 | 主な根拠（実測 n=10） |
+|---|---|---|
+| **ネイティブ高IOPSストレージ** | **Host / Docker ＋ Eコア固定** | Pコアと 628k IOPS・p99 610µs が完全同等のまま **-18% 省電力（IOPS/W +22%）** |
+| **仮想マシン／VM上コンテナのI/O処理** | **KVM / DOK ＋ `p-offload-e + IOThread(E)`** | `p-shared` 比 **Rand R +83〜87%・p99 -77%・IOPS/W +57%**。DOK追加遅延も 0.2% 未満 |
+| **メモリ帯域主体（Read重視・省電力）** | **全4環境とも Eコア固定** | Read +4.8% 高速かつ **-32% 省電力（Read 電力効率 +53%）** |
+| **1 Gbit/s TCP ネットワーク通信** | **Host / Docker / KVM / DOK ＋ Eコア固定** | 同帯域のまま KVM/DOK で **-32% 省電力**。Host E が最安定（±1.1 Mbps） |
+| **高並列・実用Web／DBサーバー** | **Phase 3（Nginx + `wrk` / PostgreSQL + `pgbench`）で確定** | 合成ベンチ（`sysbench cpu`）の E 1.86倍傾向が実用負荷でも成立するかを次段階で検証 |

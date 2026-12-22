@@ -41,7 +41,7 @@ run_iperf() {
         record_timeline_event "phase_start" "iperf3" "${RUN_NUMBER}" "${protocol}" "" "" "attempt=${attempt}"
         local rc=0
         "${CPU_PREFIX[@]}" iperf3 -c "${IPERF_SERVER_IP}" \
-            -t "${IPERF_DURATION}" -J "$@" \
+            -t "${IPERF_DURATION}" -J --get-server-output "$@" \
             > "${result}.attempt${attempt}.json" 2> "${result}.attempt${attempt}.stderr" &
         local bench_pid=$!
         record_timeline_event "process_spawned" "iperf3" "${RUN_NUMBER}" "${protocol}" "${bench_pid}" "" "attempt=${attempt}"

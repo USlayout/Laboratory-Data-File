@@ -97,9 +97,20 @@ for idx in 0 1 2 3; do
 done
 virsh emulatorpin "${VM_NAME}" "${EMU_TARGET}" "${FLAGS[@]}"
 
+# 専用 IOThread が存在する場合はすべて EMU_TARGET へピン留めする
+iothread_ids=$(virsh iothreadinfo "${VM_NAME}" --live 2>/dev/null | awk 'NR>2 && $1 ~ /^[0-9]+$/ {print $1}' || true)
+if [[ -n "${iothread_ids}" ]]; then
+    for tid in ${iothread_ids}; do
+        virsh iothreadpin "${VM_NAME}" "${tid}" "${EMU_TARGET}" "${FLAGS[@]}"
+    done
+fi
+
 echo "===== Current Live Pinning (${VM_NAME}) ====="
 virsh vcpupin "${VM_NAME}" --live
 virsh emulatorpin "${VM_NAME}" --live
+if [[ -n "${iothread_ids}" ]]; then
+    virsh iothreadinfo "${VM_NAME}" --live
+fi
 
 TIMESTAMP="$(TZ="Asia/Tokyo" date +"%Y%m%d-%H%M%S-JST")"
 EVIDENCE_DIR="${HOME}/benchmark-results/kvm-host-evidence/${TIMESTAMP}-${VM_NAME}-${MODE}"

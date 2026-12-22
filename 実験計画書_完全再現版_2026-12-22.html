@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>実験計画書・完全再現マニュアル（改訂版 2026-12-22）| 卒業研究 C-8 / Gr03</title>
+<style>
+:root {
+  --bg: #0b1017;
+  --surface: #121a24;
+  --surface-2: #182331;
+  --border: #263547;
+  --text: #e6eef7;
+  --muted: #93a7be;
+  --accent: #5eead4;
+  --accent-2: #60a5fa;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --ok: #34d399;
+  --code-bg: #080d13;
+  --shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+body.light {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef3f9;
+  --border: #d5dfeb;
+  --text: #162230;
+  --muted: #52657a;
+  --accent: #0f766e;
+  --accent-2: #1d4ed8;
+  --warn: #b45309;
+  --danger: #b91c1c;
+  --ok: #047857;
+  --code-bg: #0f172a;
+  --shadow: 0 8px 24px rgba(15, 23, 42, .08);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14.5px/1.7 "Segoe UI", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+}
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.brand-dot {
+  width: 12px; height: 12px; border-radius: 3px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+.brand small { color: var(--muted); font-weight: 500; margin-left: 8px; }
+.top-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.top-tools input[type="search"] {
+  background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 7px; padding: 6px 11px; width: 230px; font: inherit; font-size: 13px;
+}
+.btn {
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 7px; padding: 6px 11px; font: inherit; font-size: 12.5px; cursor: pointer;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.layout {
+  max-width: 1380px; margin: 0 auto; padding: 24px 20px 64px;
+  display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px;
+}
+.toc {
+  position: sticky; top: 68px; align-self: start;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 16px; max-height: calc(100vh - 90px); overflow: auto;
+}
+.toc h3 { margin: 0 0 10px; font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--muted); }
+.toc a {
+  display: block; padding: 6px 9px; margin: 2px 0; border-radius: 6px;
+  color: var(--muted); text-decoration: none; font-size: 13px;
+}
+.toc a:hover, .toc a.active { background: var(--surface-2); color: var(--accent); }
+.progress-box {
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+  font-size: 12px; color: var(--muted);
+}
+.progress-bar { height: 7px; background: var(--bg); border-radius: 99px; overflow: hidden; margin: 6px 0; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width .2s; }
+main { min-width: 0; }
+.hero {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 11%, var(--surface)), color-mix(in srgb, var(--accent-2) 10%, var(--surface)));
+  border: 1px solid var(--border); border-radius: 14px; padding: 26px 28px; margin-bottom: 22px;
+  box-shadow: var(--shadow);
+}
+.hero .kicker { font-size: 11.5px; letter-spacing: 1.5px; color: var(--accent); font-weight: 700; text-transform: uppercase; }
+.hero h1 { margin: 6px 0 8px; font-size: 25px; line-height: 1.3; }
+.hero p { margin: 0; color: var(--muted); }
+.meta-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pill {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  padding: 4px 12px; font-size: 12px; color: var(--text);
+}
+.pill strong { color: var(--accent); }
+section.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 22px 24px; margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+section.card h2 {
+  margin: 0 0 14px; font-size: 18px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px;
+}
+.sec-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; height: 24px; padding: 0 7px; border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent); font: 700 12px ui-monospace, monospace;
+}
+h3 { margin: 18px 0 8px; font-size: 15px; color: var(--accent-2); }
+h4 { margin: 14px 0 6px; font-size: 13.5px; color: var(--text); }
+p { margin: 8px 0; }
+ul, ol { margin: 8px 0 10px; padding-left: 22px; }
+li { margin: 4px 0; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.mini-card {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px;
+}
+.mini-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.mini-card .val { font: 700 16px ui-monospace, monospace; margin: 4px 0; color: var(--accent); }
+.mini-card .sub { font-size: 12px; color: var(--muted); }
+.callout {
+  border-left: 4px solid var(--accent); background: var(--surface-2);
+  padding: 12px 15px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 13.5px;
+}
+.callout.warn { border-left-color: var(--warn); }
+.callout.danger { border-left-color: var(--danger); }
+.table-wrap { overflow-x: auto; margin: 10px 0 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td {
+  border: 1px solid var(--border); padding: 8px 10px; text-align: left; vertical-align: top;
+}
+th { background: var(--surface-2); font-weight: 700; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+code {
+  font: 12.5px ui-monospace, SFMono-Regular, Consolas, monospace;
+  background: color-mix(in srgb, var(--accent-2) 14%, transparent);
+  padding: 1px 5px; border-radius: 4px;
+}
+.code-block {
+  position: relative; margin: 10px 0 14px; border-radius: 9px;
+  overflow: hidden; border: 1px solid var(--border); background: var(--code-bg);
+}
+.code-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 12px; background: #141e2b; border-bottom: 1px solid #233245;
+  color: #9fb3c8; font: 11.5px ui-monospace, monospace;
+}
+.copy-btn {
+  background: #1f2e40; color: #e2edf8; border: 1px solid #324760;
+  border-radius: 5px; padding: 3px 9px; font-size: 11.5px; cursor: pointer;
+}
+.copy-btn:hover { border-color: #5eead4; color: #5eead4; }
+.code-block pre {
+  margin: 0; padding: 12px 14px; overflow-x: auto;
+  color: #e2ecf7; font: 12.5px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 0; }
+.tab-btn {
+  background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+  border-bottom: none; border-radius: 8px 8px 0 0; padding: 7px 14px; cursor: pointer;
+  font: 600 13px inherit;
+}
+.tab-btn.active { background: var(--code-bg); color: var(--accent); border-color: var(--accent); }
+.tab-panel {
+  display: none; border: 1px solid var(--border); border-radius: 0 10px 10px 10px;
+  padding: 14px 16px; background: color-mix(in srgb, var(--surface-2) 55%, var(--surface));
+  margin-bottom: 14px;
+}
+.tab-panel.active { display: block; }
+.checklist { list-style: none; padding-left: 0; }
+.checklist li {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+  margin-bottom: 8px; background: var(--surface-2);
+}
+.checklist input[type="checkbox"] { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+.checklist li.done label { text-decoration: line-through; color: var(--muted); }
+.arch-svg { width: 100%; height: auto; display: block; margin: 10px 0; }
+.badge {
+  display: inline-block; padding: 2px 7px; border-radius: 99px;
+  font: 700 11px ui-monospace, monospace;
+}
+.b-p { background: rgba(94, 234, 212, .16); color: var(--accent); }
+.b-e { background: rgba(96, 165, 250, .18); color: var(--accent-2); }
+.b-w { background: rgba(251, 191, 36, .18); color: var(--warn); }
+.hidden-by-search { display: none !important; }
+@media (max-width: 980px) {
+  .layout { grid-template-columns: 1fr; }
+  .toc { position: static; max-height: none; }
+  .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .grid-2, .grid-4 { grid-template-columns: 1fr; }
+}
+@media print {
+  .topbar, .toc, .copy-btn, .tab-btn { display: none !important; }
+  .tab-panel { display: block !important; }
+  body { background: #fff; color: #000; }
+  .layout { display: block; max-width: none; padding: 0; }
+  section.card, .hero { box-shadow: none; break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-dot"></span>
+    <span>ハイブリッドCPU仮想化環境 実験計画書・完全再現マニュアル</span>
+    <small>Rev 2026.12.22 · C-8 / Gr03</small>
+  </div>
+  <div class="top-tools">
+    <input id="searchBox" type="search" placeholder="キーワード検索（例: iothread, fio, RAPL）">
+    <button class="btn" id="themeToggle">ライト / ダーク切替</button>
+    <button class="btn" onclick="window.print()">印刷 / PDF保存</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="toc">
+    <h3>目次 / Navigation</h3>
+    <a href="#sec-1">1. 研究目的と独自性</a>
+    <a href="#sec-2">2. 実機ハードウェア詳細仕様</a>
+    <a href="#sec-3">3. ソフトウェア・バージョン一覧</a>
+    <a href="#sec-4">4. 比較4環境とアーキテクチャ</a>
+    <a href="#sec-5">5. 環境構築の完全再現手順</a>
+    <a href="#sec-6">6. リソース監視・時刻同期手順</a>
+    <a href="#sec-7">7. Phase 1：基礎ベンチ本測定</a>
+    <a href="#sec-8">8. Phase 2：最適化・独自提案実験</a>
+    <a href="#sec-9">9. Phase 3：実用 Web / DB 測定</a>
+    <a href="#sec-10">10. 統計処理・品質ゲート・評価式</a>
+    <a href="#sec-11">11. 再現確認チェックリスト</a>
+    <div class="progress-box">
+      <div>再現チェック進捗：<strong id="progressText">0 / 0</strong></div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <button class="btn" id="resetChecks" style="width:100%;margin-top:6px;">チェックをリセット</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <div class="kicker">Graduation Research Reproducible Experiment Plan</div>
+      <h1>ハイブリッドCPU（Pコア／Eコア）上の仮想化環境における性能・電力効率・最適設定に関する実験計画書（完全再現版）</h1>
+      <p>本ファイル単体（HTML/CSS/JS内蔵）を参照するだけで、同一ハードウェア・同一ソフトウェア・同一設定・同一コマンドによる完全再現実験が実施できるよう、実測確認済みの仕様と全コマンドを網羅している。</p>
+      <div class="meta-pills">
+        <span class="pill"><strong>改訂日：</strong>2026年12月22日</span>
+        <span class="pill"><strong>グループ：</strong>C-8 / Gr03</span>
+        <span class="pill"><strong>担当：</strong>123D024 大槻 雅宜・123D075 添野 真之介</span>
+        <span class="pill"><strong>対象CPU：</strong>Intel Core Ultra 7 265 (8P + 12E)</span>
+        <span class="pill"><strong>比較環境：</strong>Host / KVM / Docker / DOK</span>
+      </div>
+    </div>
+
+    <!-- 1 -->
+    <section class="card" id="sec-1">
+      <h2><span class="sec-num">01</span>研究目的と卒業研究としての独自性</h2>
+      <p>Pコア（Performance-core）とEコア（Efficiency-core）を搭載するハイブリッドCPU上で、<strong>Host（ベアメタル）・KVM・Docker・DOK（Docker on KVM）</strong>の4環境を構築し、基礎4負荷（CPU・メモリ・ストレージ・ネットワーク）および実用2負荷（Nginx Web配信・PostgreSQL DB処理）を<strong>①処理性能 ②テール遅延（p95/p99） ③消費電力・電力効率（Perf/W） ④ばらつき（SD/IQR）</strong>の4軸で定量評価する。</p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <div class="label">研究目標 1</div>
+          <div class="val">用途別 P/E × 仮想化層 最適配置マトリクス</div>
+          <div class="sub">「どの用途をどの仮想化層・どのコア種別に配置すべきか」を性能・電力効率・p99遅延から定式化する。</div>
+        </div>
+        <div class="mini-card">
+          <div class="label">研究目標 2（独自提案）</div>
+          <div class="val">非対称オフロード &amp; EコアIOThread最適化</div>
+          <div class="sub">vCPUをPコアへ固定しつつ、QEMUの<code>emulatorpin</code>と<code>iothreadpin</code>をEコアへ分離するハイブリッドCPU専用チューニングを実証する。</div>
+        </div>
+      </div>
+      <h3>卒業研究としての3つのオリジナリティ</h3>
+      <ol>
+        <li><strong>ハイブリッドCPU向け「非対称オフロード（<code>p-offload-e</code>＋<code>iothreadpin</code>）」の提案と実証：</strong>全処理Pコア固定／Eコア固定の二択ではなく、仮想化管理・I/OスレッドをEコアへ逃がすことでIOPS・p99遅延・電力効率（IOPS/W）を同時改善する。</li>
+        <li><strong>RAPL消費電力・非測定コア背景負荷・runマーカー完全同期による4軸評価：</strong>自作1Hz監視ツール（<code>resource-monitor</code> v3）により、測定用4コアと非測定16コアを分離計測しつつ、性能/W（Perf/W）と測定品質ゲート（欠測0・<code>otherCPU</code>・<code>pgmajfault</code>）を厳密担保する。</li>
+        <li><strong>合成ベンチマーク（<code>sysbench cpu</code>）と実用サーバー（Nginx / PostgreSQL）のP/E評価乖離分析：</strong>Skymont Eコアが素数計算でPコアの1.86倍を示す現象と実用Web/DB処理の挙動を比較し、ベンチマーク選定上の落とし穴を明らかにする。</li>
+      </ol>
+    </section>
+
+    <!-- 2 -->
+    <section class="card" id="sec-2">
+      <h2><span class="sec-num">02</span>実機ハードウェア詳細仕様（実測採取済み）</h2>
+      <p>以下は2026年12月22日に実機（<code>kitalab</code>）上で <code>lscpu</code> / <code>/sys/class/dmi</code> / <code>lsblk</code> / <code>ethtool</code> / <code>lspci</code> により実測確認した正確な仕様である。</p>
+      <div class="grid-4">
+        <div class="mini-card"><div class="label">CPU</div><div class="val">Core Ultra 7 265</div><div class="sub">8P (0-7) + 12E (8-19) / SMT無効</div></div>
+        <div class="mini-card"><div class="label">RAM</div><div class="val">16 GB (実効14 GiB)</div><div class="sub">Swap 4.0 GiB (/swap.img)</div></div>
+        <div class="mini-card"><div class="label">Storage</div><div class="val">953.9 GiB NVMe</div><div class="sub">Kingston OM8PGP41024Q-A0 (DRAM-less)</div></div>
+        <div class="mini-card"><div class="label">Network</div><div class="val">2.5GbE (eno1)</div><div class="sub">Realtek RTL8125 / 2500Mb/s Full</div></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>項目</th><th>Host 実験機（<code>kitalab</code> / <code>192.168.50.13</code>）</th><th>KVM ゲスト（<code>ubuntu-bench</code> / <code>192.168.122.241</code>）</th><th>対向・負荷生成機（<code>192.168.50.65</code>）</th></tr></thead>
+          <tbody>
+            <tr><td><strong>マザーボード / BIOS</strong></td><td>ASUSTeK <code>PRIME B860M-A WIFI</code> / BIOS <code>9005</code> (2026-02-06)</td><td>QEMU仮想マシン（<code>host-passthrough</code>）</td><td>同一LAN上の別PC（<code>iperf3 -s</code> / <code>wrk</code> / <code>pgbench</code>実行）</td></tr>
+            <tr><td><strong>CPU構成</strong></td><td>Intel Core Ultra 7 265 (Family 6, Model 198, Stepping 2)<br>20コア / 20スレッド（Thread/core=1, SMT=0）<br>Pコア：<span class="badge b-p">0-7</span>（最大5300 MHz） / Eコア：<span class="badge b-e">8-19</span>（実測4600 MHz）<br>L1d 704 KiB / L1i 1.1 MiB / L2 36 MiB / L3 30 MiB / NUMA 1ノード</td><td>4 vCPU（<code>placement="static"</code>、論理CPU <code>0,1,2,3</code>）<br>ホスト側 <code>virsh vcpupin</code> でP(<code>0,2,4,6</code>)またはE(<code>8,10,12,14</code>)へ1対1ピン留め</td><td>負荷生成側CPUが飽和しないこと（<code>top</code>/<code>mpstat</code>で確認）</td></tr>
+            <tr><td><strong>電力・周波数制御</strong></td><td><code>intel_pstate=active</code> / <code>no_turbo=0</code>（Turbo有効）<br><code>scaling_governor=powersave</code> / <code>EPP=balance_performance</code><br>RAPL電力計測対応（<code>package-0</code>, <code>core</code>, <code>uncore</code>）</td><td>ホスト側制御に追従（<code>clocksource=kvm-clock</code>）</td><td>省電力スリープ無効</td></tr>
+            <tr><td><strong>メモリ / Swap</strong></td><td>実効 14 GiB（搭載16 GB） / <code>/swap.img</code> 4.0 GiB</td><td>固定 4,194,304 KiB（実効 3.8 GiB, バルーン無効） / Swap 0 B</td><td>負荷生成に十分な空きRAM</td></tr>
+            <tr><td><strong>ストレージ</strong></td><td>KINGSTON <code>OM8PGP41024Q-A0</code>（953.9 GiB, PCIe NVMe, <strong>DRAM-less</strong>）<br>LVM <code>ubuntu--vg-ubuntu--lv</code> (<code>ext4</code>, <code>/</code>)</td><td>仮想ディスク <code>vda</code>（40 GiB <code>qcow2</code>, <code>virtio-blk</code>, <code>ext4</code>）<br>元ファイル：<code>/var/lib/libvirt/images/ubuntu-bench.qcow2</code><br><strong>必須設定：</strong><code>cache="none" io="native"</code>（+ IOThread検証時 <code>iothread="1"</code>）</td><td>ログ保存用ローカルディスク</td></tr>
+            <tr><td><strong>ネットワーク</strong></td><td><code>eno1</code>: Realtek RTL8125 2.5GbE (<code>r8169</code>, 2500Mb/s Full, MTU 1500)<br>※無線 <code>wlp131s0</code> は測定経路外（metric 600）</td><td><code>enp1s0</code>: <code>virtio-net</code>（<code>virbr0</code> NAT, <code>default</code> network, MTU 1500）</td><td>有線LAN接続（<code>192.168.50.65</code>, TCP/UDP 5201番開放）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout warn">
+        <strong>ハードウェア特性上の重要メモ：</strong>搭載NVMe SSD（KINGSTON OM8PGP41024Q-A0）は <strong>DRAM-less</strong> であるため、長時間連続書き込み（<code>fio</code> 10回連続等）でSLCキャッシュ消費による書き込み帯域変動が生じ得る。そのため全環境で同一の事前4ファイル準備・同一時間・同一順序で測定し、代表値に<strong>中央値</strong>と<strong>IQR</strong>を用いる。
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="card" id="sec-3">
+      <h2><span class="sec-num">03</span>ソフトウェア・バージョン一覧（完全一致条件）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>種別</th><th>ソフトウェア</th><th>Host 実測版</th><th>KVM ゲスト実測版</th><th>Docker / DOK イメージ版</th></tr></thead>
+          <tbody>
+            <tr><td>OS</td><td>Ubuntu Server</td><td>Ubuntu 26.04.1 LTS (Resolute Raccoon)</td><td>Ubuntu 26.04.1 LTS</td><td><code>ubuntu:26.04</code> ベース</td></tr>
+            <tr><td>カーネル</td><td>Linux Kernel</td><td><code>7.0.0-44-generic</code> (x86_64)</td><td><code>7.0.0-48-generic</code> (x86_64)</td><td>ホスト／ゲストのカーネルを共有</td></tr>
+            <tr><td>ハイパーバイザ</td><td>QEMU / libvirt</td><td>QEMU <code>10.2.1</code> / libvirt <code>12.0.0</code></td><td>—</td><td>—</td></tr>
+            <tr><td>コンテナ基盤</td><td>Docker Engine</td><td><code>29.8.2</code> (build <code>7fc2dff</code>)</td><td><code>29.9.2</code> (build <code>a82e528</code>)</td><td>共通イメージ <code>ubuntu-benchmark:26.04</code><br>ID: <code>sha256:0eaddf5e0c4402e6...</code></td></tr>
+            <tr><td>CPU・メモリ計測</td><td><code>sysbench</code></td><td><code>1.0.20</code></td><td><code>1.0.20</code></td><td><code>1.0.20</code></td></tr>
+            <tr><td>ストレージ計測</td><td><code>fio</code></td><td><code>fio-3.41</code></td><td><code>fio-3.41</code></td><td><code>fio-3.41</code></td></tr>
+            <tr><td>ネットワーク計測</td><td><code>iperf3</code></td><td><code>3.20</code> (cJSON 1.7.15)</td><td><code>3.20</code> (cJSON 1.7.15)</td><td><code>3.20</code> (cJSON 1.7.15)</td></tr>
+            <tr><td>監視・解析ランタイム</td><td><code>python3</code></td><td><code>3.14.4</code></td><td><code>3.14.4</code></td><td><code>3.14.4</code></td></tr>
+            <tr><td>Web実用ベンチ（Phase 3）</td><td><code>nginx</code> / <code>wrk</code></td><td colspan="3">Ubuntu 26.04 公式リポジトリ同一版で統一（測定開始時に <code>nginx -v</code> / <code>wrk --version</code> を自動記録）</td></tr>
+            <tr><td>DB実用ベンチ（Phase 3）</td><td><code>postgresql</code> / <code>pgbench</code></td><td colspan="3">Ubuntu 26.04 公式リポジトリ同一版で統一（測定開始時に <code>pg_settings</code> と版を自動記録）</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout">
+        <strong>Ubuntu 26.04 特有の注意点（対策済み）：</strong>Ubuntu 26.04 標準の <code>date (uutils coreutils 0.10.0)</code> は <code>%3N</code> で先頭ゼロを省略する既知バグがある（例：<code>0.010s</code> が <code>.105</code> になる）。本リポジトリの <code>scripts/common.sh</code> では <code>%N</code> の先頭3桁切り出し方式で回避済みである。
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="card" id="sec-4">
+      <h2><span class="sec-num">04</span>比較する4環境とアーキテクチャ構成</h2>
+      <svg class="arch-svg" viewBox="0 0 960 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="4環境アーキテクチャ比較図">
+        <defs>
+          <style>
+            .box{fill:#182331;stroke:#31465e;stroke-width:1.5;rx:8}
+            .boxP{fill:#12302d;stroke:#5eead4;stroke-width:1.5;rx:6}
+            .boxE{fill:#152842;stroke:#60a5fa;stroke-width:1.5;rx:6}
+            .boxW{fill:#2d2312;stroke:#fbbf24;stroke-width:1.5;rx:6}
+            .t1{fill:#e6eef7;font:700 13px sans-serif}
+            .t2{fill:#93a7be;font:11px monospace}
+            .tA{fill:#5eead4;font:700 11.5px monospace}
+            .tB{fill:#60a5fa;font:700 11.5px monospace}
+          </style>
+        </defs>
+        <!-- A Host -->
+        <rect class="box" x="10" y="10" width="220" height="210"/>
+        <text class="t1" x="24" y="34">A. Host（ベアメタル）</text>
+        <text class="t2" x="24" y="52">scripts/host/run-host.sh</text>
+        <rect class="boxP" x="24" y="70" width="192" height="58"/>
+        <text class="tA" x="34" y="92">測定プロセス (taskset)</text>
+        <text class="t2" x="34" y="112">P: 0,2,4,6 / E: 8,10,12,14</text>
+        <rect class="boxE" x="24" y="142" width="192" height="64"/>
+        <text class="tB" x="34" y="164">Ubuntu 26.04 Host OS</text>
+        <text class="t2" x="34" y="182">直結 NVMe / 直結 eno1</text>
+        <text class="t2" x="34" y="197">VM停止 (STRICT_IDLE=2)</text>
+
+        <!-- B KVM -->
+        <rect class="box" x="250" y="10" width="220" height="210"/>
+        <text class="t1" x="264" y="34">B. KVM（仮想マシン）</text>
+        <text class="t2" x="264" y="52">scripts/kvm/run-kvm.sh</text>
+        <rect class="boxP" x="264" y="66" width="192" height="44"/>
+        <text class="tA" x="274" y="85">Ubuntu Guest (4 vCPU)</text>
+        <text class="t2" x="274" y="101">guest taskset: 0,1,2,3</text>
+        <rect class="boxW" x="264" y="118" width="192" height="42"/>
+        <text class="t1" style="fill:#fbbf24;font-size:11.5px" x="274" y="136">QEMU/KVM + virtio</text>
+        <text class="t2" x="274" y="152">p-shared / p-offload-e</text>
+        <rect class="boxE" x="264" y="168" width="192" height="38"/>
+        <text class="tB" x="274" y="185">Host (vcpupin + cache=none)</text>
+        <text class="t2" x="274" y="199">iothreadpin(E) 検証対応</text>
+
+        <!-- C Docker -->
+        <rect class="box" x="490" y="10" width="220" height="210"/>
+        <text class="t1" x="504" y="34">C. Docker（Host上）</text>
+        <text class="t2" x="504" y="52">scripts/docker/launch-docker.sh</text>
+        <rect class="boxP" x="504" y="70" width="192" height="58"/>
+        <text class="tA" x="514" y="92">Docker Container</text>
+        <text class="t2" x="514" y="112">--cpuset-cpus=0,2,4,6</text>
+        <rect class="boxE" x="504" y="142" width="192" height="64"/>
+        <text class="tB" x="514" y="164">Host OS + cgroup v2</text>
+        <text class="t2" x="514" y="182">bind mount / bridge or host</text>
+        <text class="t2" x="514" y="197">VM停止 (無干渉条件)</text>
+
+        <!-- D DOK -->
+        <rect class="box" x="730" y="10" width="220" height="210"/>
+        <text class="t1" x="744" y="34">D. DOK（KVM上Docker）</text>
+        <text class="t2" x="744" y="52">scripts/dok/launch-dok.sh</text>
+        <rect class="boxP" x="744" y="66" width="192" height="44"/>
+        <text class="tA" x="754" y="85">Docker inside KVM</text>
+        <text class="t2" x="754" y="101">--cpuset-cpus=0,1,2,3</text>
+        <rect class="boxW" x="744" y="118" width="192" height="42"/>
+        <text class="t1" style="fill:#fbbf24;font-size:11.5px" x="754" y="136">KVM Guest + cgroup v2</text>
+        <text class="t2" x="754" y="152">同一イメージ sha256:0eadd...</text>
+        <rect class="boxE" x="744" y="168" width="192" height="38"/>
+        <text class="tB" x="754" y="185">Host (vcpupin + emu/iothread)</text>
+        <text class="t2" x="754" y="199">二重仮想化 + 非対称オフロード</text>
+      </svg>
+
+      <h3>環境別設定ファイル一覧（<code>scripts/</code> 配下）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>環境</th><th>設定ファイル</th><th>CPU固定指定</th><th>自動検証項目</th><th>モニター連携先 / 追跡対象</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Host</strong></td><td><code>scripts/host/host.conf</code></td><td><code>HOST_P_CPUS="0,2,4,6"</code><br><code>HOST_E_CPUS="8,10,12,14"</code></td><td>非仮想化確認、PMU(<code>cpu_core</code>/<code>cpu_atom</code>)照合、稼働VM/コンテナ停止チェック</td><td><code>http://127.0.0.1:8765</code><br><code>sysbench</code> / <code>fio</code> / <code>iperf3</code></td></tr>
+            <tr><td><strong>KVM</strong></td><td><code>scripts/kvm/kvm.conf</code></td><td><code>GUEST_CPUS="0,1,2,3"</code><br>(ホスト側 <code>virsh vcpupin</code>)</td><td>ハイパーバイザ検出、非コンテナ確認、4 vCPU確認、virtioデバイス採取</td><td><code>http://192.168.122.1:8765</code><br><code>qemu-system-x86,vhost</code></td></tr>
+            <tr><td><strong>Docker</strong></td><td><code>scripts/docker/docker.conf</code></td><td><code>--cpuset-cpus=0,2,4,6</code><br>(E: <code>8,10,12,14</code>)</td><td>コンテナ内確認、非ハイパーバイザ確認、cgroup v2 cpuset完全一致検証</td><td><code>http://host.docker.internal:8765</code><br><code>sysbench,fio,iperf3</code></td></tr>
+            <tr><td><strong>DOK</strong></td><td><code>scripts/dok/dok.conf</code></td><td><code>--cpuset-cpus=0,1,2,3</code><br>(外側VMをホスト固定)</td><td>コンテナ＋ハイパーバイザ二重確認、cgroup v2 cpuset一致検証</td><td><code>http://192.168.50.13:8765</code><br><code>qemu-system-x86,vhost</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="card" id="sec-5">
+      <h2><span class="sec-num">05</span>環境構築の完全再現手順（タブ切替・全コマンド付）</h2>
+      <p>以下のタブを順に実行することで、まっさらな Ubuntu 26.04 マシンから本研究と完全に同一の4環境を構築できる。</p>
+      <div class="tabs" data-tabgroup="setup">
+        <button class="tab-btn active" data-tab="t-host">1. Host 準備</button>
+        <button class="tab-btn" data-tab="t-kvm">2. KVM XML / IOThread</button>
+        <button class="tab-btn" data-tab="t-docker">3. Docker &amp; DOK イメージ統一</button>
+        <button class="tab-btn" data-tab="t-mon">4. resource-monitor v3</button>
+        <button class="tab-btn" data-tab="t-webdb">5. Nginx / PostgreSQL</button>
+      </div>
+
+      <div class="tab-panel active" data-tabgroup="setup" data-panel="t-host">
+        <h4>Host（および KVM ゲスト）共通パッケージ導入・CPU確認</h4>
+        <div class="code-block">
+          <div class="code-head"><span>bash — Host &amp; KVM Guest 共通</span><button class="copy-btn">コピー</button></div>
+<pre>sudo apt update
+sudo apt install -y --no-install-recommends \
+  sysbench fio iperf3 util-linux procps iproute2 python3 ethtool pciutils git
+
+# バージョン照合（Host / KVM / Docker / DOK すべて一致すること）
+sysbench --version
+fio --version
+iperf3 --version | head -n 1
+python3 --version
+
+# ハイブリッドCPUのPコア / Eコア実機確認
+lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE,MAXMHZ
+cat /sys/bus/event_source/devices/cpu_core/cpus   # 実機: 0-7
+cat /sys/bus/event_source/devices/cpu_atom/cpus   # 実機: 8-19
+
+# リポジトリ取得と全スクリプト構文確認
+git clone https://github.com/USlayout/Laboratory-Data-File.git ~/Laboratory-Data-File
+cd ~/Laboratory-Data-File
+bash -n scripts/*.sh scripts/host/*.sh scripts/kvm/*.sh scripts/docker/*.sh scripts/dok/*.sh</pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-tabgroup="setup" data-panel="t-kvm">
+        <h4>KVM 仮想マシン（<code>ubuntu-bench</code>）の必須 XML 設定</h4>
+        <p><strong>ポイント：</strong>仮想ディスクには必ず <code>cache="none" io="native"</code> を設定し、ホスト側ページキャッシュ混入を排除する。さらに IOThread 分離検証時は <code>&lt;iothreads&gt;1&lt;/iothreads&gt;</code>、<code>&lt;iothreadpin&gt;</code>、ディスクの <code>iothread="1"</code> を追加する。</p>
+        <div class="code-block">
+          <div class="code-head"><span>xml — virsh edit ubuntu-bench（重要抜粋）</span><button class="copy-btn">コピー</button></div>
+<pre>&lt;memory unit='KiB'&gt;4194304&lt;/memory&gt;
+&lt;currentMemory unit='KiB'&gt;4194304&lt;/currentMemory&gt;
+&lt;vcpu placement='static'&gt;4&lt;/vcpu&gt;
+&lt;iothreads&gt;1&lt;/iothreads&gt;
+&lt;cputune&gt;
+  &lt;!-- Pコア4基 (0,2,4,6) へ1対1ピン留め --&gt;
+  &lt;vcpupin vcpu='0' cpuset='0'/&gt;
+  &lt;vcpupin vcpu='1' cpuset='2'/&gt;
+  &lt;vcpupin vcpu='2' cpuset='4'/&gt;
+  &lt;vcpupin vcpu='3' cpuset='6'/&gt;
+  &lt;!-- p-shared時は 0,2,4,6 / p-offload-e時は Eコア 8,10,12,14 --&gt;
+  &lt;emulatorpin cpuset='8,10,12,14'/&gt;
+  &lt;iothreadpin iothread='1' cpuset='8,10,12,14'/&gt;
+&lt;/cputune&gt;
+&lt;cpu mode='host-passthrough' check='none' migratable='on'/&gt;
+
+&lt;devices&gt;
+  &lt;disk type='file' device='disk'&gt;
+    &lt;driver name='qemu' type='qcow2' cache='none' io='native' iothread='1'/&gt;
+    &lt;source file='/var/lib/libvirt/images/ubuntu-bench.qcow2'/&gt;
+    &lt;target dev='vda' bus='virtio'/&gt;
+  &lt;/disk&gt;
+  &lt;interface type='network'&gt;
+    &lt;source network='default'/&gt;
+    &lt;model type='virtio'/&gt;
+  &lt;/interface&gt;
+&lt;/devices&gt;</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span>bash — Host 側でのライブピニング切替 &amp; 証跡自動採取</span><button class="copy-btn">コピー</button></div>
+<pre># モード切替（p-shared / e-shared / p-offload-e / e-offload-p / unpinned）
+bash scripts/kvm/set_kvm_pinning.sh p-shared ubuntu-bench
+bash scripts/kvm/set_kvm_pinning.sh p-offload-e ubuntu-bench
+bash scripts/kvm/set_kvm_pinning.sh e-shared ubuntu-bench</pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-tabgroup="setup" data-panel="t-docker">
+        <h4>共通ベンチマーク用 Docker イメージ作成と DOK への完全同一配布</h4>
+        <div class="code-block">
+          <div class="code-head"><span>Dockerfile — ~/docker-benchmark/Dockerfile</span><button class="copy-btn">コピー</button></div>
+<pre>FROM ubuntu:26.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=Asia/Tokyo
+
+RUN apt-get update &amp;&amp; \
+    apt-get install -y --no-install-recommends \
+      sysbench fio iperf3 git openssh-client ca-certificates \
+      tzdata procps iputils-ping iproute2 util-linux bash python3 &amp;&amp; \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /benchmark
+CMD ["/bin/bash"]</pre>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span>bash — Host でビルドし、同一イメージを KVM ゲスト（DOK）へ配布</span><button class="copy-btn">コピー</button></div>
+<pre># 1. Host でビルド
+docker build -t ubuntu-benchmark:26.04 ~/docker-benchmark
+docker image inspect ubuntu-benchmark:26.04 --format '{{.Id}}'
+
+# 2. 同一イメージを KVM ゲストへ転送（Host と DOK で ID を完全一致させる）
+docker save ubuntu-benchmark:26.04 | ssh benchmark@192.168.122.241 docker load
+ssh benchmark@192.168.122.241 "docker image inspect ubuntu-benchmark:26.04 --format '{{.Id}}'"</pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-tabgroup="setup" data-panel="t-mon">
+        <h4>RAPL権限付与と <code>resource-monitor</code>（schema v3）systemd 登録</h4>
+        <div class="code-block">
+          <div class="code-head"><span>bash — Host 上で RAPL 読み取り権限を付与しサービス稼働</span><button class="copy-btn">コピー</button></div>
+<pre># 1. 一般ユーザーから RAPL energy_uj を読める専用グループと udev ルール
+sudo groupadd -f rapl-read
+sudo usermod -aG rapl-read "$USER"
+sudo tee /etc/udev/rules.d/99-rapl-read.rules &gt;/dev/null &lt;&lt;'EOF'
+ACTION=="add|change", SUBSYSTEM=="powercap", KERNEL=="*rapl*", TEST=="energy_uj", RUN+="/usr/bin/chgrp rapl-read /sys%p/energy_uj", RUN+="/usr/bin/chmod g+r /sys%p/energy_uj"
+EOF
+sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger --subsystem-match=powercap --action=add
+
+# 2. systemd サービス登録（/etc/systemd/system/resource-monitor.service）
+sudo tee /etc/systemd/system/resource-monitor.service &gt;/dev/null &lt;&lt;'EOF'
+[Unit]
+Description=Lightweight Ubuntu web resource monitor
+[Service]
+Type=simple
+User=kitalab
+SupplementaryGroups=rapl-read
+ExecStart=/usr/bin/python3 /home/kitalab/Laboratory-Data-File/resource-monitor-20261116/monitor.py --host 0.0.0.0 --port 8765 --interval 1
+StateDirectory=resource-monitor
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+RestrictAddressFamilies=AF_INET AF_INET6
+UMask=0077
+[Install]
+WantedBy=default.target
+EOF
+
+sudo systemctl daemon-reload
+sudo systemctl enable --now resource-monitor
+curl -s http://127.0.0.1:8765/api/recording | python3 -m json.tool</pre>
+        </div>
+      </div>
+
+      <div class="tab-panel" data-tabgroup="setup" data-panel="t-webdb">
+        <h4>実用サーバーベンチマーク（Nginx + <code>wrk</code> / PostgreSQL + <code>pgbench</code>）の構築</h4>
+        <div class="code-block">
+          <div class="code-head"><span>bash — 対象環境（Host / KVM）への Nginx &amp; PostgreSQL 導入と共通設定</span><button class="copy-btn">コピー</button></div>
+<pre># Host および KVM ゲスト側（対象サーバー）
+sudo apt update &amp;&amp; sudo apt install -y nginx postgresql postgresql-contrib
+
+# 16 KiB 静的テストファイル作成（全4環境で同一ファイルを配置し SHA-256 を一致させる）
+sudo dd if=/dev/urandom of=/var/www/html/bench.bin bs=1024 count=16 status=none
+sha256sum /var/www/html/bench.bin
+
+# Nginx 統一設定（worker_processes 4、アクセスログ無効、gzip無効、keepalive有効）
+# /etc/nginx/nginx.conf で worker_processes 4; access_log off; gzip off; を設定
+
+# PostgreSQL 統一設定（専用ユーザー bench / 専用DB benchdb / scale=100）
+sudo -u postgres createuser -s bench || true
+sudo -u postgres psql -c "ALTER USER bench WITH PASSWORD 'benchpass';"
+sudo -u postgres createdb -O bench benchdb || true
+# postgresql.conf: listen_addresses='*', max_connections=200, shared_buffers='1GB', fsync=on, synchronous_commit=on
+
+# 対向機（負荷生成機 192.168.50.65）側
+sudo apt update &amp;&amp; sudo apt install -y wrk postgresql-client iperf3 curl
+pgbench -h 192.168.50.13 -U bench -i -s 100 benchdb</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="card" id="sec-6">
+      <h2><span class="sec-num">06</span>バックグラウンド監視・時刻同期（<code>resource-monitor</code> v3）</h2>
+      <p>全測定スクリプトは <code>MONITOR_URL</code> を通じて <code>resource-monitor</code> v3 と自動連携する。これにより<strong>録画の押し忘れ・時刻ズレ・対象PID未指定・ディスクI/Oノイズ</strong>を完全に解消している。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>出力ファイル（ZIP内）</th><th>記録内容と研究上の用途</th></tr></thead>
+          <tbody>
+            <tr><td><code>summary.csv</code></td><td>JST時刻、全体CPU%、対象CPU%、モニター自身CPU%、<strong>測定用4コア平均使用率・MHz</strong>、<strong>非測定16コア平均・最大使用率（<code>other_cpus_avg_usage_percent</code>）</strong>、P/E別平均、メモリ・Swap、<code>ctxt/s</code>・<code>intr/s</code>・<code>pgmajfault/s</code></td></tr>
+            <tr><td><code>events.csv</code></td><td>スクリプトから <code>POST /api/recording/mark</code> で自動送信された <code>benchmark_start</code> / <code>run_start</code> / <code>phase_start</code> / <code>run_end</code> 等のミリ秒JSTタイムスタンプ</td></tr>
+            <tr><td><code>power.csv</code></td><td>RAPL区間平均電力（W）：<code>package-0</code>、<code>core</code>、<code>uncore</code>（Perf/W 算出の分母）</td></tr>
+            <tr><td><code>cpus.csv</code> / <code>temperatures.csv</code></td><td>各論理CPU（0〜19）の使用率・クロック・<code>is_target_cpu</code>、各物理コア温度（℃）</td></tr>
+            <tr><td><code>processes.csv</code></td><td><code>process_log_mode="active"</code> により対象・実行中・CPU&gt;0・モニター自身のみを記録（2分間測定で約60〜76 KBの省I/O設計）</td></tr>
+            <tr><td><code>metadata.json</code></td><td><code>schema_version: 3</code>、対象プロセス名・対象CPU・欠測回数・開始/終了JST時刻・停止理由</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="card" id="sec-7">
+      <h2><span class="sec-num">07</span>Phase 1：基礎ベンチマーク本測定（4環境 × P/E × n=10）</h2>
+      <p><strong>測定順序の原則：</strong>KVM / DOK を先に測定してから <code>virsh shutdown ubuntu-bench</code> で VM を完全停止し、<code>HOST_STRICT_IDLE_CHECK=2</code> で Host / Docker を無干渉測定する。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ベンチマーク</th><th>固定パラメータ（全環境共通）</th><th>コア条件</th><th>回数</th><th>主要指標</th></tr></thead>
+          <tbody>
+            <tr><td><strong>CPU</strong> (<code>sysbench cpu</code>)</td><td>4スレッド、<code>--cpu-max-prime=20000</code>、60秒</td><td>P(4) / E(4)</td><td>n=10</td><td>events/sec, 平均MHz, RAPL W, ev/s/W</td></tr>
+            <tr><td><strong>メモリ</strong> (<code>sysbench memory</code>)</td><td>4スレッド、<code>--memory-block-size=256M</code>、<code>scope=local</code>、総転送量 <code>100G</code>、<code>--time=0</code>、WRITE→READ</td><td>P(4) / E(4)</td><td>n=10</td><td>Write/Read MiB/s, <code>pgmajfault</code>=0確認, MiB/s/W</td></tr>
+            <tr><td><strong>ストレージ</strong> (<code>fio</code>)</td><td>事前4ファイル(各1G)作成・fsync後、各30秒（<code>direct=1</code>, <code>libaio</code>）。Seq 1M(1job,qd1) W/R、Rand 4k(4jobs,qd32) W/R</td><td>P(4) / E(4)</td><td>n=10</td><td>MiB/s, IOPS, 平均遅延, <strong>p99遅延</strong>, IOPS/W</td></tr>
+            <tr><td><strong>ネットワーク</strong> (<code>iperf3</code>)</td><td>対向機 <code>192.168.50.65</code> へ TCP 30秒 → 10秒待機 → UDP 30秒 (<code>-b 1G</code>)</td><td>P(4) / E(4)</td><td>n=10</td><td>受信Mbps, UDP損失率%, ジッターms, W</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span>bash — Phase 1 全4環境 × P/E × n=10 実行コマンド（再現用）</span><button class="copy-btn">コピー</button></div>
+<pre># 事前確認：対向機 (192.168.50.65) で iperf3 -s を起動しておく
+
+# --- 1. KVM &amp; DOK (Pコア: p-shared) ---
+bash scripts/kvm/set_kvm_pinning.sh p-shared ubuntu-bench
+ssh benchmark@192.168.122.241 'cd ~/Laboratory-Data-File &amp;&amp; for w in cpu memory fio iperf3; do bash scripts/kvm/run-kvm.sh P $w --runs 10 n10; sleep 5; done'
+ssh benchmark@192.168.122.241 'cd ~/Laboratory-Data-File &amp;&amp; for w in cpu memory fio iperf3; do bash scripts/dok/launch-dok.sh P $w --runs 10 n10; sleep 5; done'
+
+# --- 2. KVM &amp; DOK (Eコア: e-shared) ---
+bash scripts/kvm/set_kvm_pinning.sh e-shared ubuntu-bench
+ssh benchmark@192.168.122.241 'cd ~/Laboratory-Data-File &amp;&amp; for w in cpu memory fio iperf3; do bash scripts/kvm/run-kvm.sh E $w --runs 10 n10; sleep 5; done'
+ssh benchmark@192.168.122.241 'cd ~/Laboratory-Data-File &amp;&amp; for w in cpu memory fio iperf3; do bash scripts/dok/launch-dok.sh E $w --runs 10 n10; sleep 5; done'
+
+# --- 3. VM完全停止後、Host &amp; Docker (Pコア / Eコア) ---
+virsh shutdown ubuntu-bench
+export HOST_STRICT_IDLE_CHECK=2
+for core in P E; do
+  for w in cpu memory fio iperf3; do bash scripts/host/run-host.sh $core $w --runs 10 n10; sleep 5; done
+  for w in cpu memory fio iperf3; do bash scripts/docker/launch-docker.sh $core $w --runs 10 n10; sleep 5; done
+done</pre>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="card" id="sec-8">
+      <h2><span class="sec-num">08</span>Phase 2：最適設定・独自提案実験（OPT-1 〜 OPT-5）</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>実験ID</th><th>対象環境</th><th>比較する設定条件</th><th>対象負荷・回数</th><th>検証する仮説</th></tr></thead>
+          <tbody>
+            <tr><td><strong>OPT-1</strong></td><td>全4環境</td><td>P固定(4) / E固定(4) / 未固定(OS任せ) / P+E混在(2+2)</td><td>CPU, Nginx, PostgreSQL (n=10)</td><td>CPUピニングによるp99遅延・ばらつき抑制効果</td></tr>
+            <tr><td><strong>OPT-2（独自中核）</strong></td><td><strong>KVM / DOK</strong></td><td>① <code>p-shared</code> (vCPU=P, emu=P)<br>② <code>p-offload-e</code> (vCPU=P, emu=E)<br>③ <strong><code>p-offload-e + iothreadpin(E)</code></strong> (vCPU=P, emu=E, IOThread1=E)</td><td><code>fio</code> (n=10), 実用DB/Web</td><td>仮想化I/O・エミュレータをEコアへ分離することによるIOPS・p99遅延・電力効率の同時改善</td></tr>
+            <tr><td><strong>OPT-3</strong></td><td>KVM / DOK</td><td><code>cache=none io=native</code> vs <code>cache=none io=io_uring</code> vs ホストキャッシュ有効（未指定）</td><td><code>fio</code> (n=5〜10)</td><td>キャッシュ混入の影響と非同期I/Oエンジンの改善幅</td></tr>
+            <tr><td><strong>OPT-4</strong></td><td>全4環境（特にDocker/DOK）</td><td>① Docker <code>--network bridge</code> vs <code>--network host</code><br>② UDP 目標送信レートスイープ（<code>200M</code> / <code>500M</code> / <code>800M</code> / <code>1G</code>）＋ <code>--get-server-output</code></td><td><code>iperf3</code> (n=5〜10)</td><td>仮想ブリッジ/NAT負荷の切り分けと各環境の無損失限界UDP帯域の特定</td></tr>
+            <tr><td><strong>OPT-5</strong></td><td>Host / Docker</td><td><code>scaling_governor</code> / EPP（<code>performance</code> vs <code>balance_performance</code> vs <code>powersave</code>）</td><td>CPU, Nginx, PostgreSQL</td><td>性能維持と消費電力削減の最適電力ポリシー特定</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span>bash — OPT-2（KVM/DOK 非対称オフロード &amp; IOThread）および OPT-4（ネットワーク最適化）</span><button class="copy-btn">コピー</button></div>
+<pre># OPT-2: DOK p-offload-e (n=10)
+bash scripts/kvm/set_kvm_pinning.sh p-offload-e ubuntu-bench
+ssh benchmark@192.168.122.241 'cd ~/Laboratory-Data-File &amp;&amp; bash scripts/dok/launch-dok.sh P fio --runs 10 opt2-p-offload-e-n10'
+
+# OPT-2拡張: IOThread (iothread=1) を Eコアへ割り当てて KVM &amp; DOK で n=10 測定
+# （XMLへ &lt;iothreads&gt;1&lt;/iothreads&gt; と disk driver iothread='1' 適用後）
+bash scripts/kvm/set_kvm_pinning.sh p-offload-e ubuntu-bench
+ssh benchmark@192.168.122.241 'cd ~/Laboratory-Data-File &amp;&amp; bash scripts/kvm/run-kvm.sh P fio --runs 10 opt2-iothread-e-n10'
+ssh benchmark@192.168.122.241 'cd ~/Laboratory-Data-File &amp;&amp; bash scripts/dok/launch-dok.sh P fio --runs 10 opt2-iothread-e-n10'
+
+# OPT-4: Docker --network host vs bridge &amp; UDP レートスイープ（200M/500M/800M/1G）
+bash scripts/opt4_network_sweep.sh --runs 5</pre>
+      </div>
+    </section>
+
+    <!-- 9 -->
+    <section class="card" id="sec-9">
+      <h2><span class="sec-num">09</span>Phase 3：実用サーバーベンチマーク（Nginx + wrk / PostgreSQL + pgbench）</h2>
+      <p>対向の負荷生成機（<code>192.168.50.65</code>）から外部ネットワーク経由で負荷をかけ、対象ホスト側の <code>resource-monitor</code>（<code>http://192.168.50.13:8765</code>）へ自動マーカー同期しながら測定する。</p>
+      <div class="grid-2">
+        <div class="mini-card">
+          <div class="label">Web サーバー（Nginx + wrk）</div>
+          <div class="val">16 KiB 静的配信 (c=16, 128)</div>
+          <div class="sub"><code>worker_processes 4</code>、keep-alive有効、TLS/gzip/access_log無効。ウォームアップ30秒＋本測定60秒 × n=10。指標：Req/s、p50/p99遅延、エラー数、Req/s/W。</div>
+        </div>
+        <div class="mini-card">
+          <div class="label">SQL サーバー（PostgreSQL + pgbench）</div>
+          <div class="val">scale=100 (c=8, 32)</div>
+          <div class="sub"><code>fsync=on</code>、<code>synchronous_commit=on</code>、<code>select-only</code> &amp; <code>tpcb-like</code>。試行前に初期状態へ復元、ウォームアップ30秒＋本測定120秒 × n=10。指標：TPS、平均/p95/p99遅延、TPS/W。</div>
+        </div>
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span>bash — 対向機（192.168.50.65）から実行する Web / DB 測定コマンド</span><button class="copy-btn">コピー</button></div>
+<pre># Webサーバー測定（Host / Docker / KVM / DOK の到達先URLと --env / --core を切替）
+bash scripts/web_nginx_benchmark.sh \
+  --url http://192.168.50.13/bench.bin \
+  --env Host --core P --runs 10 --conns 16,128 \
+  --monitor-url http://192.168.50.13:8765 phase3-web
+
+# SQLサーバー測定（PGPASSWORD を設定し、各試行前にDB復元コマンドを指定可能）
+PGPASSWORD=benchpass bash scripts/db_pgbench_benchmark.sh \
+  --host 192.168.50.13 --user bench --db benchdb \
+  --env Host --core P --runs 10 --clients 8,32 --modes select-only,tpcb-like \
+  --monitor-url http://192.168.50.13:8765 phase3-db</pre>
+      </div>
+    </section>
+
+    <!-- 10 -->
+    <section class="card" id="sec-10">
+      <h2><span class="sec-num">10</span>統計処理・品質ゲート・評価数式</h2>
+      <ul>
+        <li><strong>代表値とばらつき：</strong>全有効試行（n=10）から<strong>中央値（Median）</strong>、<strong>平均（Mean）</strong>、<strong>標本標準偏差（SD, ddof=1）</strong>、<strong>四分位範囲（IQR = Q3 − Q1, inclusive方式）</strong>を算出する。p95/p99遅延は試行ごとに算出してから中央値を取る。</li>
+        <li><strong>外れ値の扱い：</strong>Tukey 1.5 IQR 法で件数を記録するが、<strong>自動削除は行わない</strong>（全試行値と外れ値参考値を併記）。</li>
+        <li><strong>測定品質ゲート（有効試行の判定）：</strong>
+          <ol>
+            <li>対象フォルダに <code>COMPLETE</code> が存在し、<code>metadata.txt</code> の CPU固定・環境・回数が計画と一致すること。</li>
+            <li><code>resource-monitor</code> 録画の <code>missed_intervals == 0</code> であること。</li>
+            <li>非測定16コア負荷 <code>other_cpus_avg_usage_percent &lt; 2.0%</code> であること（意図した非対称オフロード条件を除く）。</li>
+            <li><code>sysbench memory</code> 実行中に <code>pgmajfault_per_s == 0</code>・Swap発生なしであること。</li>
+          </ol>
+        </li>
+        <li><strong>評価式：</strong>
+          <ul>
+            <li>同一コア内 仮想化比（%）：<code>(対象環境の中央値 ÷ 同コア種別 Host の中央値) × 100</code></li>
+            <li>P→E 性能変化率（%）：<code>(E中央値 ÷ P中央値 − 1) × 100</code></li>
+            <li>電力効率（Perf/W）：<code>性能中央値 ÷ 当該区間 RAPL package-0 平均電力 [W]</code></li>
+          </ul>
+        </li>
+      </ul>
+      <div class="code-block">
+        <div class="code-head"><span>bash — 集計JSONから論文用グラフ一式（PNG &amp; SVG）を自動生成</span><button class="copy-btn">コピー</button></div>
+<pre>python3 scripts/generate_thesis_charts.py \
+  --n10-json Agent_Analysis/Analysis_results/n10_summary_2026-12-16.json \
+  --output-dir Agent_Analysis/Analysis_results/charts_2026-12-22</pre>
+      </div>
+    </section>
+
+    <!-- 11 -->
+    <section class="card" id="sec-11">
+      <h2><span class="sec-num">11</span>再現確認チェックリスト（ブラウザ自動保存対応）</h2>
+      <p>再現実験を進める際に以下をチェックできる（状態はブラウザの <code>localStorage</code> に自動保存されます）。</p>
+      <ul class="checklist" id="checkList">
+        <li><input type="checkbox" id="chk-1"><label for="chk-1">Host で <code>cpu_core/cpus</code> (0-7) と <code>cpu_atom/cpus</code> (8-19) を確認し、<code>host.conf</code>・<code>kvm.conf</code>・<code>docker.conf</code>・<code>dok.conf</code> へ設定した</label></li>
+        <li><input type="checkbox" id="chk-2"><label for="chk-2">Host・KVM・Docker・DOK の <code>sysbench</code> / <code>fio</code> / <code>iperf3</code> / <code>python3</code> バージョン一致を確認した</label></li>
+        <li><input type="checkbox" id="chk-3"><label for="chk-3">Docker イメージ（<code>ubuntu-benchmark:26.04</code>）を <code>docker save</code> / <code>load</code> で Host・DOK 同一 ID に統一した</label></li>
+        <li><input type="checkbox" id="chk-4"><label for="chk-4">KVM 仮想ディスクへ <code>cache="none" io="native"</code> を設定し、<code>virsh dumpxml</code> で確認した</label></li>
+        <li><input type="checkbox" id="chk-5"><label for="chk-5">Host で <code>resource-monitor.service</code>（schema v3）が稼働し、RAPL電力と <code>/api/recording/mark</code> が動作することを確認した</label></li>
+        <li><input type="checkbox" id="chk-6"><label for="chk-6">対向機（<code>192.168.50.65</code>）で <code>iperf3 -s</code> を起動し、Host・KVM 双方から TCP 5201 番疎通を確認した</label></li>
+        <li><input type="checkbox" id="chk-7"><label for="chk-7">KVM・DOK の Phase 1（P/E 各 n=10）および Phase 2（<code>p-offload-e</code>・<code>iothreadpin</code> 各 n=10）を完了した</label></li>
+        <li><input type="checkbox" id="chk-8"><label for="chk-8"><code>virsh shutdown ubuntu-bench</code> で VM を完全停止し、Host・Docker の Phase 1（P/E 各 n=10）を無干渉で完了した</label></li>
+        <li><input type="checkbox" id="chk-9"><label for="chk-9">OPT-4（Docker <code>host</code> vs <code>bridge</code>・UDP レートスイープ）および Phase 3（Nginx + <code>wrk</code> / PostgreSQL + <code>pgbench</code>）を完了した</label></li>
+        <li><input type="checkbox" id="chk-10"><label for="chk-10">全録画 ZIP の <code>missed_intervals==0</code> と <code>otherCPU</code> 品質ゲートを確認し、グラフと統計表を生成した</label></li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const STORAGE_THEME = 'exp_plan_theme_20261222';
+  const STORAGE_CHECKS = 'exp_plan_checks_20261222';
+
+  // Theme toggle
+  if (localStorage.getItem(STORAGE_THEME) === 'light') document.body.classList.add('light');
+  document.getElementById('themeToggle').addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    localStorage.setItem(STORAGE_THEME, document.body.classList.contains('light') ? 'light' : 'dark');
+  });
+
+  // Tabs
+  document.querySelectorAll('.tabs').forEach(groupEl => {
+    const group = groupEl.dataset.tabgroup;
+    groupEl.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        groupEl.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll(`.tab-panel[data-tabgroup="${group}"]`).forEach(p => {
+          p.classList.toggle('active', p.dataset.panel === btn.dataset.tab);
+        });
+      });
+    });
+  });
+
+  // One-click copy buttons
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const code = btn.closest('.code-block').querySelector('pre').textContent;
+      try {
+        await navigator.clipboard.writeText(code);
+        const orig = btn.textContent;
+        btn.textContent = 'コピー済 ✓';
+        setTimeout(() => btn.textContent = orig, 1400);
+      } catch {
+        btn.textContent = '選択してコピーしてください';
+      }
+    });
+  });
+
+  // Search filter across cards
+  const searchBox = document.getElementById('searchBox');
+  const cards = Array.from(document.querySelectorAll('section.card'));
+  searchBox.addEventListener('input', () => {
+    const q = searchBox.value.trim().toLowerCase();
+    cards.forEach(card => {
+      const match = !q || card.textContent.toLowerCase().includes(q);
+      card.classList.toggle('hidden-by-search', !match);
+    });
+  });
+
+  // Interactive checklist with localStorage persistence
+  const boxes = Array.from(document.querySelectorAll('#checkList input[type="checkbox"]'));
+  const saved = JSON.parse(localStorage.getItem(STORAGE_CHECKS) || '{}');
+  function updateProgress() {
+    let done = 0;
+    const state = {};
+    boxes.forEach(cb => {
+      state[cb.id] = cb.checked;
+      cb.closest('li').classList.toggle('done', cb.checked);
+      if (cb.checked) done++;
+    });
+    localStorage.setItem(STORAGE_CHECKS, JSON.stringify(state));
+    document.getElementById('progressText').textContent = `${done} / ${boxes.length}`;
+    document.getElementById('progressFill').style.width = `${Math.round(done / boxes.length * 100)}%`;
+  }
+  boxes.forEach(cb => {
+    if (saved[cb.id]) cb.checked = true;
+    cb.addEventListener('change', updateProgress);
+  });
+  document.getElementById('resetChecks').addEventListener('click', () => {
+    boxes.forEach(cb => cb.checked = false);
+    updateProgress();
+  });
+  updateProgress();
+
+  // Active TOC highlight on scroll
+  const tocLinks = Array.from(document.querySelectorAll('.toc a'));
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
+      }
+    });
+  }, { rootMargin: '-15% 0px -70% 0px' });
+  cards.forEach(c => observer.observe(c));
+})();
+</script>
+</body>
+</html>
