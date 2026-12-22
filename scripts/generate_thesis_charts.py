@@ -242,10 +242,72 @@ def plot_iperf3(b, m, out_dir: Path):
     save_fig(fig, out_dir, "fig04_iperf3_4env_pe_loss_power")
 
 
+def plot_opt4_network(opt4, out_dir: Path):
+    pa, sw = opt4["part_a"], opt4["sweep"]
+    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.2))
+
+    # (0) Part A: Docker & DOK bridge vs host UDP 1G Loss (%)
+    ax = axes[0]
+    groups = ["Docker P", "Docker E", "DOK P", "DOK E"]
+    x = np.arange(len(groups))
+    w = 0.36
+    b_vals = [pa["Docker"]["P"]["bridge"]["udp_loss_pct"]["median"],
+              pa["Docker"]["E"]["bridge"]["udp_loss_pct"]["median"],
+              pa["DOK"]["P"]["bridge"]["udp_loss_pct"]["median"],
+              pa["DOK"]["E"]["bridge"]["udp_loss_pct"]["median"]]
+    h_vals = [pa["Docker"]["P"]["host"]["udp_loss_pct"]["median"],
+              pa["Docker"]["E"]["host"]["udp_loss_pct"]["median"],
+              pa["DOK"]["P"]["host"]["udp_loss_pct"]["median"],
+              pa["DOK"]["E"]["host"]["udp_loss_pct"]["median"]]
+    b_sd = [pa["Docker"]["P"]["bridge"]["udp_loss_pct"]["sd"],
+            pa["Docker"]["E"]["bridge"]["udp_loss_pct"]["sd"],
+            pa["DOK"]["P"]["bridge"]["udp_loss_pct"]["sd"],
+            pa["DOK"]["E"]["bridge"]["udp_loss_pct"]["sd"]]
+    h_sd = [pa["Docker"]["P"]["host"]["udp_loss_pct"]["sd"],
+            pa["Docker"]["E"]["host"]["udp_loss_pct"]["sd"],
+            pa["DOK"]["P"]["host"]["udp_loss_pct"]["sd"],
+            pa["DOK"]["E"]["host"]["udp_loss_pct"]["sd"]]
+    ax.bar(x - w / 2, b_vals, w, yerr=b_sd, capsize=3, label="--network bridge", color="#ef4444")
+    ax.bar(x + w / 2, h_vals, w, yerr=h_sd, capsize=3, label="--network host", color="#0ea5a4")
+    ax.set_title("OPT-4a: UDP 1G 損失率（bridge vs host, n=5）")
+    ax.set_ylabel("UDP Loss (%)")
+    ax.set_ylim(0, 8.0)
+    ax.set_xticks(x, groups)
+    ax.legend(loc="upper left")
+
+    # (1) Part B: UDP Rate Sweep (P-core)
+    rates = ["200M", "500M", "800M", "1G"]
+    rx = np.arange(len(rates))
+    styles = [
+        ("Host", "#0ea5a4", "o", "-"),
+        ("Docker-host", "#10b981", "s", "--"),
+        ("Docker-bridge", "#f59e0b", "^", "-"),
+        ("KVM", "#2563eb", "D", "-"),
+        ("DOK-bridge", "#ef4444", "v", "-"),
+        ("DOK-host", "#8b5cf6", "x", ":"),
+    ]
+    for idx, core, title in [(1, "P", "OPT-4b: UDP レート別損失率（Pコア, n=3）"),
+                             (2, "E", "OPT-4c: UDP レート別損失率（Eコア, n=3）")]:
+        ax = axes[idx]
+        for env, col, mk, ls in styles:
+            ys = [sw[env][core][r]["loss_pct"]["median"] for r in rates]
+            ax.plot(rx, ys, marker=mk, linestyle=ls, color=col, linewidth=2, markersize=6, label=env)
+        ax.set_title(title)
+        ax.set_ylabel("UDP Loss (%)")
+        ax.set_xlabel("目標送信レート")
+        ax.set_ylim(0, 7.5)
+        ax.set_xticks(rx, rates)
+        ax.legend(loc="upper left", fontsize=8.5, ncol=2)
+
+    fig.suptitle("図5. ネットワーク最適化（OPT-4: bridge vs host & UDP レートスイープ 200M–1G）", fontsize=14, fontweight="bold")
+    save_fig(fig, out_dir, "fig05_opt4_network_host_bridge_udp_sweep")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n10-json", type=Path, required=True)
     ap.add_argument("--opt2-json", type=Path, default=None)
+    ap.add_argument("--opt4-json", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, required=True)
     args = ap.parse_args()
 
@@ -253,11 +315,14 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     data = json.loads(args.n10_json.read_text(encoding="utf-8"))
     ext = json.loads(args.opt2_json.read_text(encoding="utf-8")) if args.opt2_json and args.opt2_json.exists() else None
+    opt4 = json.loads(args.opt4_json.read_text(encoding="utf-8")) if args.opt4_json and args.opt4_json.exists() else None
 
     plot_cpu_mem_pe(data["benchmarks"], data["monitor"], args.output_dir)
     plot_fio_pe_reversal(data["benchmarks"], data["monitor"], args.output_dir)
     plot_offload_comparison(data["benchmarks"], data["monitor"], ext, args.output_dir)
     plot_iperf3(data["benchmarks"], data["monitor"], args.output_dir)
+    if opt4:
+        plot_opt4_network(opt4, args.output_dir)
     print("Generated charts in:", args.output_dir)
 
 

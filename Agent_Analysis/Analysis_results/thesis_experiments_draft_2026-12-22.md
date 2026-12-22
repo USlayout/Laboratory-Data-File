@@ -72,22 +72,29 @@
 - **第2段階（`+ IOThread(E)`）**：さらに仮想ディスク専用の IOThread を Eコアへ割り当てることで、**KVM では Rand Read +82.7%（447,079 IOPS）・Rand Write +58.2%（406,687 IOPS）・p99 遅延 -76.5%（463 µs）**、**DOK では Rand Read +86.9%（446,264 IOPS）・Rand Write +58.8%（404,786 IOPS）・p99 遅延 -77.8%（461 µs）** を達成した。
 - **電力効率と二重仮想化の相殺**：消費電力は `p-offload-e` 単体とほぼ同等（34.67〜35.31 W）でありながら IOPS がさらに伸びたため、**電力効率（IOPS/W）は `p-shared` 比 +56.8%〜+57.9% 向上し、`e-shared` すら大きく上回る全 KVM/DOK 条件中最高値**となった。また、最適化後の DOK（446.3k IOPS）は KVM（447.1k IOPS）と 0.2% 差に収まり、**適切な非対称オフロードを施せば KVM 上の Docker（DOK）でも I/O 追加オーバーヘッドを事実上ゼロに抑えられる**ことを実証した。
 
-### 5.4 ネットワーク性能と UDP 損失（図4）
+### 5.4 ネットワーク性能と最適化実験（OPT-4：bridge vs host ＆ UDP レートスイープ）（図4・図5）
 ![図4](file:///c:/Users/masan/Documents/GitHub/Laboratory-Data-File/Agent_Analysis/Analysis_results/charts_2026-12-22/fig04_iperf3_4env_pe_loss_power.png)
+![図5](file:///c:/Users/masan/Documents/GitHub/Laboratory-Data-File/Agent_Analysis/Analysis_results/charts_2026-12-22/fig05_opt4_network_host_bridge_udp_sweep.png)
 
-- 1 Gbit/s LAN 上の TCP 通信では、Host・Docker が 936.5〜940.5 Mbps（P/E 同等）、KVM・DOK が 885.1〜902.2 Mbps となった。特に **Host E は 939.6 ± 1.1 Mbps・UDP 損失 1.49%・12.77 W** で全条件中最安定かつ最省電力であった。
-- KVM・DOK でも Eコアは TCP スループットを維持したまま **消費電力を -32% 削減（26.1〜26.4 W → 17.8〜17.9 W）** した。一方、UDP 1 Gbit/s では Docker（5.7〜6.3%）および KVM/DOK（12.0〜16.2%）で損失が増加したため、今後は `opt4_network_sweep.sh` による `--network host` 比較と UDP レートスイープ（200M/500M/800M/1G）で無損失限界を特定する。
+- **Phase 1（1 Gbit/s LAN, n=10）**：TCP 通信では Host・Docker が 936.5〜940.5 Mbps（P/E 同等）、KVM・DOK が 885.1〜902.2 Mbps となった。特に **Host E は 939.6 ± 1.1 Mbps・UDP 損失 1.49%・12.77 W** で全条件中最安定かつ最省電力であった。KVM・DOK でも Eコアは TCP 帯域を維持したまま **消費電力を -32% 削減（26.1〜26.4 W → 17.8〜17.9 W）** した。
+- **OPT-4 Part A（Docker / DOK `--network bridge` vs `--network host`, n=5, `--get-server-output` 同梱）**：
+  - **Docker（Host 上）**：`--network host` へ切り替えることで UDP 1G 損失率が **5.70% → 1.55%（Pコア）・5.66% → 1.30%（Eコア）へ約77%削減**され、ジッターも **0.022 ms → 0.011 ms へ半減**、RAPL消費電力も **13.26 W → 12.65 W（Eコア）** へ減少してベアメタル Host と完全同等になった。これにより、Docker の UDP 損失要因はコンテナ隔離ではなく仮想ブリッジ（`docker0` / `veth` / NAT）にあることが実証された。
+  - **DOK（KVM 上）**：`--network host` にしても UDP 1G 損失率は 5.64% → 6.13%（Pコア）・5.63% → 5.84%（Eコア）と改善しなかった。これは、DOK の損失支配要因が内側の Docker ブリッジではなく **外側の KVM `virbr0` NAT / `virtio-net` 経路** にあることを示している。
+- **OPT-4 Part B（UDP 目標送信レートスイープ 200M / 500M / 800M / 1G, n=3, 計144試行）**：
+  - **200M〜800M** の範囲では、Host・Docker・KVM・DOK および P/E コアを問わず全12構成で損失率が **0.20%〜1.50%** に収まり、環境差・コア差はほぼ見られなかった（800 Mbps 以下は KVM/DOK ＋ Eコアでも安定運用可能）。
+  - **1G（1,000 Mbps）** 到達時にのみ、Host（1.06〜2.04%）および Docker-host（1.52〜1.56%）と、仮想ブリッジ／NAT 経路を持つ Docker-bridge・KVM・DOK（**5.42%〜6.16%**）の間で鮮明な二極化が生じた。送信側実測レート（`sent_mbps`）を確認すると、物理 NIC へ直接送信する Host・Docker-host は TX キューのバックプレッシャにより **956.5 Mbps** へ自動的に送信抑制されていたのに対し、仮想 NIC（`veth` / `virtio-net`）を経由する Docker-bridge・KVM・DOK は **999.97〜999.99 Mbps** をそのまま投入し切っていた。物理 1 GbE 経路の L4 実効受信上限（約 943 Mbps）との差分 `(1000 − 943) / 1000 ≒ 5.7%` が仮想ブリッジ／NAT の物理出口で構造的にドロップしていることが定量的に裏付けられた。
 
 ---
 
 ## 第6章 まとめ（用途別最適配置マトリクスと今後の課題）
 
-基礎4負荷（n=10）および非対称オフロード検証（n=10）から導出した、ハイブリッドCPU上の仮想化環境における最適配置指針を表6.1にまとめる。
+基礎4負荷（n=10）、非対称オフロード・IOThread 検証（n=10）、およびネットワーク最適化実験（OPT-4）から導出した、ハイブリッドCPU上の仮想化環境における最適配置指針を表6.1にまとめる。
 
-| 用途カテゴリ | 推奨仮想化層・コア配置 | 主な根拠（実測 n=10） |
+| 用途カテゴリ | 推奨仮想化層・コア配置 | 主な根拠（実測値） |
 |---|---|---|
 | **ネイティブ高IOPSストレージ** | **Host / Docker ＋ Eコア固定** | Pコアと 628k IOPS・p99 610µs が完全同等のまま **-18% 省電力（IOPS/W +22%）** |
 | **仮想マシン／VM上コンテナのI/O処理** | **KVM / DOK ＋ `p-offload-e + IOThread(E)`** | `p-shared` 比 **Rand R +83〜87%・p99 -77%・IOPS/W +57%**。DOK追加遅延も 0.2% 未満 |
 | **メモリ帯域主体（Read重視・省電力）** | **全4環境とも Eコア固定** | Read +4.8% 高速かつ **-32% 省電力（Read 電力効率 +53%）** |
-| **1 Gbit/s TCP ネットワーク通信** | **Host / Docker / KVM / DOK ＋ Eコア固定** | 同帯域のまま KVM/DOK で **-32% 省電力**。Host E が最安定（±1.1 Mbps） |
+| **1 Gbit/s 高負荷ネットワーク（Docker）** | **Docker `--network host` ＋ Eコア固定** | `bridge` 比 **UDP 損失 -77%（5.66%→1.30%）・ジッター半減・12.65 W** で Host E と同等 |
+| **中〜高帯域ネットワーク（≦800 Mbps）** | **全4環境とも Eコア固定** | 200M〜800M で全環境損失 ≦1.5%。KVM/DOK でも **-32% 省電力** |
 | **高並列・実用Web／DBサーバー** | **Phase 3（Nginx + `wrk` / PostgreSQL + `pgbench`）で確定** | 合成ベンチ（`sysbench cpu`）の E 1.86倍傾向が実用負荷でも成立するかを次段階で検証 |
