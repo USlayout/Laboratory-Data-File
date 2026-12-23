@@ -1,0 +1,3761 @@
+{
+  "nginx": {
+    "KVM_p-shared": {
+      "env": "KVM",
+      "profile": "p-shared",
+      "core": "P",
+      "cpus": "0,2,4,6",
+      "concurrencies": {
+        "c16": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 62767.37,
+            "mean": 63054.114,
+            "sd": 1145.272,
+            "min": 61902.38,
+            "max": 64904.09,
+            "values": [
+              62441.67,
+              63255.06,
+              62767.37,
+              64904.09,
+              61902.38
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 18.86,
+            "mean": 18.944,
+            "sd": 0.3433,
+            "min": 18.6,
+            "max": 19.5,
+            "values": [
+              18.76,
+              19.0,
+              18.86,
+              19.5,
+              18.6
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.2495,
+            "mean": 0.2492,
+            "sd": 0.0042,
+            "min": 0.2429,
+            "max": 0.2533,
+            "values": [
+              0.2525,
+              0.248,
+              0.2495,
+              0.2429,
+              0.2533
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.24,
+            "mean": 0.2388,
+            "sd": 0.0033,
+            "min": 0.233,
+            "max": 0.241,
+            "values": [
+              0.241,
+              0.24,
+              0.24,
+              0.233,
+              0.24
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.28,
+            "mean": 0.2776,
+            "sd": 0.0053,
+            "min": 0.269,
+            "max": 0.282,
+            "values": [
+              0.282,
+              0.276,
+              0.28,
+              0.269,
+              0.281
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 0.329,
+            "mean": 0.3274,
+            "sd": 0.0094,
+            "min": 0.315,
+            "max": 0.338,
+            "values": [
+              0.334,
+              0.321,
+              0.329,
+              0.315,
+              0.338
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.451,
+            "mean": 0.4578,
+            "sd": 0.0267,
+            "min": 0.434,
+            "max": 0.498,
+            "values": [
+              0.47,
+              0.434,
+              0.451,
+              0.436,
+              0.498
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "c128": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 209103.87,
+            "mean": 207436.044,
+            "sd": 11635.9971,
+            "min": 193975.81,
+            "max": 223340.76,
+            "values": [
+              223340.76,
+              198444.09,
+              193975.81,
+              212315.69,
+              209103.87
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 62.82,
+            "mean": 62.314,
+            "sd": 3.4957,
+            "min": 58.27,
+            "max": 67.09,
+            "values": [
+              67.09,
+              59.61,
+              58.27,
+              63.78,
+              62.82
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 1.57,
+            "mean": 1.722,
+            "sd": 0.6287,
+            "min": 1.07,
+            "max": 2.75,
+            "values": [
+              1.07,
+              1.57,
+              2.75,
+              1.77,
+              1.45
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.529,
+            "mean": 0.5416,
+            "sd": 0.047,
+            "min": 0.48,
+            "max": 0.595,
+            "values": [
+              0.48,
+              0.582,
+              0.595,
+              0.522,
+              0.529
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.65,
+            "mean": 0.6572,
+            "sd": 0.0442,
+            "min": 0.599,
+            "max": 0.705,
+            "values": [
+              0.599,
+              0.697,
+              0.705,
+              0.635,
+              0.65
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 0.803,
+            "mean": 0.798,
+            "sd": 0.0256,
+            "min": 0.762,
+            "max": 0.823,
+            "values": [
+              0.762,
+              0.819,
+              0.823,
+              0.783,
+              0.803
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 39.21,
+            "mean": 41.358,
+            "sd": 23.2184,
+            "min": 16.44,
+            "max": 79.24,
+            "values": [
+              16.44,
+              39.21,
+              79.24,
+              40.27,
+              31.63
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-114452-JST-2026-12-23-nginx-KVM-p-shared-n5-ba63e687.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 186,
+          "avg_pkg_w": 45.02,
+          "avg_target_cpu_pct": 75.12,
+          "avg_target_mhz": 4506.6,
+          "avg_other_cpu_pct": 1.17,
+          "avg_ctxt_per_s": 82373.0
+        },
+        "phases": {
+          "warmup_c16": {
+            "samples": 5,
+            "avg_pkg_w": 40.59,
+            "avg_target_cpu_pct": 71.06,
+            "avg_target_mhz": 5071.2,
+            "avg_other_cpu_pct": 1.03,
+            "avg_ctxt_per_s": 110552.0
+          },
+          "measure_c16": {
+            "samples": 76,
+            "avg_pkg_w": 45.07,
+            "avg_target_cpu_pct": 77.56,
+            "avg_target_mhz": 5057.4,
+            "avg_other_cpu_pct": 1.08,
+            "avg_ctxt_per_s": 114198.0
+          },
+          "warmup_c128": {
+            "samples": 5,
+            "avg_pkg_w": 47.37,
+            "avg_target_cpu_pct": 79.2,
+            "avg_target_mhz": 5082.9,
+            "avg_other_cpu_pct": 1.78,
+            "avg_ctxt_per_s": 54975.0
+          },
+          "measure_c128": {
+            "samples": 76,
+            "avg_pkg_w": 52.84,
+            "avg_target_cpu_pct": 88.68,
+            "avg_target_mhz": 5013.0,
+            "avg_other_cpu_pct": 1.46,
+            "avg_ctxt_per_s": 67848.0
+          }
+        }
+      }
+    },
+    "KVM_e-shared": {
+      "env": "KVM",
+      "profile": "e-shared",
+      "core": "E",
+      "cpus": "8,10,12,14",
+      "concurrencies": {
+        "c16": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 57378.68,
+            "mean": 57999.504,
+            "sd": 1786.0161,
+            "min": 56433.52,
+            "max": 60976.65,
+            "values": [
+              60976.65,
+              57378.68,
+              56433.52,
+              56993.61,
+              58215.06
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 17.24,
+            "mean": 17.424,
+            "sd": 0.5381,
+            "min": 16.95,
+            "max": 18.32,
+            "values": [
+              18.32,
+              17.24,
+              16.95,
+              17.12,
+              17.49
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.2746,
+            "mean": 0.2715,
+            "sd": 0.0079,
+            "min": 0.2584,
+            "max": 0.2784,
+            "values": [
+              0.2584,
+              0.2746,
+              0.2784,
+              0.2761,
+              0.2701
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.264,
+            "mean": 0.2616,
+            "sd": 0.0076,
+            "min": 0.249,
+            "max": 0.269,
+            "values": [
+              0.249,
+              0.265,
+              0.269,
+              0.264,
+              0.261
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.308,
+            "mean": 0.3044,
+            "sd": 0.0088,
+            "min": 0.29,
+            "max": 0.313,
+            "values": [
+              0.29,
+              0.308,
+              0.313,
+              0.308,
+              0.303
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 0.355,
+            "mean": 0.353,
+            "sd": 0.0115,
+            "min": 0.335,
+            "max": 0.365,
+            "values": [
+              0.335,
+              0.355,
+              0.365,
+              0.36,
+              0.35
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.475,
+            "mean": 0.4828,
+            "sd": 0.0252,
+            "min": 0.454,
+            "max": 0.519,
+            "values": [
+              0.454,
+              0.475,
+              0.496,
+              0.519,
+              0.47
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "c128": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 183188.42,
+            "mean": 181173.246,
+            "sd": 6136.1255,
+            "min": 171299.21,
+            "max": 186515.92,
+            "values": [
+              171299.21,
+              179486.78,
+              185375.9,
+              183188.42,
+              186515.92
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 55.03,
+            "mean": 54.426,
+            "sd": 1.8431,
+            "min": 51.46,
+            "max": 56.03,
+            "values": [
+              51.46,
+              53.92,
+              55.69,
+              55.03,
+              56.03
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.8381,
+            "mean": 0.9331,
+            "sd": 0.204,
+            "min": 0.7178,
+            "max": 1.18,
+            "values": [
+              0.8096,
+              0.7178,
+              1.12,
+              0.8381,
+              1.18
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.592,
+            "mean": 0.5962,
+            "sd": 0.0145,
+            "min": 0.581,
+            "max": 0.612,
+            "values": [
+              0.611,
+              0.581,
+              0.592,
+              0.585,
+              0.612
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.722,
+            "mean": 0.7306,
+            "sd": 0.0155,
+            "min": 0.721,
+            "max": 0.757,
+            "values": [
+              0.757,
+              0.721,
+              0.722,
+              0.721,
+              0.732
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 0.94,
+            "mean": 0.934,
+            "sd": 0.0391,
+            "min": 0.88,
+            "max": 0.97,
+            "values": [
+              0.97,
+              0.97,
+              0.91,
+              0.94,
+              0.88
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 5.73,
+            "mean": 10.072,
+            "sd": 8.2264,
+            "min": 3.38,
+            "max": 20.78,
+            "values": [
+              3.38,
+              3.44,
+              17.03,
+              5.73,
+              20.78
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-114807-JST-2026-12-23-nginx-KVM-e-shared-n5-8213ce99.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 186,
+          "avg_pkg_w": 25.04,
+          "avg_target_cpu_pct": 79.37,
+          "avg_target_mhz": 4074.5,
+          "avg_other_cpu_pct": 0.09,
+          "avg_ctxt_per_s": 55145.0
+        },
+        "phases": {
+          "warmup_c16": {
+            "samples": 5,
+            "avg_pkg_w": 25.32,
+            "avg_target_cpu_pct": 78.78,
+            "avg_target_mhz": 4601.3,
+            "avg_other_cpu_pct": 0.08,
+            "avg_ctxt_per_s": 85337.0
+          },
+          "measure_c16": {
+            "samples": 76,
+            "avg_pkg_w": 25.73,
+            "avg_target_cpu_pct": 82.1,
+            "avg_target_mhz": 4555.6,
+            "avg_other_cpu_pct": 0.09,
+            "avg_ctxt_per_s": 91795.0
+          },
+          "warmup_c128": {
+            "samples": 5,
+            "avg_pkg_w": 25.22,
+            "avg_target_cpu_pct": 80.9,
+            "avg_target_mhz": 4601.3,
+            "avg_other_cpu_pct": 0.1,
+            "avg_ctxt_per_s": 20443.0
+          },
+          "measure_c128": {
+            "samples": 76,
+            "avg_pkg_w": 27.71,
+            "avg_target_cpu_pct": 93.45,
+            "avg_target_mhz": 4551.2,
+            "avg_other_cpu_pct": 0.09,
+            "avg_ctxt_per_s": 30217.0
+          }
+        }
+      }
+    },
+    "KVM_p-offload-e": {
+      "env": "KVM",
+      "profile": "p-offload-e",
+      "core": "P",
+      "cpus": "0,2,4,6",
+      "concurrencies": {
+        "c16": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 60428.34,
+            "mean": 61475.912,
+            "sd": 1998.709,
+            "min": 59603.91,
+            "max": 63994.81,
+            "values": [
+              63249.85,
+              63994.81,
+              59603.91,
+              60102.65,
+              60428.34
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 18.15,
+            "mean": 18.468,
+            "sd": 0.5974,
+            "min": 17.91,
+            "max": 19.22,
+            "values": [
+              19.0,
+              19.22,
+              17.91,
+              18.06,
+              18.15
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.2601,
+            "mean": 0.2552,
+            "sd": 0.0084,
+            "min": 0.2452,
+            "max": 0.2626,
+            "values": [
+              0.2471,
+              0.2452,
+              0.2626,
+              0.2611,
+              0.2601
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.25,
+            "mean": 0.2458,
+            "sd": 0.0077,
+            "min": 0.236,
+            "max": 0.253,
+            "values": [
+              0.239,
+              0.236,
+              0.253,
+              0.251,
+              0.25
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.29,
+            "mean": 0.2844,
+            "sd": 0.0096,
+            "min": 0.273,
+            "max": 0.293,
+            "values": [
+              0.275,
+              0.273,
+              0.293,
+              0.291,
+              0.29
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 0.336,
+            "mean": 0.3302,
+            "sd": 0.0103,
+            "min": 0.319,
+            "max": 0.339,
+            "values": [
+              0.319,
+              0.319,
+              0.339,
+              0.338,
+              0.336
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.483,
+            "mean": 0.4748,
+            "sd": 0.0153,
+            "min": 0.454,
+            "max": 0.488,
+            "values": [
+              0.454,
+              0.463,
+              0.488,
+              0.483,
+              0.486
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "c128": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 212665.05,
+            "mean": 208524.55,
+            "sd": 7793.2723,
+            "min": 196230.05,
+            "max": 215075.33,
+            "values": [
+              196230.05,
+              215075.33,
+              212665.05,
+              205424.62,
+              213227.7
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 63.89,
+            "mean": 62.644,
+            "sd": 2.342,
+            "min": 58.95,
+            "max": 64.61,
+            "values": [
+              58.95,
+              64.61,
+              63.89,
+              61.71,
+              64.06
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 1.65,
+            "mean": 1.55,
+            "sd": 0.258,
+            "min": 1.26,
+            "max": 1.85,
+            "values": [
+              1.3,
+              1.85,
+              1.69,
+              1.65,
+              1.26
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.513,
+            "mean": 0.5306,
+            "sd": 0.0338,
+            "min": 0.503,
+            "max": 0.586,
+            "values": [
+              0.586,
+              0.512,
+              0.503,
+              0.539,
+              0.513
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.632,
+            "mean": 0.6458,
+            "sd": 0.0327,
+            "min": 0.619,
+            "max": 0.696,
+            "values": [
+              0.696,
+              0.619,
+              0.621,
+              0.661,
+              0.632
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 0.785,
+            "mean": 0.7908,
+            "sd": 0.0208,
+            "min": 0.768,
+            "max": 0.815,
+            "values": [
+              0.815,
+              0.768,
+              0.776,
+              0.81,
+              0.785
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 34.83,
+            "mean": 32.132,
+            "sd": 6.7586,
+            "min": 24.76,
+            "max": 38.12,
+            "values": [
+              24.98,
+              38.12,
+              37.97,
+              34.83,
+              24.76
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-115122-JST-2026-12-23-nginx-KVM-p-offload-e-n5-7b5f34dd.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 186,
+          "avg_pkg_w": 50.06,
+          "avg_target_cpu_pct": 79.85,
+          "avg_target_mhz": 4373.9,
+          "avg_other_cpu_pct": 3.53,
+          "avg_ctxt_per_s": 69282.0
+        },
+        "phases": {
+          "warmup_c16": {
+            "samples": 5,
+            "avg_pkg_w": 40.84,
+            "avg_target_cpu_pct": 65.0,
+            "avg_target_mhz": 3987.0,
+            "avg_other_cpu_pct": 2.42,
+            "avg_ctxt_per_s": 94431.0
+          },
+          "measure_c16": {
+            "samples": 76,
+            "avg_pkg_w": 50.92,
+            "avg_target_cpu_pct": 85.34,
+            "avg_target_mhz": 4790.0,
+            "avg_other_cpu_pct": 2.48,
+            "avg_ctxt_per_s": 101337.0
+          },
+          "warmup_c128": {
+            "samples": 5,
+            "avg_pkg_w": 49.89,
+            "avg_target_cpu_pct": 79.37,
+            "avg_target_mhz": 5061.1,
+            "avg_other_cpu_pct": 4.35,
+            "avg_ctxt_per_s": 26725.0
+          },
+          "measure_c128": {
+            "samples": 76,
+            "avg_pkg_w": 58.69,
+            "avg_target_cpu_pct": 92.64,
+            "avg_target_mhz": 5013.7,
+            "avg_other_cpu_pct": 5.33,
+            "avg_ctxt_per_s": 52908.0
+          }
+        }
+      }
+    },
+    "DOK-bridge_p-shared": {
+      "env": "DOK-bridge",
+      "profile": "p-shared",
+      "core": "P",
+      "cpus": "0,2,4,6",
+      "concurrencies": {
+        "c16": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 62781.58,
+            "mean": 62611.822,
+            "sd": 1463.41,
+            "min": 61233.93,
+            "max": 64784.66,
+            "values": [
+              64784.66,
+              62781.58,
+              62981.62,
+              61233.93,
+              61277.32
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 18.86,
+            "mean": 18.81,
+            "sd": 0.4374,
+            "min": 18.4,
+            "max": 19.46,
+            "values": [
+              19.46,
+              18.86,
+              18.92,
+              18.4,
+              18.41
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.2503,
+            "mean": 0.2503,
+            "sd": 0.0049,
+            "min": 0.2431,
+            "max": 0.2562,
+            "values": [
+              0.2431,
+              0.2503,
+              0.2491,
+              0.2562,
+              0.2529
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.242,
+            "mean": 0.2416,
+            "sd": 0.0042,
+            "min": 0.235,
+            "max": 0.246,
+            "values": [
+              0.235,
+              0.242,
+              0.241,
+              0.246,
+              0.244
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.28,
+            "mean": 0.2794,
+            "sd": 0.0055,
+            "min": 0.271,
+            "max": 0.286,
+            "values": [
+              0.271,
+              0.28,
+              0.278,
+              0.286,
+              0.282
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 0.326,
+            "mean": 0.3266,
+            "sd": 0.008,
+            "min": 0.316,
+            "max": 0.337,
+            "values": [
+              0.316,
+              0.326,
+              0.323,
+              0.337,
+              0.331
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.435,
+            "mean": 0.4418,
+            "sd": 0.0119,
+            "min": 0.433,
+            "max": 0.46,
+            "values": [
+              0.433,
+              0.435,
+              0.433,
+              0.46,
+              0.448
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "c128": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 198004.9,
+            "mean": 197783.938,
+            "sd": 4737.0163,
+            "min": 193468.41,
+            "max": 205252.3,
+            "values": [
+              205252.3,
+              198289.87,
+              198004.9,
+              193904.21,
+              193468.41
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 59.48,
+            "mean": 59.416,
+            "sd": 1.4232,
+            "min": 58.12,
+            "max": 61.66,
+            "values": [
+              61.66,
+              59.57,
+              59.48,
+              58.25,
+              58.12
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 1.14,
+            "mean": 1.136,
+            "sd": 0.1707,
+            "min": 0.93,
+            "max": 1.4,
+            "values": [
+              1.14,
+              0.93,
+              1.07,
+              1.4,
+              1.14
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.546,
+            "mean": 0.5468,
+            "sd": 0.0266,
+            "min": 0.518,
+            "max": 0.576,
+            "values": [
+              0.523,
+              0.518,
+              0.546,
+              0.576,
+              0.571
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.678,
+            "mean": 0.6732,
+            "sd": 0.0294,
+            "min": 0.637,
+            "max": 0.701,
+            "values": [
+              0.637,
+              0.649,
+              0.678,
+              0.701,
+              0.701
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 0.87,
+            "mean": 0.8576,
+            "sd": 0.0226,
+            "min": 0.818,
+            "max": 0.87,
+            "values": [
+              0.818,
+              0.87,
+              0.87,
+              0.86,
+              0.87
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 16.19,
+            "mean": 17.01,
+            "sd": 5.9089,
+            "min": 10.27,
+            "max": 26.42,
+            "values": [
+              16.19,
+              10.27,
+              14.8,
+              26.42,
+              17.37
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-115555-JST-2026-12-23-nginx-DOK-bridge-p-shared-n5-47e526df.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 187,
+          "avg_pkg_w": 47.43,
+          "avg_target_cpu_pct": 75.37,
+          "avg_target_mhz": 4501.2,
+          "avg_other_cpu_pct": 1.13,
+          "avg_ctxt_per_s": 75914.0
+        },
+        "phases": {
+          "warmup_c16": {
+            "samples": 5,
+            "avg_pkg_w": 42.8,
+            "avg_target_cpu_pct": 69.6,
+            "avg_target_mhz": 5071.3,
+            "avg_other_cpu_pct": 1.02,
+            "avg_ctxt_per_s": 111921.0
+          },
+          "measure_c16": {
+            "samples": 76,
+            "avg_pkg_w": 47.35,
+            "avg_target_cpu_pct": 76.98,
+            "avg_target_mhz": 5012.9,
+            "avg_other_cpu_pct": 1.09,
+            "avg_ctxt_per_s": 112089.0
+          },
+          "warmup_c128": {
+            "samples": 5,
+            "avg_pkg_w": 49.83,
+            "avg_target_cpu_pct": 79.23,
+            "avg_target_mhz": 5087.6,
+            "avg_other_cpu_pct": 1.72,
+            "avg_ctxt_per_s": 43339.0
+          },
+          "measure_c128": {
+            "samples": 77,
+            "avg_pkg_w": 56.08,
+            "avg_target_cpu_pct": 90.48,
+            "avg_target_mhz": 5032.3,
+            "avg_other_cpu_pct": 1.38,
+            "avg_ctxt_per_s": 55881.0
+          }
+        }
+      }
+    },
+    "DOK-bridge_e-shared": {
+      "env": "DOK-bridge",
+      "profile": "e-shared",
+      "core": "E",
+      "cpus": "8,10,12,14",
+      "concurrencies": {
+        "c16": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 54383.11,
+            "mean": 54421.816,
+            "sd": 879.3985,
+            "min": 53431.93,
+            "max": 55646.78,
+            "values": [
+              53779.49,
+              55646.78,
+              54867.77,
+              54383.11,
+              53431.93
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 16.34,
+            "mean": 16.35,
+            "sd": 0.2646,
+            "min": 16.05,
+            "max": 16.72,
+            "values": [
+              16.16,
+              16.72,
+              16.48,
+              16.34,
+              16.05
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.2898,
+            "mean": 0.2901,
+            "sd": 0.0046,
+            "min": 0.2839,
+            "max": 0.2947,
+            "values": [
+              0.2945,
+              0.2839,
+              0.2876,
+              0.2898,
+              0.2947
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.28,
+            "mean": 0.2796,
+            "sd": 0.0054,
+            "min": 0.272,
+            "max": 0.286,
+            "values": [
+              0.283,
+              0.272,
+              0.277,
+              0.28,
+              0.286
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.326,
+            "mean": 0.3262,
+            "sd": 0.0061,
+            "min": 0.318,
+            "max": 0.333,
+            "values": [
+              0.333,
+              0.318,
+              0.323,
+              0.326,
+              0.331
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 0.379,
+            "mean": 0.3792,
+            "sd": 0.006,
+            "min": 0.372,
+            "max": 0.387,
+            "values": [
+              0.387,
+              0.372,
+              0.375,
+              0.379,
+              0.383
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.513,
+            "mean": 0.5138,
+            "sd": 0.007,
+            "min": 0.505,
+            "max": 0.523,
+            "values": [
+              0.518,
+              0.523,
+              0.513,
+              0.505,
+              0.51
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "c128": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 154691.79,
+            "mean": 152288.004,
+            "sd": 7877.9723,
+            "min": 141787.16,
+            "max": 160524.91,
+            "values": [
+              154691.79,
+              157890.27,
+              146545.89,
+              141787.16,
+              160524.91
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 46.47,
+            "mean": 45.746,
+            "sd": 2.3675,
+            "min": 42.59,
+            "max": 48.22,
+            "values": [
+              46.47,
+              47.43,
+              44.02,
+              42.59,
+              48.22
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.8429,
+            "mean": 0.8267,
+            "sd": 0.0392,
+            "min": 0.7686,
+            "max": 0.87,
+            "values": [
+              0.8429,
+              0.808,
+              0.8439,
+              0.87,
+              0.7686
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.725,
+            "mean": 0.7622,
+            "sd": 0.0758,
+            "min": 0.685,
+            "max": 0.86,
+            "values": [
+              0.716,
+              0.725,
+              0.825,
+              0.86,
+              0.685
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.88,
+            "mean": 0.914,
+            "sd": 0.0555,
+            "min": 0.87,
+            "max": 1.0,
+            "values": [
+              0.87,
+              0.88,
+              0.94,
+              1.0,
+              0.88
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 1.07,
+            "mean": 1.084,
+            "sd": 0.0313,
+            "min": 1.07,
+            "max": 1.14,
+            "values": [
+              1.07,
+              1.07,
+              1.07,
+              1.14,
+              1.07
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 2.06,
+            "mean": 2.146,
+            "sd": 0.6856,
+            "min": 1.58,
+            "max": 3.25,
+            "values": [
+              3.25,
+              2.06,
+              1.58,
+              1.58,
+              2.26
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-115911-JST-2026-12-23-nginx-DOK-bridge-e-shared-n5-a4d33c49.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 186,
+          "avg_pkg_w": 25.41,
+          "avg_target_cpu_pct": 79.1,
+          "avg_target_mhz": 4080.1,
+          "avg_other_cpu_pct": 0.1,
+          "avg_ctxt_per_s": 46228.0
+        },
+        "phases": {
+          "warmup_c16": {
+            "samples": 5,
+            "avg_pkg_w": 24.9,
+            "avg_target_cpu_pct": 75.78,
+            "avg_target_mhz": 4601.5,
+            "avg_other_cpu_pct": 0.07,
+            "avg_ctxt_per_s": 71549.0
+          },
+          "measure_c16": {
+            "samples": 76,
+            "avg_pkg_w": 26.49,
+            "avg_target_cpu_pct": 85.15,
+            "avg_target_mhz": 4551.2,
+            "avg_other_cpu_pct": 0.09,
+            "avg_ctxt_per_s": 74550.0
+          },
+          "warmup_c128": {
+            "samples": 5,
+            "avg_pkg_w": 25.25,
+            "avg_target_cpu_pct": 78.1,
+            "avg_target_mhz": 4601.3,
+            "avg_other_cpu_pct": 0.1,
+            "avg_ctxt_per_s": 20242.0
+          },
+          "measure_c128": {
+            "samples": 76,
+            "avg_pkg_w": 27.86,
+            "avg_target_cpu_pct": 90.35,
+            "avg_target_mhz": 4551.2,
+            "avg_other_cpu_pct": 0.1,
+            "avg_ctxt_per_s": 27769.0
+          }
+        }
+      }
+    },
+    "DOK-bridge_p-offload-e": {
+      "env": "DOK-bridge",
+      "profile": "p-offload-e",
+      "core": "P",
+      "cpus": "0,2,4,6",
+      "concurrencies": {
+        "c16": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 61299.19,
+            "mean": 61193.574,
+            "sd": 1931.8778,
+            "min": 59378.38,
+            "max": 63993.97,
+            "values": [
+              63993.97,
+              61910.18,
+              59386.15,
+              61299.19,
+              59378.38
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 18.41,
+            "mean": 18.382,
+            "sd": 0.5784,
+            "min": 17.84,
+            "max": 19.22,
+            "values": [
+              19.22,
+              18.6,
+              17.84,
+              18.41,
+              17.84
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.2563,
+            "mean": 0.2569,
+            "sd": 0.0078,
+            "min": 0.2458,
+            "max": 0.2644,
+            "values": [
+              0.2458,
+              0.2539,
+              0.2642,
+              0.2563,
+              0.2644
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.248,
+            "mean": 0.2472,
+            "sd": 0.0068,
+            "min": 0.238,
+            "max": 0.254,
+            "values": [
+              0.238,
+              0.243,
+              0.253,
+              0.248,
+              0.254
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.285,
+            "mean": 0.286,
+            "sd": 0.0099,
+            "min": 0.272,
+            "max": 0.296,
+            "values": [
+              0.272,
+              0.282,
+              0.295,
+              0.285,
+              0.296
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 0.332,
+            "mean": 0.3328,
+            "sd": 0.0133,
+            "min": 0.313,
+            "max": 0.346,
+            "values": [
+              0.313,
+              0.332,
+              0.346,
+              0.329,
+              0.344
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.495,
+            "mean": 0.4826,
+            "sd": 0.0263,
+            "min": 0.445,
+            "max": 0.511,
+            "values": [
+              0.445,
+              0.495,
+              0.511,
+              0.467,
+              0.495
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "c128": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 200749.22,
+            "mean": 199786.978,
+            "sd": 3960.5575,
+            "min": 195622.63,
+            "max": 203636.37,
+            "values": [
+              203636.37,
+              200749.22,
+              195626.08,
+              195622.63,
+              203300.59
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 60.31,
+            "mean": 60.018,
+            "sd": 1.1868,
+            "min": 58.77,
+            "max": 61.17,
+            "values": [
+              61.17,
+              60.31,
+              58.77,
+              58.77,
+              61.07
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 1.39,
+            "mean": 1.374,
+            "sd": 0.0862,
+            "min": 1.23,
+            "max": 1.46,
+            "values": [
+              1.46,
+              1.23,
+              1.38,
+              1.41,
+              1.39
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.574,
+            "mean": 0.568,
+            "sd": 0.021,
+            "min": 0.541,
+            "max": 0.592,
+            "values": [
+              0.541,
+              0.574,
+              0.581,
+              0.592,
+              0.552
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.681,
+            "mean": 0.6802,
+            "sd": 0.0188,
+            "min": 0.658,
+            "max": 0.702,
+            "values": [
+              0.658,
+              0.681,
+              0.695,
+              0.702,
+              0.665
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 0.813,
+            "mean": 0.8126,
+            "sd": 0.01,
+            "min": 0.799,
+            "max": 0.824,
+            "values": [
+              0.813,
+              0.799,
+              0.82,
+              0.824,
+              0.807
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 28.8,
+            "mean": 28.1,
+            "sd": 2.3505,
+            "min": 24.2,
+            "max": 30.5,
+            "values": [
+              28.8,
+              24.2,
+              28.1,
+              30.5,
+              28.9
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-120226-JST-2026-12-23-nginx-DOK-bridge-p-offload-e-n5-cc6da33a.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 186,
+          "avg_pkg_w": 52.37,
+          "avg_target_cpu_pct": 81.4,
+          "avg_target_mhz": 4498.1,
+          "avg_other_cpu_pct": 3.49,
+          "avg_ctxt_per_s": 69441.0
+        },
+        "phases": {
+          "warmup_c16": {
+            "samples": 5,
+            "avg_pkg_w": 50.38,
+            "avg_target_cpu_pct": 85.26,
+            "avg_target_mhz": 5050.0,
+            "avg_other_cpu_pct": 2.2,
+            "avg_ctxt_per_s": 91357.0
+          },
+          "measure_c16": {
+            "samples": 76,
+            "avg_pkg_w": 53.57,
+            "avg_target_cpu_pct": 87.2,
+            "avg_target_mhz": 5042.0,
+            "avg_other_cpu_pct": 2.57,
+            "avg_ctxt_per_s": 102839.0
+          },
+          "warmup_c128": {
+            "samples": 5,
+            "avg_pkg_w": 54.25,
+            "avg_target_cpu_pct": 82.04,
+            "avg_target_mhz": 5057.5,
+            "avg_other_cpu_pct": 5.22,
+            "avg_ctxt_per_s": 41875.0
+          },
+          "measure_c128": {
+            "samples": 76,
+            "avg_pkg_w": 60.75,
+            "avg_target_cpu_pct": 93.13,
+            "avg_target_mhz": 5018.1,
+            "avg_other_cpu_pct": 5.12,
+            "avg_ctxt_per_s": 51349.0
+          }
+        }
+      }
+    },
+    "DOK-host_p-offload-e": {
+      "env": "DOK-host",
+      "profile": "p-offload-e",
+      "core": "P",
+      "cpus": "0,2,4,6",
+      "concurrencies": {
+        "c16": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 61103.98,
+            "mean": 61296.46,
+            "sd": 1239.3533,
+            "min": 59856.84,
+            "max": 62900.71,
+            "values": [
+              62900.71,
+              62164.91,
+              59856.84,
+              60455.86,
+              61103.98
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 18.36,
+            "mean": 18.414,
+            "sd": 0.3733,
+            "min": 17.98,
+            "max": 18.9,
+            "values": [
+              18.9,
+              18.67,
+              17.98,
+              18.16,
+              18.36
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.2567,
+            "mean": 0.2571,
+            "sd": 0.0055,
+            "min": 0.2504,
+            "max": 0.2627,
+            "values": [
+              0.2504,
+              0.2531,
+              0.2627,
+              0.2626,
+              0.2567
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.248,
+            "mean": 0.247,
+            "sd": 0.0049,
+            "min": 0.241,
+            "max": 0.253,
+            "values": [
+              0.241,
+              0.243,
+              0.253,
+              0.25,
+              0.248
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.286,
+            "mean": 0.2858,
+            "sd": 0.006,
+            "min": 0.278,
+            "max": 0.293,
+            "values": [
+              0.278,
+              0.282,
+              0.293,
+              0.29,
+              0.286
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 0.331,
+            "mean": 0.3328,
+            "sd": 0.0061,
+            "min": 0.325,
+            "max": 0.34,
+            "values": [
+              0.325,
+              0.33,
+              0.34,
+              0.338,
+              0.331
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.484,
+            "mean": 0.4836,
+            "sd": 0.0092,
+            "min": 0.471,
+            "max": 0.495,
+            "values": [
+              0.479,
+              0.484,
+              0.489,
+              0.495,
+              0.471
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "c128": {
+          "req_per_sec": {
+            "n": 5,
+            "median": 210311.24,
+            "mean": 203010.848,
+            "sd": 14350.5597,
+            "min": 177701.35,
+            "max": 211247.69,
+            "values": [
+              211247.69,
+              210311.24,
+              210570.34,
+              205223.62,
+              177701.35
+            ]
+          },
+          "transfer_mb_s": {
+            "n": 5,
+            "median": 63.18,
+            "mean": 60.986,
+            "sd": 4.3127,
+            "min": 53.38,
+            "max": 63.46,
+            "values": [
+              63.46,
+              63.18,
+              63.26,
+              61.65,
+              53.38
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 1.79,
+            "mean": 1.68,
+            "sd": 0.2434,
+            "min": 1.38,
+            "max": 1.92,
+            "values": [
+              1.92,
+              1.85,
+              1.79,
+              1.46,
+              1.38
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.527,
+            "mean": 0.5516,
+            "sd": 0.0517,
+            "min": 0.513,
+            "max": 0.641,
+            "values": [
+              0.527,
+              0.527,
+              0.513,
+              0.55,
+              0.641
+            ]
+          },
+          "lat_p75_ms": {
+            "n": 5,
+            "median": 0.643,
+            "mean": 0.6716,
+            "sd": 0.0619,
+            "min": 0.631,
+            "max": 0.779,
+            "values": [
+              0.635,
+              0.643,
+              0.631,
+              0.67,
+              0.779
+            ]
+          },
+          "lat_p90_ms": {
+            "n": 5,
+            "median": 0.791,
+            "mean": 0.8186,
+            "sd": 0.0689,
+            "min": 0.774,
+            "max": 0.94,
+            "values": [
+              0.774,
+              0.791,
+              0.782,
+              0.806,
+              0.94
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 39.47,
+            "mean": 38.158,
+            "sd": 8.7024,
+            "min": 26.24,
+            "max": 47.51,
+            "values": [
+              47.51,
+              44.74,
+              39.47,
+              32.83,
+              26.24
+            ]
+          },
+          "non_2xx": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-120541-JST-2026-12-23-nginx-DOK-host-p-offload-e-n5-f74afd02.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 186,
+          "avg_pkg_w": 52.1,
+          "avg_target_cpu_pct": 80.91,
+          "avg_target_mhz": 4448.8,
+          "avg_other_cpu_pct": 3.5,
+          "avg_ctxt_per_s": 69500.0
+        },
+        "phases": {
+          "warmup_c16": {
+            "samples": 5,
+            "avg_pkg_w": 43.08,
+            "avg_target_cpu_pct": 64.5,
+            "avg_target_mhz": 3999.6,
+            "avg_other_cpu_pct": 2.47,
+            "avg_ctxt_per_s": 97841.0
+          },
+          "measure_c16": {
+            "samples": 76,
+            "avg_pkg_w": 54.38,
+            "avg_target_cpu_pct": 88.85,
+            "avg_target_mhz": 4997.1,
+            "avg_other_cpu_pct": 2.47,
+            "avg_ctxt_per_s": 101253.0
+          },
+          "warmup_c128": {
+            "samples": 5,
+            "avg_pkg_w": 52.2,
+            "avg_target_cpu_pct": 79.26,
+            "avg_target_mhz": 5082.7,
+            "avg_other_cpu_pct": 4.72,
+            "avg_ctxt_per_s": 36818.0
+          },
+          "measure_c128": {
+            "samples": 76,
+            "avg_pkg_w": 59.63,
+            "avg_target_cpu_pct": 91.18,
+            "avg_target_mhz": 5005.3,
+            "avg_other_cpu_pct": 5.26,
+            "avg_ctxt_per_s": 52578.0
+          }
+        }
+      }
+    }
+  },
+  "pgbench": {
+    "KVM_p-shared": {
+      "env": "KVM",
+      "profile": "p-shared",
+      "core": "P",
+      "cpus": "0,2,4,6",
+      "modes": {
+        "select-only": {
+          "tps": {
+            "n": 5,
+            "median": 92722.5189,
+            "mean": 92357.1414,
+            "sd": 1253.3629,
+            "min": 90582.8362,
+            "max": 93465.2961,
+            "values": [
+              93465.296125,
+              92722.518901,
+              90582.836171,
+              93437.252499,
+              91577.803211
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.345,
+            "mean": 0.3462,
+            "sd": 0.0048,
+            "min": 0.342,
+            "max": 0.353,
+            "values": [
+              0.342,
+              0.345,
+              0.353,
+              0.342,
+              0.349
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.321,
+            "mean": 0.3234,
+            "sd": 0.0048,
+            "min": 0.319,
+            "max": 0.33,
+            "values": [
+              0.319,
+              0.321,
+              0.33,
+              0.32,
+              0.327
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 0.488,
+            "mean": 0.4898,
+            "sd": 0.0086,
+            "min": 0.48,
+            "max": 0.501,
+            "values": [
+              0.484,
+              0.488,
+              0.501,
+              0.48,
+              0.496
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.587,
+            "mean": 0.587,
+            "sd": 0.0094,
+            "min": 0.572,
+            "max": 0.595,
+            "values": [
+              0.587,
+              0.586,
+              0.595,
+              0.572,
+              0.595
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "tpcb-like": {
+          "tps": {
+            "n": 5,
+            "median": 7924.9301,
+            "mean": 7910.8493,
+            "sd": 106.9641,
+            "min": 7793.6079,
+            "max": 8025.7317,
+            "values": [
+              7924.930067,
+              8025.73166,
+              8001.307871,
+              7793.607858,
+              7808.669267
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 4.038,
+            "mean": 4.0456,
+            "sd": 0.0549,
+            "min": 3.987,
+            "max": 4.106,
+            "values": [
+              4.038,
+              3.987,
+              3.999,
+              4.106,
+              4.098
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 3.583,
+            "mean": 3.6226,
+            "sd": 0.1004,
+            "min": 3.536,
+            "max": 3.793,
+            "values": [
+              3.583,
+              3.536,
+              3.576,
+              3.793,
+              3.625
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 6.056,
+            "mean": 6.0546,
+            "sd": 0.1146,
+            "min": 5.932,
+            "max": 6.226,
+            "values": [
+              6.056,
+              5.932,
+              5.971,
+              6.088,
+              6.226
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 8.215,
+            "mean": 8.3882,
+            "sd": 0.6085,
+            "min": 7.959,
+            "max": 9.433,
+            "values": [
+              8.364,
+              7.97,
+              7.959,
+              8.215,
+              9.433
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-120859-JST-2026-12-23-pgbench-KVM-p-shared-n5-814afc12.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 263,
+          "avg_pkg_w": 47.29,
+          "avg_target_cpu_pct": 76.11,
+          "avg_target_mhz": 4408.6,
+          "avg_other_cpu_pct": 0.89,
+          "avg_ctxt_per_s": 72745.0
+        },
+        "phases": {
+          "warmup_select-only": {
+            "samples": 10,
+            "avg_pkg_w": 51.67,
+            "avg_target_cpu_pct": 86.42,
+            "avg_target_mhz": 5072.6,
+            "avg_other_cpu_pct": 1.2,
+            "avg_ctxt_per_s": 72038.0
+          },
+          "measure_select-only": {
+            "samples": 104,
+            "avg_pkg_w": 53.47,
+            "avg_target_cpu_pct": 88.26,
+            "avg_target_mhz": 4951.3,
+            "avg_other_cpu_pct": 1.2,
+            "avg_ctxt_per_s": 82155.0
+          },
+          "warmup_tpcb-like": {
+            "samples": 10,
+            "avg_pkg_w": 50.61,
+            "avg_target_cpu_pct": 82.69,
+            "avg_target_mhz": 5054.2,
+            "avg_other_cpu_pct": 0.76,
+            "avg_ctxt_per_s": 82517.0
+          },
+          "measure_tpcb-like": {
+            "samples": 103,
+            "avg_pkg_w": 51.95,
+            "avg_target_cpu_pct": 85.67,
+            "avg_target_mhz": 4959.1,
+            "avg_other_cpu_pct": 0.81,
+            "avg_ctxt_per_s": 84944.0
+          }
+        }
+      }
+    },
+    "KVM_e-shared": {
+      "env": "KVM",
+      "profile": "e-shared",
+      "core": "E",
+      "cpus": "8,10,12,14",
+      "modes": {
+        "select-only": {
+          "tps": {
+            "n": 5,
+            "median": 77699.4145,
+            "mean": 77629.7207,
+            "sd": 1560.6296,
+            "min": 76013.5275,
+            "max": 79746.3097,
+            "values": [
+              79746.309665,
+              76230.478824,
+              78458.873224,
+              76013.527466,
+              77699.414528
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.412,
+            "mean": 0.4124,
+            "sd": 0.0084,
+            "min": 0.401,
+            "max": 0.421,
+            "values": [
+              0.401,
+              0.42,
+              0.408,
+              0.421,
+              0.412
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.389,
+            "mean": 0.3894,
+            "sd": 0.0078,
+            "min": 0.379,
+            "max": 0.398,
+            "values": [
+              0.379,
+              0.396,
+              0.385,
+              0.398,
+              0.389
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 0.589,
+            "mean": 0.5886,
+            "sd": 0.0119,
+            "min": 0.573,
+            "max": 0.601,
+            "values": [
+              0.573,
+              0.601,
+              0.581,
+              0.599,
+              0.589
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.703,
+            "mean": 0.7066,
+            "sd": 0.0117,
+            "min": 0.692,
+            "max": 0.72,
+            "values": [
+              0.692,
+              0.72,
+              0.701,
+              0.717,
+              0.703
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "tpcb-like": {
+          "tps": {
+            "n": 5,
+            "median": 6694.7751,
+            "mean": 6690.0331,
+            "sd": 28.2787,
+            "min": 6643.3318,
+            "max": 6718.6344,
+            "values": [
+              6643.331827,
+              6690.07912,
+              6703.345011,
+              6718.634434,
+              6694.775114
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 4.78,
+            "mean": 4.7834,
+            "sd": 0.0203,
+            "min": 4.763,
+            "max": 4.817,
+            "values": [
+              4.817,
+              4.783,
+              4.774,
+              4.763,
+              4.78
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 4.31,
+            "mean": 4.3186,
+            "sd": 0.0226,
+            "min": 4.296,
+            "max": 4.355,
+            "values": [
+              4.355,
+              4.324,
+              4.308,
+              4.31,
+              4.296
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 7.191,
+            "mean": 7.2062,
+            "sd": 0.0415,
+            "min": 7.163,
+            "max": 7.273,
+            "values": [
+              7.273,
+              7.214,
+              7.19,
+              7.163,
+              7.191
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 9.587,
+            "mean": 9.6514,
+            "sd": 0.1702,
+            "min": 9.475,
+            "max": 9.892,
+            "values": [
+              9.892,
+              9.758,
+              9.545,
+              9.475,
+              9.587
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-121334-JST-2026-12-23-pgbench-KVM-e-shared-n5-1b9cf021.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 262,
+          "avg_pkg_w": 25.46,
+          "avg_target_cpu_pct": 79.89,
+          "avg_target_mhz": 4005.9,
+          "avg_other_cpu_pct": 0.11,
+          "avg_ctxt_per_s": 54293.0
+        },
+        "phases": {
+          "warmup_select-only": {
+            "samples": 10,
+            "avg_pkg_w": 27.38,
+            "avg_target_cpu_pct": 92.32,
+            "avg_target_mhz": 4601.3,
+            "avg_other_cpu_pct": 0.08,
+            "avg_ctxt_per_s": 61649.0
+          },
+          "measure_select-only": {
+            "samples": 103,
+            "avg_pkg_w": 27.73,
+            "avg_target_cpu_pct": 94.26,
+            "avg_target_mhz": 4510.8,
+            "avg_other_cpu_pct": 0.1,
+            "avg_ctxt_per_s": 59495.0
+          },
+          "warmup_tpcb-like": {
+            "samples": 10,
+            "avg_pkg_w": 25.99,
+            "avg_target_cpu_pct": 79.94,
+            "avg_target_mhz": 4221.1,
+            "avg_other_cpu_pct": 0.12,
+            "avg_ctxt_per_s": 56810.0
+          },
+          "measure_tpcb-like": {
+            "samples": 103,
+            "avg_pkg_w": 27.82,
+            "avg_target_cpu_pct": 88.88,
+            "avg_target_mhz": 4527.5,
+            "avg_other_cpu_pct": 0.11,
+            "avg_ctxt_per_s": 64828.0
+          }
+        }
+      }
+    },
+    "KVM_p-offload-e": {
+      "env": "KVM",
+      "profile": "p-offload-e",
+      "core": "P",
+      "cpus": "0,2,4,6",
+      "modes": {
+        "select-only": {
+          "tps": {
+            "n": 5,
+            "median": 99201.7414,
+            "mean": 99811.9841,
+            "sd": 3003.1506,
+            "min": 96326.9833,
+            "max": 104436.7683,
+            "values": [
+              104436.768265,
+              99201.741415,
+              96326.983305,
+              100554.485537,
+              98539.941938
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.323,
+            "mean": 0.3208,
+            "sd": 0.0097,
+            "min": 0.306,
+            "max": 0.332,
+            "values": [
+              0.306,
+              0.323,
+              0.332,
+              0.318,
+              0.325
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.301,
+            "mean": 0.299,
+            "sd": 0.0088,
+            "min": 0.286,
+            "max": 0.31,
+            "values": [
+              0.286,
+              0.301,
+              0.31,
+              0.296,
+              0.302
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 0.447,
+            "mean": 0.4438,
+            "sd": 0.0162,
+            "min": 0.421,
+            "max": 0.465,
+            "values": [
+              0.421,
+              0.447,
+              0.465,
+              0.437,
+              0.449
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.539,
+            "mean": 0.5392,
+            "sd": 0.023,
+            "min": 0.511,
+            "max": 0.572,
+            "values": [
+              0.511,
+              0.539,
+              0.572,
+              0.526,
+              0.548
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "tpcb-like": {
+          "tps": {
+            "n": 5,
+            "median": 9016.3715,
+            "mean": 8890.1037,
+            "sd": 224.4319,
+            "min": 8515.6816,
+            "max": 9040.5378,
+            "values": [
+              8844.258464,
+              9040.537795,
+              9016.371485,
+              9033.669123,
+              8515.681623
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 3.549,
+            "mean": 3.6014,
+            "sd": 0.0933,
+            "min": 3.54,
+            "max": 3.758,
+            "values": [
+              3.618,
+              3.54,
+              3.549,
+              3.542,
+              3.758
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 3.214,
+            "mean": 3.24,
+            "sd": 0.0698,
+            "min": 3.183,
+            "max": 3.355,
+            "values": [
+              3.254,
+              3.194,
+              3.214,
+              3.183,
+              3.355
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 5.274,
+            "mean": 5.3822,
+            "sd": 0.2096,
+            "min": 5.213,
+            "max": 5.728,
+            "values": [
+              5.43,
+              5.213,
+              5.266,
+              5.274,
+              5.728
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 7.211,
+            "mean": 7.5638,
+            "sd": 0.8627,
+            "min": 7.052,
+            "max": 9.087,
+            "values": [
+              7.398,
+              7.052,
+              7.071,
+              7.211,
+              9.087
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-121807-JST-2026-12-23-pgbench-KVM-p-offload-e-n5-9911d90c.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 262,
+          "avg_pkg_w": 51.99,
+          "avg_target_cpu_pct": 81.69,
+          "avg_target_mhz": 4391.3,
+          "avg_other_cpu_pct": 2.91,
+          "avg_ctxt_per_s": 95655.0
+        },
+        "phases": {
+          "warmup_select-only": {
+            "samples": 10,
+            "avg_pkg_w": 55.27,
+            "avg_target_cpu_pct": 93.04,
+            "avg_target_mhz": 5075.9,
+            "avg_other_cpu_pct": 3.58,
+            "avg_ctxt_per_s": 109059.0
+          },
+          "measure_select-only": {
+            "samples": 103,
+            "avg_pkg_w": 58.23,
+            "avg_target_cpu_pct": 95.19,
+            "avg_target_mhz": 4988.6,
+            "avg_other_cpu_pct": 3.54,
+            "avg_ctxt_per_s": 109274.0
+          },
+          "warmup_tpcb-like": {
+            "samples": 10,
+            "avg_pkg_w": 51.82,
+            "avg_target_cpu_pct": 80.58,
+            "avg_target_mhz": 4630.6,
+            "avg_other_cpu_pct": 2.42,
+            "avg_ctxt_per_s": 99355.0
+          },
+          "measure_tpcb-like": {
+            "samples": 103,
+            "avg_pkg_w": 58.4,
+            "avg_target_cpu_pct": 92.02,
+            "avg_target_mhz": 4928.0,
+            "avg_other_cpu_pct": 3.11,
+            "avg_ctxt_per_s": 109760.0
+          }
+        }
+      }
+    },
+    "DOK-bridge_p-shared": {
+      "env": "DOK-bridge",
+      "profile": "p-shared",
+      "core": "P",
+      "cpus": "0,2,4,6",
+      "modes": {
+        "select-only": {
+          "tps": {
+            "n": 5,
+            "median": 89213.7142,
+            "mean": 89699.4765,
+            "sd": 1336.0288,
+            "min": 88322.0513,
+            "max": 91856.2561,
+            "values": [
+              91856.256053,
+              88322.051307,
+              89213.714218,
+              89157.819168,
+              89947.541776
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.359,
+            "mean": 0.3568,
+            "sd": 0.0054,
+            "min": 0.348,
+            "max": 0.362,
+            "values": [
+              0.348,
+              0.362,
+              0.359,
+              0.359,
+              0.356
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.334,
+            "mean": 0.333,
+            "sd": 0.0044,
+            "min": 0.326,
+            "max": 0.337,
+            "values": [
+              0.326,
+              0.337,
+              0.334,
+              0.336,
+              0.332
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 0.506,
+            "mean": 0.5072,
+            "sd": 0.0056,
+            "min": 0.502,
+            "max": 0.516,
+            "values": [
+              0.502,
+              0.516,
+              0.509,
+              0.506,
+              0.503
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.607,
+            "mean": 0.611,
+            "sd": 0.0067,
+            "min": 0.606,
+            "max": 0.622,
+            "values": [
+              0.607,
+              0.622,
+              0.613,
+              0.606,
+              0.607
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "tpcb-like": {
+          "tps": {
+            "n": 5,
+            "median": 7641.9282,
+            "mean": 7658.1331,
+            "sd": 72.6733,
+            "min": 7579.7129,
+            "max": 7776.3294,
+            "values": [
+              7631.097763,
+              7776.329413,
+              7661.597128,
+              7641.928216,
+              7579.712863
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 4.187,
+            "mean": 4.1788,
+            "sd": 0.0394,
+            "min": 4.115,
+            "max": 4.222,
+            "values": [
+              4.193,
+              4.115,
+              4.177,
+              4.187,
+              4.222
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 3.796,
+            "mean": 3.8138,
+            "sd": 0.0638,
+            "min": 3.727,
+            "max": 3.885,
+            "values": [
+              3.796,
+              3.727,
+              3.868,
+              3.885,
+              3.793
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 6.233,
+            "mean": 6.2464,
+            "sd": 0.0987,
+            "min": 6.118,
+            "max": 6.372,
+            "values": [
+              6.311,
+              6.118,
+              6.198,
+              6.233,
+              6.372
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 8.378,
+            "mean": 8.5432,
+            "sd": 0.3108,
+            "min": 8.298,
+            "max": 9.055,
+            "values": [
+              8.619,
+              8.298,
+              8.366,
+              8.378,
+              9.055
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-122240-JST-2026-12-23-pgbench-DOK-bridge-p-shared-n5-3d626fbd.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 262,
+          "avg_pkg_w": 47.57,
+          "avg_target_cpu_pct": 76.19,
+          "avg_target_mhz": 4414.7,
+          "avg_other_cpu_pct": 0.83,
+          "avg_ctxt_per_s": 68980.0
+        },
+        "phases": {
+          "warmup_select-only": {
+            "samples": 10,
+            "avg_pkg_w": 52.74,
+            "avg_target_cpu_pct": 87.78,
+            "avg_target_mhz": 5060.6,
+            "avg_other_cpu_pct": 1.04,
+            "avg_ctxt_per_s": 70473.0
+          },
+          "measure_select-only": {
+            "samples": 103,
+            "avg_pkg_w": 54.27,
+            "avg_target_cpu_pct": 89.21,
+            "avg_target_mhz": 4986.3,
+            "avg_other_cpu_pct": 1.14,
+            "avg_ctxt_per_s": 78539.0
+          },
+          "warmup_tpcb-like": {
+            "samples": 10,
+            "avg_pkg_w": 47.83,
+            "avg_target_cpu_pct": 76.97,
+            "avg_target_mhz": 4646.7,
+            "avg_other_cpu_pct": 0.63,
+            "avg_ctxt_per_s": 71925.0
+          },
+          "measure_tpcb-like": {
+            "samples": 103,
+            "avg_pkg_w": 52.1,
+            "avg_target_cpu_pct": 85.54,
+            "avg_target_mhz": 4972.3,
+            "avg_other_cpu_pct": 0.74,
+            "avg_ctxt_per_s": 80339.0
+          }
+        }
+      }
+    },
+    "DOK-bridge_e-shared": {
+      "env": "DOK-bridge",
+      "profile": "e-shared",
+      "core": "E",
+      "cpus": "8,10,12,14",
+      "modes": {
+        "select-only": {
+          "tps": {
+            "n": 5,
+            "median": 73197.1358,
+            "mean": 72714.9137,
+            "sd": 1905.7906,
+            "min": 70438.7199,
+            "max": 75244.2851,
+            "values": [
+              75244.285062,
+              73197.135819,
+              70438.719876,
+              73453.203824,
+              71241.223706
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.437,
+            "mean": 0.4402,
+            "sd": 0.0115,
+            "min": 0.425,
+            "max": 0.454,
+            "values": [
+              0.425,
+              0.437,
+              0.454,
+              0.436,
+              0.449
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.409,
+            "mean": 0.4122,
+            "sd": 0.012,
+            "min": 0.396,
+            "max": 0.426,
+            "values": [
+              0.396,
+              0.409,
+              0.426,
+              0.408,
+              0.422
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 0.644,
+            "mean": 0.6504,
+            "sd": 0.0136,
+            "min": 0.637,
+            "max": 0.666,
+            "values": [
+              0.637,
+              0.644,
+              0.666,
+              0.641,
+              0.664
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.791,
+            "mean": 0.7992,
+            "sd": 0.0199,
+            "min": 0.78,
+            "max": 0.823,
+            "values": [
+              0.784,
+              0.791,
+              0.823,
+              0.78,
+              0.818
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "tpcb-like": {
+          "tps": {
+            "n": 5,
+            "median": 6309.6958,
+            "mean": 6351.7874,
+            "sd": 71.3395,
+            "min": 6297.2114,
+            "max": 6458.4351,
+            "values": [
+              6297.211433,
+              6301.061756,
+              6458.435102,
+              6309.695826,
+              6392.533122
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 5.072,
+            "mean": 5.0388,
+            "sd": 0.0563,
+            "min": 4.955,
+            "max": 5.082,
+            "values": [
+              5.082,
+              5.079,
+              4.955,
+              5.072,
+              5.006
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 4.623,
+            "mean": 4.599,
+            "sd": 0.0529,
+            "min": 4.525,
+            "max": 4.65,
+            "values": [
+              4.623,
+              4.65,
+              4.525,
+              4.634,
+              4.563
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 7.638,
+            "mean": 7.5968,
+            "sd": 0.0828,
+            "min": 7.485,
+            "max": 7.671,
+            "values": [
+              7.671,
+              7.657,
+              7.485,
+              7.638,
+              7.533
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 10.124,
+            "mean": 10.1584,
+            "sd": 0.1775,
+            "min": 9.961,
+            "max": 10.351,
+            "values": [
+              10.351,
+              10.333,
+              9.961,
+              10.124,
+              10.023
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-122713-JST-2026-12-23-pgbench-DOK-bridge-e-shared-n5-00b138c6.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 262,
+          "avg_pkg_w": 25.44,
+          "avg_target_cpu_pct": 79.86,
+          "avg_target_mhz": 3995.8,
+          "avg_other_cpu_pct": 0.1,
+          "avg_ctxt_per_s": 51638.0
+        },
+        "phases": {
+          "warmup_select-only": {
+            "samples": 10,
+            "avg_pkg_w": 27.39,
+            "avg_target_cpu_pct": 92.3,
+            "avg_target_mhz": 4601.2,
+            "avg_other_cpu_pct": 0.08,
+            "avg_ctxt_per_s": 57189.0
+          },
+          "measure_select-only": {
+            "samples": 103,
+            "avg_pkg_w": 27.69,
+            "avg_target_cpu_pct": 94.35,
+            "avg_target_mhz": 4501.0,
+            "avg_other_cpu_pct": 0.09,
+            "avg_ctxt_per_s": 57831.0
+          },
+          "warmup_tpcb-like": {
+            "samples": 10,
+            "avg_pkg_w": 27.79,
+            "avg_target_cpu_pct": 88.34,
+            "avg_target_mhz": 4601.2,
+            "avg_other_cpu_pct": 0.11,
+            "avg_ctxt_per_s": 58911.0
+          },
+          "measure_tpcb-like": {
+            "samples": 103,
+            "avg_pkg_w": 27.74,
+            "avg_target_cpu_pct": 88.45,
+            "avg_target_mhz": 4488.3,
+            "avg_other_cpu_pct": 0.11,
+            "avg_ctxt_per_s": 60556.0
+          }
+        }
+      }
+    },
+    "DOK-bridge_p-offload-e": {
+      "env": "DOK-bridge",
+      "profile": "p-offload-e",
+      "core": "P",
+      "cpus": "0,2,4,6",
+      "modes": {
+        "select-only": {
+          "tps": {
+            "n": 5,
+            "median": 98471.9544,
+            "mean": 99378.8889,
+            "sd": 2422.8101,
+            "min": 97409.9661,
+            "max": 103585.0192,
+            "values": [
+              103585.019163,
+              99033.52002,
+              97409.966116,
+              98471.954379,
+              98393.984684
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.325,
+            "mean": 0.3222,
+            "sd": 0.0077,
+            "min": 0.309,
+            "max": 0.329,
+            "values": [
+              0.309,
+              0.323,
+              0.329,
+              0.325,
+              0.325
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.302,
+            "mean": 0.3006,
+            "sd": 0.0061,
+            "min": 0.29,
+            "max": 0.306,
+            "values": [
+              0.29,
+              0.302,
+              0.306,
+              0.302,
+              0.303
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 0.447,
+            "mean": 0.4438,
+            "sd": 0.0112,
+            "min": 0.426,
+            "max": 0.455,
+            "values": [
+              0.426,
+              0.441,
+              0.455,
+              0.447,
+              0.45
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.54,
+            "mean": 0.5352,
+            "sd": 0.0157,
+            "min": 0.512,
+            "max": 0.55,
+            "values": [
+              0.512,
+              0.527,
+              0.55,
+              0.54,
+              0.547
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "tpcb-like": {
+          "tps": {
+            "n": 5,
+            "median": 8978.7942,
+            "mean": 8883.4605,
+            "sd": 242.7769,
+            "min": 8499.7218,
+            "max": 9115.7786,
+            "values": [
+              8802.247452,
+              9020.760562,
+              8978.794182,
+              9115.778572,
+              8499.721801
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 3.564,
+            "mean": 3.6042,
+            "sd": 0.1007,
+            "min": 3.51,
+            "max": 3.765,
+            "values": [
+              3.635,
+              3.547,
+              3.564,
+              3.51,
+              3.765
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 3.23,
+            "mean": 3.236,
+            "sd": 0.081,
+            "min": 3.138,
+            "max": 3.345,
+            "values": [
+              3.282,
+              3.185,
+              3.23,
+              3.138,
+              3.345
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 5.256,
+            "mean": 5.3518,
+            "sd": 0.2129,
+            "min": 5.19,
+            "max": 5.7,
+            "values": [
+              5.408,
+              5.205,
+              5.256,
+              5.19,
+              5.7
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 7.132,
+            "mean": 7.5694,
+            "sd": 0.9347,
+            "min": 7.003,
+            "max": 9.217,
+            "values": [
+              7.422,
+              7.003,
+              7.073,
+              7.132,
+              9.217
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-123146-JST-2026-12-23-pgbench-DOK-bridge-p-offload-e-n5-7f9d0bd1.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 262,
+          "avg_pkg_w": 52.47,
+          "avg_target_cpu_pct": 82.1,
+          "avg_target_mhz": 4414.5,
+          "avg_other_cpu_pct": 2.9,
+          "avg_ctxt_per_s": 98671.0
+        },
+        "phases": {
+          "warmup_select-only": {
+            "samples": 10,
+            "avg_pkg_w": 55.84,
+            "avg_target_cpu_pct": 93.5,
+            "avg_target_mhz": 5065.1,
+            "avg_other_cpu_pct": 3.7,
+            "avg_ctxt_per_s": 115416.0
+          },
+          "measure_select-only": {
+            "samples": 103,
+            "avg_pkg_w": 58.77,
+            "avg_target_cpu_pct": 95.84,
+            "avg_target_mhz": 5007.9,
+            "avg_other_cpu_pct": 3.55,
+            "avg_ctxt_per_s": 111313.0
+          },
+          "warmup_tpcb-like": {
+            "samples": 10,
+            "avg_pkg_w": 58.47,
+            "avg_target_cpu_pct": 92.77,
+            "avg_target_mhz": 5052.4,
+            "avg_other_cpu_pct": 2.95,
+            "avg_ctxt_per_s": 117002.0
+          },
+          "measure_tpcb-like": {
+            "samples": 103,
+            "avg_pkg_w": 58.53,
+            "avg_target_cpu_pct": 91.58,
+            "avg_target_mhz": 4925.3,
+            "avg_other_cpu_pct": 3.05,
+            "avg_ctxt_per_s": 113553.0
+          }
+        }
+      }
+    },
+    "DOK-host_p-offload-e": {
+      "env": "DOK-host",
+      "profile": "p-offload-e",
+      "core": "P",
+      "cpus": "0,2,4,6",
+      "modes": {
+        "select-only": {
+          "tps": {
+            "n": 5,
+            "median": 98224.5078,
+            "mean": 98964.1759,
+            "sd": 2725.3632,
+            "min": 96781.5305,
+            "max": 103425.8372,
+            "values": [
+              103425.837188,
+              96781.53053,
+              98224.507841,
+              99480.610633,
+              96908.393266
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 0.326,
+            "mean": 0.3236,
+            "sd": 0.0089,
+            "min": 0.309,
+            "max": 0.331,
+            "values": [
+              0.309,
+              0.331,
+              0.326,
+              0.322,
+              0.33
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 0.303,
+            "mean": 0.3002,
+            "sd": 0.0074,
+            "min": 0.288,
+            "max": 0.307,
+            "values": [
+              0.288,
+              0.304,
+              0.303,
+              0.299,
+              0.307
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 0.447,
+            "mean": 0.4466,
+            "sd": 0.0177,
+            "min": 0.42,
+            "max": 0.465,
+            "values": [
+              0.42,
+              0.465,
+              0.447,
+              0.441,
+              0.46
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 0.541,
+            "mean": 0.5478,
+            "sd": 0.0331,
+            "min": 0.507,
+            "max": 0.595,
+            "values": [
+              0.507,
+              0.595,
+              0.541,
+              0.533,
+              0.563
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "tpcb-like": {
+          "tps": {
+            "n": 5,
+            "median": 9003.2755,
+            "mean": 8851.292,
+            "sd": 265.2458,
+            "min": 8467.12,
+            "max": 9091.323,
+            "values": [
+              8684.446361,
+              9003.275518,
+              9010.294918,
+              9091.322976,
+              8467.120009
+            ]
+          },
+          "lat_avg_ms": {
+            "n": 5,
+            "median": 3.554,
+            "mean": 3.6178,
+            "sd": 0.1102,
+            "min": 3.52,
+            "max": 3.779,
+            "values": [
+              3.685,
+              3.554,
+              3.551,
+              3.52,
+              3.779
+            ]
+          },
+          "lat_p50_ms": {
+            "n": 5,
+            "median": 3.222,
+            "mean": 3.2454,
+            "sd": 0.1077,
+            "min": 3.112,
+            "max": 3.363,
+            "values": [
+              3.347,
+              3.183,
+              3.222,
+              3.112,
+              3.363
+            ]
+          },
+          "lat_p95_ms": {
+            "n": 5,
+            "median": 5.234,
+            "mean": 5.3888,
+            "sd": 0.2626,
+            "min": 5.165,
+            "max": 5.782,
+            "values": [
+              5.535,
+              5.234,
+              5.228,
+              5.165,
+              5.782
+            ]
+          },
+          "lat_p99_ms": {
+            "n": 5,
+            "median": 7.129,
+            "mean": 7.6406,
+            "sd": 1.0441,
+            "min": 6.967,
+            "max": 9.459,
+            "values": [
+              7.587,
+              7.129,
+              7.061,
+              6.967,
+              9.459
+            ]
+          },
+          "failed": {
+            "n": 5,
+            "median": 0,
+            "mean": 0,
+            "sd": 0.0,
+            "min": 0,
+            "max": 0,
+            "values": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      "monitor": {
+        "zip": "recording-20261223-123619-JST-2026-12-23-pgbench-DOK-host-p-offload-e-n5-b625a258.zip",
+        "missed": 0,
+        "overall": {
+          "samples": 262,
+          "avg_pkg_w": 52.64,
+          "avg_target_cpu_pct": 81.63,
+          "avg_target_mhz": 4402.0,
+          "avg_other_cpu_pct": 2.9,
+          "avg_ctxt_per_s": 96398.0
+        },
+        "phases": {
+          "warmup_select-only": {
+            "samples": 10,
+            "avg_pkg_w": 57.21,
+            "avg_target_cpu_pct": 93.28,
+            "avg_target_mhz": 5073.2,
+            "avg_other_cpu_pct": 3.57,
+            "avg_ctxt_per_s": 107924.0
+          },
+          "measure_select-only": {
+            "samples": 103,
+            "avg_pkg_w": 59.44,
+            "avg_target_cpu_pct": 95.37,
+            "avg_target_mhz": 5007.2,
+            "avg_other_cpu_pct": 3.49,
+            "avg_ctxt_per_s": 108372.0
+          },
+          "warmup_tpcb-like": {
+            "samples": 10,
+            "avg_pkg_w": 52.87,
+            "avg_target_cpu_pct": 81.15,
+            "avg_target_mhz": 4544.8,
+            "avg_other_cpu_pct": 2.48,
+            "avg_ctxt_per_s": 102758.0
+          },
+          "measure_tpcb-like": {
+            "samples": 103,
+            "avg_pkg_w": 58.8,
+            "avg_target_cpu_pct": 92.35,
+            "avg_target_mhz": 4943.1,
+            "avg_other_cpu_pct": 3.17,
+            "avg_ctxt_per_s": 113143.0
+          }
+        }
+      }
+    }
+  },
+  "metadata": {
+    "date": "2026-12-23"
+  }
+}

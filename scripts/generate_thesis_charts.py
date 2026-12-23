@@ -303,11 +303,184 @@ def plot_opt4_network(opt4, out_dir: Path):
     save_fig(fig, out_dir, "fig05_opt4_network_host_bridge_udp_sweep")
 
 
+def _p3_color(key: str) -> str:
+    if "p-offload-e" in key:
+        return "#f97316"  # orange: proposed asymmetric offload + IOThread(E)
+    if key.endswith("_E") or "e-shared" in key:
+        return "#2563eb"  # blue: E-core
+    return "#0ea5a4"      # teal: P-core
+
+
+def _p3_label(key: str) -> str:
+    mapping = {
+        "Host_P": "Host (P)",
+        "Host_E": "Host (E)",
+        "Docker-bridge_P": "Docker-bridge (P)",
+        "Docker-bridge_E": "Docker-bridge (E)",
+        "Docker-host_P": "Docker-host (P)",
+        "Docker-host_E": "Docker-host (E)",
+        "KVM_p-shared": "KVM (p-shared)",
+        "KVM_e-shared": "KVM (e-shared)",
+        "KVM_p-offload-e": "KVM (p-offload-e+IOE)",
+        "DOK-bridge_p-shared": "DOK-bridge (p-shared)",
+        "DOK-bridge_e-shared": "DOK-bridge (e-shared)",
+        "DOK-bridge_p-offload-e": "DOK-bridge (p-offload-e+IOE)",
+        "DOK-host_p-offload-e": "DOK-host (p-offload-e+IOE)",
+    }
+    return mapping.get(key, key)
+
+
+def plot_phase3_nginx(p3_hd: dict, p3_kd: dict, out_dir: Path):
+    all_nx = {**p3_hd["nginx"], **p3_kd["nginx"]}
+    order = [
+        "Host_P", "Host_E",
+        "Docker-bridge_P", "Docker-bridge_E",
+        "Docker-host_P", "Docker-host_E",
+        "KVM_p-shared", "KVM_e-shared", "KVM_p-offload-e",
+        "DOK-bridge_p-shared", "DOK-bridge_e-shared", "DOK-bridge_p-offload-e",
+        "DOK-host_p-offload-e",
+    ]
+    keys = [k for k in order if k in all_nx]
+    labels = [_p3_label(k) for k in keys]
+    colors = [_p3_color(k) for k in keys]
+    y = np.arange(len(keys))
+
+    rps = [all_nx[k]["concurrencies"]["c128"]["req_per_sec"]["median"] / 1000.0 for k in keys]
+    rps_sd = [all_nx[k]["concurrencies"]["c128"]["req_per_sec"]["sd"] / 1000.0 for k in keys]
+    watts = [all_nx[k]["monitor"]["phases"]["measure_c128"]["avg_pkg_w"] for k in keys]
+    eff = [all_nx[k]["concurrencies"]["c128"]["req_per_sec"]["median"] / w for k, w in zip(keys, watts)]
+
+    fig, axes = plt.subplots(1, 3, figsize=(16.5, 6.2), sharey=True)
+
+    # (0) Throughput (k req/s)
+    ax = axes[0]
+    ax.barh(y, rps, xerr=rps_sd, color=colors, capsize=2.5, height=0.72)
+    ax.set_yticks(y, labels)
+    ax.invert_yaxis()
+    ax.set_xlabel("スループット（×1,000 req/s）")
+    ax.set_title("Nginx c=128 スループット（中央値±SD）")
+    ax.set_xlim(0, 275)
+    for yi, v, s in zip(y, rps, rps_sd):
+        ax.text(v + s + 3.5, yi, f"{v:.1f}k", va="center", fontsize=8.5)
+
+    # (1) RAPL Power (W)
+    ax = axes[1]
+    ax.barh(y, watts, color=colors, height=0.72)
+    ax.set_xlabel("RAPL パッケージ消費電力（W）")
+    ax.set_title("Nginx c=128 消費電力（低いほど省電力）")
+    ax.set_xlim(0, 72)
+    for yi, v in zip(y, watts):
+        ax.text(v + 1.0, yi, f"{v:.1f} W", va="center", fontsize=8.5)
+
+    # (2) Power Efficiency (req/s / W)
+    ax = axes[2]
+    ax.barh(y, eff, color=colors, height=0.72)
+    ax.set_xlabel("電力効率（req/s / Watt）")
+    ax.set_title("Nginx c=128 電力効率（高いほど高効率）")
+    ax.set_xlim(0, 10800)
+    for yi, v in zip(y, eff):
+        ax.text(v + 140, yi, f"{v:,.0f}", va="center", fontsize=8.5)
+
+    from matplotlib.patches import Patch
+    handles = [
+        Patch(facecolor="#0ea5a4", label="Pコア（0,2,4,6）"),
+        Patch(facecolor="#2563eb", label="Eコア（8,10,12,14）"),
+        Patch(facecolor="#f97316", label="提案構成: p-offload-e + IOThread(E)"),
+    ]
+    fig.legend(handles=handles, loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.01), frameon=True)
+    fig.suptitle("図6. 実用Webサーバー性能（Phase 3A: Nginx + wrk 64B, c=128, n=5）", fontsize=14, fontweight="bold")
+    fig.tight_layout(rect=[0, 0.06, 1, 0.94])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_dir / "fig06_phase3_nginx_4env_pe_power.png", dpi=220)
+    fig.savefig(out_dir / "fig06_phase3_nginx_4env_pe_power.svg")
+    plt.close(fig)
+
+
+def plot_phase3_postgres(p3_hd: dict, p3_kd: dict, out_dir: Path):
+    all_pg = {**p3_hd["pgbench"], **p3_kd["pgbench"]}
+    order = [
+        "Host_P", "Host_E",
+        "Docker-bridge_P", "Docker-bridge_E",
+        "Docker-host_P", "Docker-host_E",
+        "KVM_p-shared", "KVM_e-shared", "KVM_p-offload-e",
+        "DOK-bridge_p-shared", "DOK-bridge_e-shared", "DOK-bridge_p-offload-e",
+        "DOK-host_p-offload-e",
+    ]
+    keys = [k for k in order if k in all_pg]
+    labels = [_p3_label(k) for k in keys]
+    colors = [_p3_color(k) for k in keys]
+    y = np.arange(len(keys))
+
+    sel_tps = [all_pg[k]["modes"]["select-only"]["tps"]["median"] / 1000.0 for k in keys]
+    sel_sd = [all_pg[k]["modes"]["select-only"]["tps"]["sd"] / 1000.0 for k in keys]
+    tpc_tps = [all_pg[k]["modes"]["tpcb-like"]["tps"]["median"] for k in keys]
+    tpc_sd = [all_pg[k]["modes"]["tpcb-like"]["tps"]["sd"] for k in keys]
+    tpc_p99 = [all_pg[k]["modes"]["tpcb-like"]["lat_p99_ms"]["median"] for k in keys]
+    tpc_w = [all_pg[k]["monitor"]["phases"]["measure_tpcb-like"]["avg_pkg_w"] for k in keys]
+    tpc_eff = [t / w for t, w in zip(tpc_tps, tpc_w)]
+
+    fig, axes = plt.subplots(2, 2, figsize=(16.0, 10.2), sharey=True)
+
+    # (0,0) select-only TPS
+    ax = axes[0, 0]
+    ax.barh(y, sel_tps, xerr=sel_sd, color=colors, capsize=2.5, height=0.72)
+    ax.set_yticks(y, labels)
+    ax.invert_yaxis()
+    ax.set_xlabel("スループット（×1,000 TPS）")
+    ax.set_title("select-only（読み取り専用, c=32）: 全環境でPコア優位")
+    ax.set_xlim(0, 136)
+    for yi, v, s in zip(y, sel_tps, sel_sd):
+        ax.text(v + s + 1.8, yi, f"{v:.1f}k", va="center", fontsize=8.5)
+
+    # (0,1) tpcb-like TPS
+    ax = axes[0, 1]
+    ax.barh(y, tpc_tps, xerr=tpc_sd, color=colors, capsize=2.5, height=0.72)
+    ax.set_xlabel("スループット（TPS, fsync=on）")
+    ax.set_title("tpcb-like（読み書きOLTP）: 非対称オフロードでKVM +13.8% / DOK +17.8%")
+    ax.set_xlim(0, 11800)
+    for yi, v, s in zip(y, tpc_tps, tpc_sd):
+        ax.text(v + s + 150, yi, f"{v:,.0f}", va="center", fontsize=8.5)
+
+    # (1,0) tpcb-like p99 latency
+    ax = axes[1, 0]
+    ax.barh(y, tpc_p99, color=colors, height=0.72)
+    ax.set_xlabel("p99 トランザクション遅延（ms, 低いほど良好）")
+    ax.set_title("tpcb-like p99 テール遅延（中央値）")
+    ax.set_xlim(0, 12.0)
+    for yi, v in zip(y, tpc_p99):
+        ax.text(v + 0.15, yi, f"{v:.2f} ms", va="center", fontsize=8.5)
+
+    # (1,1) tpcb-like Power Efficiency (TPS/W)
+    ax = axes[1, 1]
+    ax.barh(y, tpc_eff, color=colors, height=0.72)
+    ax.set_xlabel("電力効率（TPS / Watt）")
+    ax.set_title("tpcb-like 電力効率（TPS/W）＆ RAPL消費電力")
+    ax.set_xlim(0, 500)
+    for yi, v, w in zip(y, tpc_eff, tpc_w):
+        ax.text(v + 6, yi, f"{v:.0f} ({w:.1f}W)", va="center", fontsize=8.2)
+
+    from matplotlib.patches import Patch
+    handles = [
+        Patch(facecolor="#0ea5a4", label="Pコア（0,2,4,6）"),
+        Patch(facecolor="#2563eb", label="Eコア（8,10,12,14）"),
+        Patch(facecolor="#f97316", label="提案構成: p-offload-e + IOThread(E)"),
+    ]
+    fig.legend(handles=handles, loc="lower center", ncol=3, bbox_to_anchor=(0.5, 0.008), frameon=True)
+    fig.suptitle("図7. 実用DBサーバー性能（Phase 3B: PostgreSQL 18 + pgbench s=50, c=32, fsync=on, n=5）", fontsize=14, fontweight="bold")
+    fig.tight_layout(rect=[0, 0.04, 1, 0.955])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_dir / "fig07_phase3_postgres_4env_offload_power.png", dpi=220)
+    fig.savefig(out_dir / "fig07_phase3_postgres_4env_offload_power.svg")
+    plt.close(fig)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n10-json", type=Path, required=True)
     ap.add_argument("--opt2-json", type=Path, default=None)
     ap.add_argument("--opt4-json", type=Path, default=None)
+    ap.add_argument("--p3-hd-json", type=Path, default=None)
+    ap.add_argument("--p3-kd-json", type=Path, default=None)
     ap.add_argument("--output-dir", type=Path, required=True)
     args = ap.parse_args()
 
@@ -316,6 +489,8 @@ def main():
     data = json.loads(args.n10_json.read_text(encoding="utf-8"))
     ext = json.loads(args.opt2_json.read_text(encoding="utf-8")) if args.opt2_json and args.opt2_json.exists() else None
     opt4 = json.loads(args.opt4_json.read_text(encoding="utf-8")) if args.opt4_json and args.opt4_json.exists() else None
+    p3_hd = json.loads(args.p3_hd_json.read_text(encoding="utf-8")) if args.p3_hd_json and args.p3_hd_json.exists() else None
+    p3_kd = json.loads(args.p3_kd_json.read_text(encoding="utf-8")) if args.p3_kd_json and args.p3_kd_json.exists() else None
 
     plot_cpu_mem_pe(data["benchmarks"], data["monitor"], args.output_dir)
     plot_fio_pe_reversal(data["benchmarks"], data["monitor"], args.output_dir)
@@ -323,6 +498,9 @@ def main():
     plot_iperf3(data["benchmarks"], data["monitor"], args.output_dir)
     if opt4:
         plot_opt4_network(opt4, args.output_dir)
+    if p3_hd and p3_kd:
+        plot_phase3_nginx(p3_hd, p3_kd, args.output_dir)
+        plot_phase3_postgres(p3_hd, p3_kd, args.output_dir)
     print("Generated charts in:", args.output_dir)
 
 

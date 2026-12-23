@@ -331,8 +331,8 @@ code {
             <tr><td>ストレージ計測</td><td><code>fio</code></td><td><code>fio-3.41</code></td><td><code>fio-3.41</code></td><td><code>fio-3.41</code></td></tr>
             <tr><td>ネットワーク計測</td><td><code>iperf3</code></td><td><code>3.20</code> (cJSON 1.7.15)</td><td><code>3.20</code> (cJSON 1.7.15)</td><td><code>3.20</code> (cJSON 1.7.15)</td></tr>
             <tr><td>監視・解析ランタイム</td><td><code>python3</code></td><td><code>3.14.4</code></td><td><code>3.14.4</code></td><td><code>3.14.4</code></td></tr>
-            <tr><td>Web実用ベンチ（Phase 3）</td><td><code>nginx</code> / <code>wrk</code></td><td colspan="3">Ubuntu 26.04 公式リポジトリ同一版で統一（測定開始時に <code>nginx -v</code> / <code>wrk --version</code> を自動記録）</td></tr>
-            <tr><td>DB実用ベンチ（Phase 3）</td><td><code>postgresql</code> / <code>pgbench</code></td><td colspan="3">Ubuntu 26.04 公式リポジトリ同一版で統一（測定開始時に <code>pg_settings</code> と版を自動記録）</td></tr>
+            <tr><td>Web実用ベンチ（Phase 3）</td><td><code>nginx</code> / <code>wrk</code></td><td><code>nginx/1.28.3</code> (Ubuntu)</td><td><code>nginx/1.28.3</code> (Ubuntu)</td><td><code>ubuntu-bench-apps:26.04</code> (<code>nginx/1.28.3</code>)<br>対向機 WSL2: <code>wrk 4.1.0-4build3</code></td></tr>
+            <tr><td>DB実用ベンチ（Phase 3）</td><td><code>postgresql</code> / <code>pgbench</code></td><td><code>PostgreSQL 18.7</code> (Ubuntu)</td><td><code>PostgreSQL 18.7</code> (Ubuntu)</td><td><code>ubuntu-bench-apps:26.04</code> (<code>PostgreSQL 18.7</code>)<br>対向機 WSL2: <code>pgbench 18.7</code></td></tr>
           </tbody>
         </table>
       </div>
