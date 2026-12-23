@@ -197,6 +197,23 @@ code {
 .b-p { background: rgba(94, 234, 212, .16); color: var(--accent); }
 .b-e { background: rgba(96, 165, 250, .18); color: var(--accent-2); }
 .b-w { background: rgba(251, 191, 36, .18); color: var(--warn); }
+.code-acc {
+  border: 1px solid var(--border); border-radius: 10px;
+  margin: 10px 0; overflow: hidden; background: var(--surface-2);
+}
+.code-acc summary {
+  cursor: pointer; list-style: none; padding: 10px 14px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  font-size: 13.5px; font-weight: 600; color: var(--text);
+}
+.code-acc summary::-webkit-details-marker { display: none; }
+.code-acc summary::before {
+  content: "▸"; color: var(--accent); margin-right: 6px; display: inline-block; transition: transform .15s;
+}
+.code-acc[open] summary::before { transform: rotate(90deg); }
+.code-acc .acc-name { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--accent); }
+.code-acc .acc-meta { font-size: 12px; font-weight: 400; color: var(--muted); }
+@media print { .code-acc pre { max-height: none; } }
 .hidden-by-search { display: none !important; }
 @media (max-width: 980px) {
   .layout { grid-template-columns: 1fr; }
@@ -220,7 +237,7 @@ code {
   <div class="brand">
     <span class="brand-dot"></span>
     <span>ハイブリッドCPU仮想化環境 実験計画書・完全再現マニュアル</span>
-    <small>Rev 2026.12.22 · C-8 / Gr03</small>
+    <small>Rev 2026.12.23 · C-8 / Gr03</small>
   </div>
   <div class="top-tools">
     <input id="searchBox" type="search" placeholder="キーワード検索（例: iothread, fio, RAPL）">
@@ -243,6 +260,7 @@ code {
     <a href="#sec-9">9. Phase 3：実用 Web / DB 測定</a>
     <a href="#sec-10">10. 統計処理・品質ゲート・評価式</a>
     <a href="#sec-11">11. 再現確認チェックリスト</a>
+    <a href="#sec-12">12. 使用スクリプト一覧・コード</a>
     <div class="progress-box">
       <div>再現チェック進捗：<strong id="progressText">0 / 0</strong></div>
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -256,7 +274,7 @@ code {
       <h1>ハイブリッドCPU（Pコア／Eコア）上の仮想化環境における性能・電力効率・最適設定に関する実験計画書（完全再現版）</h1>
       <p>本ファイル単体（HTML/CSS/JS内蔵）を参照するだけで、同一ハードウェア・同一ソフトウェア・同一設定・同一コマンドによる完全再現実験が実施できるよう、実測確認済みの仕様と全コマンドを網羅している。</p>
       <div class="meta-pills">
-        <span class="pill"><strong>改訂日：</strong>2026年12月22日</span>
+        <span class="pill"><strong>改訂日：</strong>2026年12月23日</span>
         <span class="pill"><strong>グループ：</strong>C-8 / Gr03</span>
         <span class="pill"><strong>担当：</strong>123D024 大槻 雅宜・123D075 添野 真之介</span>
         <span class="pill"><strong>対象CPU：</strong>Intel Core Ultra 7 265 (8P + 12E)</span>
@@ -316,6 +334,9 @@ code {
         ・Host 側確認：<code>ip -br addr</code>（有線 <code>eno1</code> の IP を確認）<br>
         ・KVM ゲスト側確認：Host 上で <code>virsh domifaddr ubuntu-bench</code>（またはゲスト内で <code>ip -br addr</code>）<br>
         ・対向機側確認：Windows なら <code>ipconfig</code>、Linux なら <code>ip -br addr</code>
+      </div>
+      <div class="callout warn">
+        <strong>フォルダパス・ユーザー名・VM名に関する注意点（任意命名の例です）：</strong>本書およびスクリプト内に登場するディレクトリパス（<code>/home/kitalab/Laboratory-Data-File</code>、<code>~/benchmark-results</code>、<code>~/bench-phase3</code>、<code>/var/lib/libvirt/images/ubuntu-bench.qcow2</code> 等）、ユーザー名（<code>kitalab</code> / <code>benchmark</code>）、VM名（<code>ubuntu-bench</code>）、Docker イメージ名（<code>ubuntu-benchmark:26.04</code> / <code>ubuntu-bench-apps:26.04</code>）は、<strong>いずれも本実験環境で任意に名付けて配置した例</strong>であり固定ではない。別のPC・別アカウントで再現する際は、各自のクローン先フォルダ・保存先パス・ユーザー名・VM名に合わせて読み替えて実行すること（環境設定は <code>scripts/host/host.conf</code>・<code>scripts/kvm/kvm.conf</code>・<code>scripts/docker/docker.conf</code>・<code>scripts/dok/dok.conf</code> で変更可能）。
       </div>
       <div class="callout warn">
         <strong>ハードウェア特性上の重要メモ：</strong>搭載NVMe SSD（KINGSTON OM8PGP41024Q-A0）は <strong>DRAM-less</strong> であるため、長時間連続書き込み（<code>fio</code> 10回連続等）でSLCキャッシュ消費による書き込み帯域変動が生じ得る。そのため全環境で同一の事前4ファイル準備・同一時間・同一順序で測定し、代表値に<strong>中央値</strong>と<strong>IQR</strong>を用いる。
@@ -765,7 +786,7 @@ PGPASSWORD=benchpass bash scripts/db_pgbench_benchmark.sh \
       <h2><span class="sec-num">11</span>再現確認チェックリスト（ブラウザ自動保存対応）</h2>
       <p>再現実験を進める際に以下をチェックできる（状態はブラウザの <code>localStorage</code> に自動保存されます）。</p>
       <ul class="checklist" id="checkList">
-        <li><input type="checkbox" id="chk-0"><label for="chk-0"><strong>【事前必須】</strong>Host・KVM ゲスト・対向機はいずれも固定IPではないため、<code>ip -br addr</code> / <code>virsh domifaddr ubuntu-bench</code> / <code>ipconfig</code> で現在の IP アドレスを確認し、実行コマンド内の IP 例を読み替えた</label></li>
+        <li><input type="checkbox" id="chk-0"><label for="chk-0"><strong>【事前必須】</strong>Host・KVM ゲスト・対向機の現在 IP（非固定）を <code>ip -br addr</code> / <code>virsh domifaddr</code> / <code>ipconfig</code> で確認し、さらにフォルダパス・ユーザー名・VM名（いずれも任意命名の例）を自分の環境に合わせて読み替えた</label></li>
         <li><input type="checkbox" id="chk-1"><label for="chk-1">Host で <code>cpu_core/cpus</code> (0-7) と <code>cpu_atom/cpus</code> (8-19) を確認し、<code>host.conf</code>・<code>kvm.conf</code>・<code>docker.conf</code>・<code>dok.conf</code> へ設定した</label></li>
         <li><input type="checkbox" id="chk-2"><label for="chk-2">Host・KVM・Docker・DOK の <code>sysbench</code> / <code>fio</code> / <code>iperf3</code> / <code>python3</code> バージョン一致を確認した</label></li>
         <li><input type="checkbox" id="chk-3"><label for="chk-3">Docker イメージ（<code>ubuntu-benchmark:26.04</code>）を <code>docker save</code> / <code>load</code> で Host・DOK 同一 ID に統一した</label></li>
@@ -777,6 +798,3506 @@ PGPASSWORD=benchpass bash scripts/db_pgbench_benchmark.sh \
         <li><input type="checkbox" id="chk-9"><label for="chk-9">OPT-4（Docker <code>host</code> vs <code>bridge</code>・UDP レートスイープ）および Phase 3（Nginx + <code>wrk</code> / PostgreSQL + <code>pgbench</code>）を完了した</label></li>
         <li><input type="checkbox" id="chk-10"><label for="chk-10">全録画 ZIP の <code>missed_intervals==0</code> と <code>otherCPU</code> 品質ゲートを確認し、グラフと統計表を生成した</label></li>
       </ul>
+    </section>
+    <!-- 12 -->
+    <section class="card" id="sec-12">
+      <h2><span class="sec-num">12</span>使用スクリプト一覧とソースコード全文</h2>
+      <p>本研究で実際に使用した全ベンチマーク・環境検証・KVMピニング切替・グラフ生成スクリプトの全文をカテゴリ別に収録している。各項目をクリックして中身を確認・ワンクリックコピーできる。</p>
+      <div class="callout warn">
+        <strong>スクリプト内のパス・ユーザー名・IP の読み替え注意：</strong>各スクリプト・設定ファイル内に記述されたディレクトリパス（例：<code>/home/kitalab/Laboratory-Data-File</code>、<code>~/benchmark-results</code>、<code>~/bench-phase3</code>）、ユーザー名（<code>kitalab</code> / <code>benchmark</code>）、VM名（<code>ubuntu-bench</code>）、IPアドレス例は<strong>本実験環境で任意に設定したもの</strong>である。自分の環境で再現する際は、<code>scripts/*/*.conf</code>（<code>OUTPUT_ROOT</code> や <code>MONITOR_URL</code> 等）と実行時オプションを各自の環境に合わせて書き換えて使用すること。
+      </div>
+      <div class="tabs" data-tabgroup="scripts">
+        <button class="tab-btn active" data-tab="sc-bench">基礎4負荷ベンチ（4）</button>
+        <button class="tab-btn" data-tab="sc-env">環境別設定＆ランナー（10）</button>
+        <button class="tab-btn" data-tab="sc-core">共通ライブラリ＆検証（5）</button>
+        <button class="tab-btn" data-tab="sc-opt">OPT-4＆Phase 3 実用負荷（5）</button>
+        <button class="tab-btn" data-tab="sc-plot">グラフ自動生成（1）</button>
+      </div>
+      <div class="tab-panel active" data-tabgroup="scripts" data-panel="sc-bench">
+        <p>Phase 1（CPU・メモリ・ストレージ・ネットワーク）の測定本体スクリプト</p>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/sysbench_cpu_benchmark.sh</span><span class="acc-meta">31行 · CPU 素数計算ベンチマーク（sysbench cpu, 4スレッド, 60秒）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/sysbench_cpu_benchmark.sh（31 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+# shellcheck source=/dev/null
+source &quot;${SCRIPT_DIR}/common.sh&quot;
+
+parse_benchmark_args &quot;$@&quot;
+start_benchmark sysbench-cpu sysbench &quot;${MONITOR_TARGET_NAMES:-sysbench}&quot;
+
+for ((RUN_NUMBER=1; RUN_NUMBER&lt;=BENCHMARK_RUNS; RUN_NUMBER++)); do
+    OUT_DIR=&quot;${RUN_DIR}/sysbench/run$(printf &#x27;%02d&#x27; &quot;${RUN_NUMBER}&quot;)&quot;
+    mkdir -p &quot;${OUT_DIR}/cpu&quot;
+    log &quot;sysbench CPU: run ${RUN_NUMBER}/${BENCHMARK_RUNS}&quot;
+
+    record_timeline_event &quot;run_start&quot; &quot;sysbench-cpu&quot; &quot;${RUN_NUMBER}&quot; &quot;cpu&quot; &quot;&quot; &quot;&quot; &quot;&quot;
+    &quot;${CPU_PREFIX[@]}&quot; sysbench cpu \
+        --cpu-max-prime=&quot;${SYSBENCH_CPU_MAX_PRIME}&quot; \
+        --threads=&quot;${SYSBENCH_THREADS}&quot; \
+        --time=&quot;${SYSBENCH_CPU_TIME}&quot; \
+        run \
+        &gt; &quot;${OUT_DIR}/cpu/sysbench_cpu_result.txt&quot; 2&gt;&amp;1 &amp;
+    bench_pid=$!
+    record_timeline_event &quot;process_spawned&quot; &quot;sysbench-cpu&quot; &quot;${RUN_NUMBER}&quot; &quot;cpu&quot; &quot;${bench_pid}&quot; &quot;&quot; &quot;&quot;
+    wait &quot;${bench_pid}&quot;
+    record_timeline_event &quot;run_end&quot; &quot;sysbench-cpu&quot; &quot;${RUN_NUMBER}&quot; &quot;cpu&quot; &quot;${bench_pid}&quot; &quot;0&quot; &quot;&quot;
+
+    cooldown_between_runs &quot;${RUN_NUMBER}&quot;
+done
+
+finish_benchmark
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/sysbench_memory_benchmark.sh</span><span class="acc-meta">53行 · メモリ帯域ベンチマーク（sysbench memory, read/write 100G）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/sysbench_memory_benchmark.sh（53 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+# shellcheck source=/dev/null
+source &quot;${SCRIPT_DIR}/common.sh&quot;
+
+MEMORY_BLOCK_SIZE=&quot;${SYSBENCH_MEMORY_BLOCK_SIZE:-256M}&quot;
+MEMORY_SCOPE=&quot;${SYSBENCH_MEMORY_SCOPE:-local}&quot;
+
+parse_benchmark_args &quot;$@&quot;
+start_benchmark sysbench-memory sysbench &quot;${MONITOR_TARGET_NAMES:-sysbench}&quot;
+
+for ((RUN_NUMBER=1; RUN_NUMBER&lt;=BENCHMARK_RUNS; RUN_NUMBER++)); do
+    OUT_DIR=&quot;${RUN_DIR}/sysbench/run$(printf &#x27;%02d&#x27; &quot;${RUN_NUMBER}&quot;)&quot;
+    mkdir -p &quot;${OUT_DIR}/memory&quot;
+
+    log &quot;sysbench memory WRITE: run ${RUN_NUMBER}/${BENCHMARK_RUNS}&quot;
+    record_timeline_event &quot;run_start&quot; &quot;sysbench-memory&quot; &quot;${RUN_NUMBER}&quot; &quot;write&quot; &quot;&quot; &quot;&quot; &quot;bs=${MEMORY_BLOCK_SIZE} scope=${MEMORY_SCOPE}&quot;
+    &quot;${CPU_PREFIX[@]}&quot; sysbench memory \
+        --memory-block-size=&quot;${MEMORY_BLOCK_SIZE}&quot; \
+        --memory-scope=&quot;${MEMORY_SCOPE}&quot; \
+        --memory-total-size=&quot;${SYSBENCH_MEMORY_TOTAL_SIZE}&quot; \
+        --memory-oper=write \
+        --threads=&quot;${SYSBENCH_THREADS}&quot; \
+        --time=0 \
+        run \
+        &gt; &quot;${OUT_DIR}/memory/sysbench_memory_write.txt&quot; 2&gt;&amp;1 &amp;
+    bench_pid=$!
+    record_timeline_event &quot;process_spawned&quot; &quot;sysbench-memory&quot; &quot;${RUN_NUMBER}&quot; &quot;write&quot; &quot;${bench_pid}&quot; &quot;&quot; &quot;&quot;
+    wait &quot;${bench_pid}&quot;
+    record_timeline_event &quot;run_end&quot; &quot;sysbench-memory&quot; &quot;${RUN_NUMBER}&quot; &quot;write&quot; &quot;${bench_pid}&quot; &quot;0&quot; &quot;&quot;
+
+    log &quot;sysbench memory READ: run ${RUN_NUMBER}/${BENCHMARK_RUNS}&quot;
+    record_timeline_event &quot;run_start&quot; &quot;sysbench-memory&quot; &quot;${RUN_NUMBER}&quot; &quot;read&quot; &quot;&quot; &quot;&quot; &quot;bs=${MEMORY_BLOCK_SIZE} scope=${MEMORY_SCOPE}&quot;
+    &quot;${CPU_PREFIX[@]}&quot; sysbench memory \
+        --memory-block-size=&quot;${MEMORY_BLOCK_SIZE}&quot; \
+        --memory-scope=&quot;${MEMORY_SCOPE}&quot; \
+        --memory-total-size=&quot;${SYSBENCH_MEMORY_TOTAL_SIZE}&quot; \
+        --memory-oper=read \
+        --threads=&quot;${SYSBENCH_THREADS}&quot; \
+        --time=0 \
+        run \
+        &gt; &quot;${OUT_DIR}/memory/sysbench_memory_read.txt&quot; 2&gt;&amp;1 &amp;
+    bench_pid=$!
+    record_timeline_event &quot;process_spawned&quot; &quot;sysbench-memory&quot; &quot;${RUN_NUMBER}&quot; &quot;read&quot; &quot;${bench_pid}&quot; &quot;&quot; &quot;&quot;
+    wait &quot;${bench_pid}&quot;
+    record_timeline_event &quot;run_end&quot; &quot;sysbench-memory&quot; &quot;${RUN_NUMBER}&quot; &quot;read&quot; &quot;${bench_pid}&quot; &quot;0&quot; &quot;&quot;
+
+    cooldown_between_runs &quot;${RUN_NUMBER}&quot;
+done
+
+finish_benchmark
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/fio_benchmark.sh</span><span class="acc-meta">68行 · ストレージベンチマーク（fio, Seq/Rand Read/Write, direct=1, ioengine=libaio）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/fio_benchmark.sh（68 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+# shellcheck source=/dev/null
+source &quot;${SCRIPT_DIR}/common.sh&quot;
+
+parse_benchmark_args &quot;$@&quot;
+
+if [[ -n &quot;${FIO_WORK_DIR}&quot; &amp;&amp; ! -d &quot;${FIO_WORK_DIR}&quot; ]]; then
+    echo &quot;ERROR: fio work directory must already exist: ${FIO_WORK_DIR}&quot; &gt;&amp;2
+    exit 1
+fi
+
+start_benchmark fio fio &quot;${MONITOR_TARGET_NAMES:-fio}&quot;
+WORK_ROOT=&quot;$(cd &quot;${FIO_WORK_DIR:-$RUN_DIR}&quot; &amp;&amp; pwd -P)&quot;
+findmnt -T &quot;${WORK_ROOT}&quot; &gt; &quot;${RUN_DIR}/system_info/fio_mount.txt&quot; 2&gt;&amp;1 || true
+df -h &quot;${WORK_ROOT}&quot; &gt; &quot;${RUN_DIR}/system_info/fio_space.txt&quot; 2&gt;&amp;1 || true
+
+work_dir=&#x27;&#x27;
+cleanup_work_dir() {
+    if [[ -n &quot;${work_dir}&quot; ]]; then
+        rm -f -- &quot;${work_dir}&quot;/bench.*
+        rmdir -- &quot;${work_dir}&quot; 2&gt;/dev/null || true
+    fi
+    monitor_stop_recording
+}
+trap cleanup_work_dir EXIT
+
+run_job() {
+    local name=&quot;$1&quot; operation=&quot;$2&quot; block=&quot;$3&quot; jobs=&quot;$4&quot; depth=&quot;$5&quot;
+    shift 5
+    record_timeline_event &quot;phase_start&quot; &quot;fio&quot; &quot;${RUN_NUMBER}&quot; &quot;${name}&quot; &quot;&quot; &quot;&quot; &quot;rw=${operation} bs=${block} jobs=${jobs} iodepth=${depth}&quot;
+    &quot;${CPU_PREFIX[@]}&quot; fio \
+        --name=&quot;${name}&quot; --directory=&quot;${work_dir}&quot; --filename_format=&#x27;bench.$jobnum&#x27; \
+        --direct=1 --ioengine=libaio --rw=&quot;${operation}&quot; --bs=&quot;${block}&quot; \
+        --size=&quot;${FIO_SIZE}&quot; --numjobs=&quot;${jobs}&quot; --iodepth=&quot;${depth}&quot; \
+        --group_reporting --output-format=json --output=&quot;${OUT_DIR}/fio_${name}.json&quot; &quot;$@&quot; &amp;
+    local bench_pid=$!
+    record_timeline_event &quot;process_spawned&quot; &quot;fio&quot; &quot;${RUN_NUMBER}&quot; &quot;${name}&quot; &quot;${bench_pid}&quot; &quot;&quot; &quot;&quot;
+    wait &quot;${bench_pid}&quot;
+    record_timeline_event &quot;phase_end&quot; &quot;fio&quot; &quot;${RUN_NUMBER}&quot; &quot;${name}&quot; &quot;${bench_pid}&quot; &quot;0&quot; &quot;&quot;
+}
+
+for ((RUN_NUMBER=1; RUN_NUMBER&lt;=BENCHMARK_RUNS; RUN_NUMBER++)); do
+    OUT_DIR=&quot;${RUN_DIR}/fio/run$(printf &#x27;%02d&#x27; &quot;${RUN_NUMBER}&quot;)&quot;
+    mkdir -p &quot;${OUT_DIR}&quot;
+    work_dir=&quot;$(mktemp -d &quot;${WORK_ROOT}/.benchmark-fio.XXXXXXXX&quot;)&quot;
+
+    # Fully write one file per job outside the timed measurements.
+    log &quot;fio run ${RUN_NUMBER}/${BENCHMARK_RUNS}: preparing four files&quot;
+    record_timeline_event &quot;run_start&quot; &quot;fio&quot; &quot;${RUN_NUMBER}&quot; &quot;all&quot; &quot;&quot; &quot;&quot; &quot;&quot;
+    run_job prepare write 1M 4 1 --end_fsync=1
+    timed=(--runtime=&quot;${FIO_RUNTIME}&quot; --time_based --allow_file_create=0 --overwrite=1)
+    run_job seq_write write 1M 1 1 &quot;${timed[@]}&quot;
+    run_job seq_read read 1M 1 1 &quot;${timed[@]}&quot;
+    run_job rand_write randwrite 4k 4 32 &quot;${timed[@]}&quot;
+    run_job rand_read randread 4k 4 32 &quot;${timed[@]}&quot;
+    record_timeline_event &quot;run_end&quot; &quot;fio&quot; &quot;${RUN_NUMBER}&quot; &quot;all&quot; &quot;&quot; &quot;0&quot; &quot;&quot;
+
+    rm -f -- &quot;${work_dir}&quot;/bench.*
+    rmdir -- &quot;${work_dir}&quot; 2&gt;/dev/null || true
+    work_dir=&#x27;&#x27;
+
+    cooldown_between_runs &quot;${RUN_NUMBER}&quot;
+done
+
+finish_benchmark
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/iperf3_benchmark.sh</span><span class="acc-meta">81行 · ネットワークベンチマーク（iperf3 TCP 30秒 / UDP 1G 30秒, --get-server-output）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/iperf3_benchmark.sh（81 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+# shellcheck source=/dev/null
+source &quot;${SCRIPT_DIR}/common.sh&quot;
+
+BENCHMARK_RUNS=&quot;${IPERF_RUNS}&quot;
+parse_benchmark_args &quot;$@&quot;
+
+for value in &quot;${IPERF_INTERVAL_SECONDS}&quot; &quot;${IPERF_RETRIES}&quot; &quot;${IPERF_RETRY_INTERVAL_SECONDS}&quot;; do
+    if [[ ! &quot;${value}&quot; =~ ^(0|[1-9][0-9]*)$ ]]; then
+        echo &#x27;ERROR: iperf3 intervals and retries must be nonnegative integers&#x27; &gt;&amp;2
+        exit 1
+    fi
+done
+
+require_command python3
+start_benchmark iperf3 iperf3 &quot;${MONITOR_TARGET_NAMES:-iperf3}&quot;
+
+validate_iperf_json() {
+    python3 - &quot;$1&quot; &lt;&lt;&#x27;PY&#x27;
+import json
+import sys
+
+with open(sys.argv[1], encoding=&quot;utf-8&quot;) as result:
+    data = json.load(result)
+if data.get(&quot;error&quot;) or not data.get(&quot;end&quot;):
+    sys.exit(data.get(&quot;error&quot;) or &quot;iperf3 JSON has no end summary&quot;)
+PY
+}
+
+# 接続確認も測定自体で行う。失敗した試行は別名で保存する。
+run_iperf() {
+    local protocol=&quot;$1&quot;
+    shift
+    local attempt=1
+    local result=&quot;${OUT_DIR}/iperf3_${protocol}&quot;
+    while true; do
+        log &quot;iperf3 ${protocol}: run ${RUN_NUMBER}/${BENCHMARK_RUNS}, attempt ${attempt}&quot;
+        record_timeline_event &quot;phase_start&quot; &quot;iperf3&quot; &quot;${RUN_NUMBER}&quot; &quot;${protocol}&quot; &quot;&quot; &quot;&quot; &quot;attempt=${attempt}&quot;
+        local rc=0
+        &quot;${CPU_PREFIX[@]}&quot; iperf3 -c &quot;${IPERF_SERVER_IP}&quot; \
+            -t &quot;${IPERF_DURATION}&quot; -J --get-server-output &quot;$@&quot; \
+            &gt; &quot;${result}.attempt${attempt}.json&quot; 2&gt; &quot;${result}.attempt${attempt}.stderr&quot; &amp;
+        local bench_pid=$!
+        record_timeline_event &quot;process_spawned&quot; &quot;iperf3&quot; &quot;${RUN_NUMBER}&quot; &quot;${protocol}&quot; &quot;${bench_pid}&quot; &quot;&quot; &quot;attempt=${attempt}&quot;
+        wait &quot;${bench_pid}&quot; || rc=$?
+
+        if [[ &quot;${rc}&quot; -eq 0 ]] &amp;&amp; validate_iperf_json &quot;${result}.attempt${attempt}.json&quot; 2&gt;&gt; &quot;${result}.attempt${attempt}.stderr&quot;; then
+            mv &quot;${result}.attempt${attempt}.json&quot; &quot;${result}.json&quot;
+            record_timeline_event &quot;phase_end&quot; &quot;iperf3&quot; &quot;${RUN_NUMBER}&quot; &quot;${protocol}&quot; &quot;${bench_pid}&quot; &quot;0&quot; &quot;attempt=${attempt}&quot;
+            return 0
+        fi
+        record_timeline_event &quot;phase_failed&quot; &quot;iperf3&quot; &quot;${RUN_NUMBER}&quot; &quot;${protocol}&quot; &quot;${bench_pid}&quot; &quot;${rc}&quot; &quot;attempt=${attempt}&quot;
+        if (( attempt &gt; IPERF_RETRIES )); then
+            log &quot;ERROR: ${protocol} failed after ${attempt} attempts&quot;
+            echo &quot;${protocol} failed after ${attempt} attempts&quot; &gt; &quot;${OUT_DIR}/FAILED.txt&quot;
+            return 1
+        fi
+        log &quot;Retrying in ${IPERF_RETRY_INTERVAL_SECONDS} seconds...&quot;
+        sleep &quot;${IPERF_RETRY_INTERVAL_SECONDS}&quot;
+        attempt=$((attempt + 1))
+    done
+}
+
+for ((RUN_NUMBER=1; RUN_NUMBER&lt;=BENCHMARK_RUNS; RUN_NUMBER++)); do
+    OUT_DIR=&quot;${RUN_DIR}/iperf3/run$(printf &#x27;%02d&#x27; &quot;${RUN_NUMBER}&quot;)&quot;
+    mkdir -p &quot;${OUT_DIR}&quot;
+    record_timeline_event &quot;run_start&quot; &quot;iperf3&quot; &quot;${RUN_NUMBER}&quot; &quot;all&quot; &quot;&quot; &quot;&quot; &quot;&quot;
+    run_iperf tcp
+    sleep &quot;${IPERF_INTERVAL_SECONDS}&quot;
+    run_iperf udp -u -b &quot;${IPERF_UDP_TARGET_RATE}&quot;
+    record_timeline_event &quot;run_end&quot; &quot;iperf3&quot; &quot;${RUN_NUMBER}&quot; &quot;all&quot; &quot;&quot; &quot;0&quot; &quot;&quot;
+    if (( RUN_NUMBER &lt; BENCHMARK_RUNS )); then
+        sleep &quot;${IPERF_INTERVAL_SECONDS}&quot;
+        cooldown_between_runs &quot;${RUN_NUMBER}&quot;
+    fi
+done
+
+finish_benchmark
+</pre>
+          </div>
+        </details>
+      </div>
+      <div class="tab-panel" data-tabgroup="scripts" data-panel="sc-env">
+        <p>Host / KVM / Docker / DOK ごとの設定ファイル（*.conf）、実行ランナー、KVM 非対称オフロード切替</p>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/host/host.conf</span><span class="acc-meta">26行 · Host 用設定（P/E CPU 割り当て・厳格無干渉チェック・モニター先）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/host/host.conf（26 lines）</span><button class="copy-btn">コピー</button></div>
+<pre># =============================================================================
+# host.conf (Host ベアメタル Ubuntu 専用設定)
+# =============================================================================
+
+# 結果保存先（BENCHMARK_OUTPUT_DIR で上書き可）
+BASE_DIR=&quot;${BENCHMARK_OUTPUT_DIR:-${HOME}/benchmark-results/host}&quot;
+
+# Host で使用する論理CPU番号（異なる物理コア4基をカンマ区切りで指定）
+# 実機 Intel Core Ultra 7 265 の例: P=0-7, E=8-19（lscpu -e と cpu_core/cpu_atom で必ず実機確認）
+HOST_P_CPUS=&quot;0,2,4,6&quot;
+HOST_E_CPUS=&quot;8,10,12,14&quot;
+
+# fio 作業ディレクトリ（物理ストレージのマウント先を指定。空なら結果ディレクトリ内）
+FIO_WORK_DIR=&quot;${BENCHMARK_FIO_DIR:-}&quot;
+
+# ネットワーク設定
+IPERF_SERVER_IP=&quot;${BENCHMARK_IPERF_SERVER:-192.168.50.65}&quot;
+HOST_NIC=&quot;${BENCHMARK_HOST_NIC:-}&quot;
+
+# Host 上の resource-monitor-20261116 連携先（自動録画・runマーカー送信）
+# 使わない場合は空文字にする
+MONITOR_URL=&quot;${BENCHMARK_MONITOR_URL:-http://127.0.0.1:8765}&quot;
+MONITOR_AUTO_RECORD=&quot;${BENCHMARK_MONITOR_AUTO_RECORD:-1}&quot;
+
+# Host測定中に他VMやDockerコンテナが動いていたら警告（1=警告のみ, 2=エラー停止）
+HOST_STRICT_IDLE_CHECK=&quot;${HOST_STRICT_IDLE_CHECK:-1}&quot;
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/host/run-host.sh</span><span class="acc-meta">79行 · Host 用ベンチマーク統合ランナー</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/host/run-host.sh（79 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+set -euo pipefail
+
+HOST_DIR=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+SCRIPTS_ROOT=&quot;$(cd &quot;${HOST_DIR}/..&quot; &amp;&amp; pwd)&quot;
+
+if (( $# == 0 )) || [[ &quot;$1&quot; == &quot;--help&quot; || &quot;$1&quot; == &quot;-h&quot; ]]; then
+    cat &lt;&lt;EOF
+Usage: bash $0 P|E cpu|memory|fio|iperf3|all [--runs N] [--cooldown SEC] [--monitor-url URL] [LABEL]
+
+Host（ベアメタル Ubuntu）専用ベンチマーク実行スクリプトです。
+設定ファイル: ${HOST_DIR}/host.conf
+EOF
+    exit 0
+fi
+
+if (( $# &lt; 2 )); then
+    echo &quot;ERROR: Specify core type (P|E) and workload (cpu|memory|fio|iperf3|all).&quot; &gt;&amp;2
+    exit 1
+fi
+
+CORE_TYPE=&quot;$1&quot;
+WORKLOAD=&quot;$2&quot;
+shift 2
+
+# shellcheck source=/dev/null
+source &quot;${SCRIPTS_ROOT}/benchmark.conf&quot;
+# shellcheck source=/dev/null
+source &quot;${HOST_DIR}/host.conf&quot;
+
+case &quot;${CORE_TYPE}&quot; in
+    P) SELECTED_CPUS=&quot;${HOST_P_CPUS}&quot; ;;
+    E) SELECTED_CPUS=&quot;${HOST_E_CPUS}&quot; ;;
+    *) echo &quot;ERROR: Core type must be P or E.&quot; &gt;&amp;2; exit 1 ;;
+esac
+
+four_ids=&#x27;^(0|[1-9][0-9]*)(,(0|[1-9][0-9]*)){3}$&#x27;
+for pair in &quot;HOST_P_CPUS:${HOST_P_CPUS}&quot; &quot;HOST_E_CPUS:${HOST_E_CPUS}&quot;; do
+    name=&quot;${pair%%:*}&quot;
+    val=&quot;${pair#*:}&quot;
+    if [[ ! &quot;${val}&quot; =~ ${four_ids} ]] || [[ $(tr &#x27;,&#x27; &#x27;\n&#x27; &lt;&lt;&lt; &quot;${val}&quot; | sort -u | wc -l) -ne 4 ]]; then
+        echo &quot;ERROR: ${name} in ${HOST_DIR}/host.conf must be four distinct comma-separated CPU IDs (got: &#x27;${val}&#x27;).&quot; &gt;&amp;2
+        exit 1
+    fi
+done
+
+for cpu in ${HOST_P_CPUS//,/ }; do
+    if [[ &quot;,${HOST_E_CPUS},&quot; == *&quot;,${cpu},&quot;* ]]; then
+        echo &quot;ERROR: HOST_P_CPUS and HOST_E_CPUS overlap at CPU ${cpu}.&quot; &gt;&amp;2
+        exit 1
+    fi
+done
+
+if [[ &quot;${SYSBENCH_THREADS}&quot; != &quot;4&quot; ]]; then
+    echo &quot;ERROR: Host profile requires SYSBENCH_THREADS=4.&quot; &gt;&amp;2
+    exit 1
+fi
+
+export BENCHMARK_ENVIRONMENT=&quot;Host&quot;
+export BENCHMARK_CORE_TYPE=&quot;${CORE_TYPE}&quot;
+export BENCHMARK_PROFILE_CPUS=&quot;${SELECTED_CPUS}&quot;
+export BENCHMARK_HOST_CPUS=&quot;${SELECTED_CPUS}&quot;
+export BENCHMARK_ENV_CONFIG=&quot;${HOST_DIR}/host.conf&quot;
+export BENCHMARK_ENV_MODULE=&quot;${HOST_DIR}/env_host.sh&quot;
+export BENCHMARK_LOCAL_ONLY=&quot;${BENCHMARK_LOCAL_ONLY:-1}&quot;
+
+declare -a scripts
+case &quot;${WORKLOAD}&quot; in
+    cpu)    scripts=(sysbench_cpu_benchmark.sh) ;;
+    memory) scripts=(sysbench_memory_benchmark.sh) ;;
+    fio)    scripts=(fio_benchmark.sh) ;;
+    iperf3) scripts=(iperf3_benchmark.sh) ;;
+    all)    scripts=(sysbench_cpu_benchmark.sh sysbench_memory_benchmark.sh fio_benchmark.sh iperf3_benchmark.sh) ;;
+    *)      echo &quot;ERROR: Unknown workload: ${WORKLOAD}&quot; &gt;&amp;2; exit 1 ;;
+esac
+
+for script in &quot;${scripts[@]}&quot;; do
+    bash &quot;${SCRIPTS_ROOT}/${script}&quot; &quot;$@&quot;
+done
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/kvm/kvm.conf</span><span class="acc-meta">31行 · KVM ゲスト用設定（vCPU 0,1,2,3・ホスト側モニターURL）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/kvm/kvm.conf（31 lines）</span><button class="copy-btn">コピー</button></div>
+<pre># =============================================================================
+# kvm.conf (KVM ゲスト Ubuntu 専用設定)
+# =============================================================================
+
+# 結果保存先（ゲスト内パス。BENCHMARK_OUTPUT_DIR で上書き可）
+BASE_DIR=&quot;${BENCHMARK_OUTPUT_DIR:-${HOME}/benchmark-results/kvm}&quot;
+
+# ゲスト内から見える論理CPU番号（4 vCPUを前提）
+GUEST_CPUS=&quot;0,1,2,3&quot;
+
+# ホスト側でVMへピン留めしている物理CPU番号（メタデータ記録・ホスト側モニター連携用）
+# ※実際のピン留めはホスト側の virsh vcpupin で実施し、collect_kvm_host_info.sh で証跡を保存する
+HOST_P_CPUS=&quot;0,2,4,6&quot;
+HOST_E_CPUS=&quot;8,10,12,14&quot;
+
+# ホスト側での libvirt VM名（メタデータ記録および collect_kvm_host_info.sh の既定値）
+KVM_VM_NAME=&quot;${BENCHMARK_KVM_VM_NAME:-ubuntu-bench}&quot;
+
+# fio 作業ディレクトリ（ゲスト側データディスクのマウント先。空なら結果ディレクトリ内）
+FIO_WORK_DIR=&quot;${BENCHMARK_FIO_DIR:-}&quot;
+
+# ネットワーク設定
+IPERF_SERVER_IP=&quot;${BENCHMARK_IPERF_SERVER:-192.168.50.65}&quot;
+KVM_NIC=&quot;${BENCHMARK_KVM_NIC:-}&quot;
+
+# ホスト上で動いている resource-monitor-20261116 のURL（例: http://192.168.50.10:8765）
+# KVMゲストからホストのモニターへ自動録画・マーカー送信する場合に設定（空なら連携しない）
+MONITOR_URL=&quot;${BENCHMARK_MONITOR_URL:-http://192.168.122.1:8765}&quot;
+MONITOR_AUTO_RECORD=&quot;${BENCHMARK_MONITOR_AUTO_RECORD:-1}&quot;
+# ホスト側モニターでKVMの負荷として追跡するプロセス名（ホスト上では qemu-system-x86 として見える）
+MONITOR_TARGET_NAMES=&quot;${BENCHMARK_MONITOR_TARGET_NAMES:-qemu-system-x86,vhost}&quot;
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/kvm/run-kvm.sh</span><span class="acc-meta">74行 · KVM ゲスト用ベンチマーク統合ランナー</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/kvm/run-kvm.sh（74 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+set -euo pipefail
+
+KVM_DIR=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+SCRIPTS_ROOT=&quot;$(cd &quot;${KVM_DIR}/..&quot; &amp;&amp; pwd)&quot;
+
+if (( $# == 0 )) || [[ &quot;$1&quot; == &quot;--help&quot; || &quot;$1&quot; == &quot;-h&quot; ]]; then
+    cat &lt;&lt;EOF
+Usage: bash $0 P|E cpu|memory|fio|iperf3|all [--runs N] [--cooldown SEC] [--monitor-url URL] [LABEL]
+
+KVM ゲスト（Ubuntu VM内）専用ベンチマーク実行スクリプトです。
+設定ファイル: ${KVM_DIR}/kvm.conf
+※測定前後にホスト側で scripts/kvm/collect_kvm_host_info.sh を実行し、
+  virsh vcpupin / emulatorpin / domblklist の証跡を保存してください。
+EOF
+    exit 0
+fi
+
+if (( $# &lt; 2 )); then
+    echo &quot;ERROR: Specify core type (P|E) and workload (cpu|memory|fio|iperf3|all).&quot; &gt;&amp;2
+    exit 1
+fi
+
+CORE_TYPE=&quot;$1&quot;
+WORKLOAD=&quot;$2&quot;
+shift 2
+
+# shellcheck source=/dev/null
+source &quot;${SCRIPTS_ROOT}/benchmark.conf&quot;
+# shellcheck source=/dev/null
+source &quot;${KVM_DIR}/kvm.conf&quot;
+
+case &quot;${CORE_TYPE}&quot; in
+    P) HOST_CPUS=&quot;${HOST_P_CPUS}&quot; ;;
+    E) HOST_CPUS=&quot;${HOST_E_CPUS}&quot; ;;
+    *) echo &quot;ERROR: Core type must be P or E.&quot; &gt;&amp;2; exit 1 ;;
+esac
+
+four_ids=&#x27;^(0|[1-9][0-9]*)(,(0|[1-9][0-9]*)){3}$&#x27;
+for pair in &quot;GUEST_CPUS:${GUEST_CPUS}&quot; &quot;HOST_P_CPUS:${HOST_P_CPUS}&quot; &quot;HOST_E_CPUS:${HOST_E_CPUS}&quot;; do
+    name=&quot;${pair%%:*}&quot;
+    val=&quot;${pair#*:}&quot;
+    if [[ ! &quot;${val}&quot; =~ ${four_ids} ]] || [[ $(tr &#x27;,&#x27; &#x27;\n&#x27; &lt;&lt;&lt; &quot;${val}&quot; | sort -u | wc -l) -ne 4 ]]; then
+        echo &quot;ERROR: ${name} in ${KVM_DIR}/kvm.conf must be four distinct comma-separated CPU IDs (got: &#x27;${val}&#x27;).&quot; &gt;&amp;2
+        exit 1
+    fi
+done
+
+if [[ &quot;${SYSBENCH_THREADS}&quot; != &quot;4&quot; ]]; then
+    echo &quot;ERROR: KVM profile requires SYSBENCH_THREADS=4.&quot; &gt;&amp;2
+    exit 1
+fi
+
+export BENCHMARK_ENVIRONMENT=&quot;KVM&quot;
+export BENCHMARK_CORE_TYPE=&quot;${CORE_TYPE}&quot;
+export BENCHMARK_PROFILE_CPUS=&quot;${GUEST_CPUS}&quot;
+export BENCHMARK_HOST_CPUS=&quot;${HOST_CPUS}&quot;
+export BENCHMARK_ENV_CONFIG=&quot;${KVM_DIR}/kvm.conf&quot;
+export BENCHMARK_ENV_MODULE=&quot;${KVM_DIR}/env_kvm.sh&quot;
+export BENCHMARK_LOCAL_ONLY=&quot;${BENCHMARK_LOCAL_ONLY:-1}&quot;
+
+declare -a scripts
+case &quot;${WORKLOAD}&quot; in
+    cpu)    scripts=(sysbench_cpu_benchmark.sh) ;;
+    memory) scripts=(sysbench_memory_benchmark.sh) ;;
+    fio)    scripts=(fio_benchmark.sh) ;;
+    iperf3) scripts=(iperf3_benchmark.sh) ;;
+    all)    scripts=(sysbench_cpu_benchmark.sh sysbench_memory_benchmark.sh fio_benchmark.sh iperf3_benchmark.sh) ;;
+    *)      echo &quot;ERROR: Unknown workload: ${WORKLOAD}&quot; &gt;&amp;2; exit 1 ;;
+esac
+
+for script in &quot;${scripts[@]}&quot;; do
+    bash &quot;${SCRIPTS_ROOT}/${script}&quot; &quot;$@&quot;
+done
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/kvm/set_kvm_pinning.sh</span><span class="acc-meta">117行 · KVM ライブピニング切替（p-shared / e-shared / p-offload-e + IOThread 自動ピン留め）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/kvm/set_kvm_pinning.sh（117 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+# =============================================================================
+# set_kvm_pinning.sh
+# ホストUbuntu側で実行し、KVM/DOK 外側VMの CPU ピニングを安全に切り替え、
+# 切り替え直後の証跡を自動保存します（Phase 1 &amp; Phase 2 OPT-1/OPT-2 対応）。
+# =============================================================================
+set -euo pipefail
+
+KVM_DIR=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+# shellcheck source=/dev/null
+source &quot;${KVM_DIR}/kvm.conf&quot;
+
+if (( $# == 0 )) || [[ &quot;$1&quot; == &quot;--help&quot; || &quot;$1&quot; == &quot;-h&quot; ]]; then
+    cat &lt;&lt;EOF
+Usage: bash $0 &lt;MODE&gt; [VM_NAME] [--config]
+
+Modes:
+  p-shared     : vCPU=P(0,2,4,6), emulator=P(0,2,4,6)   [Phase 1 Pコアベースライン]
+  e-shared     : vCPU=E(8,10,12,14), emulator=E(8,10,12,14) [Phase 1 Eコアベースライン]
+  p-offload-e  : vCPU=P(0,2,4,6), emulator=E(8,10,12,14) [Phase 2 独自提案: 非対称オフロード]
+  e-offload-p  : vCPU=E(8,10,12,14), emulator=P(0,2,4,6) [対照実験: 逆非対称配置]
+  unpinned     : vCPU=0-19, emulator=0-19               [Phase 2 OPT-1: ピニングなし]
+
+Options:
+  --config     : ライブ適用に加え、VM停止後も維持されるよう永続XMLにも反映する
+                 （既定は --live のみ）
+
+既定 VM_NAME: ${KVM_VM_NAME}
+EOF
+    exit 0
+fi
+
+MODE=&quot;$1&quot;
+shift
+VM_NAME=&quot;${KVM_VM_NAME}&quot;
+PERSIST=0
+
+while (( $# )); do
+    case &quot;$1&quot; in
+        --config) PERSIST=1; shift ;;
+        *) VM_NAME=&quot;$1&quot;; shift ;;
+    esac
+done
+
+if ! command -v virsh &gt;/dev/null 2&gt;&amp;1; then
+    echo &quot;ERROR: virsh is not installed. Run this script on the KVM Host.&quot; &gt;&amp;2
+    exit 1
+fi
+
+IFS=&#x27;,&#x27; read -r -a P_ARR &lt;&lt;&lt; &quot;${HOST_P_CPUS}&quot;
+IFS=&#x27;,&#x27; read -r -a E_ARR &lt;&lt;&lt; &quot;${HOST_E_CPUS}&quot;
+
+if [[ &quot;${#P_ARR[@]}&quot; -ne 4 || &quot;${#E_ARR[@]}&quot; -ne 4 ]]; then
+    echo &quot;ERROR: HOST_P_CPUS and HOST_E_CPUS in ${KVM_DIR}/kvm.conf must each have 4 CPUs.&quot; &gt;&amp;2
+    exit 1
+fi
+
+declare -a VCPU_TARGETS
+EMU_TARGET=&quot;&quot;
+
+case &quot;${MODE}&quot; in
+    p-shared)
+        VCPU_TARGETS=(&quot;${P_ARR[@]}&quot;)
+        EMU_TARGET=&quot;${HOST_P_CPUS}&quot;
+        ;;
+    e-shared)
+        VCPU_TARGETS=(&quot;${E_ARR[@]}&quot;)
+        EMU_TARGET=&quot;${HOST_E_CPUS}&quot;
+        ;;
+    p-offload-e)
+        VCPU_TARGETS=(&quot;${P_ARR[@]}&quot;)
+        EMU_TARGET=&quot;${HOST_E_CPUS}&quot;
+        ;;
+    e-offload-p)
+        VCPU_TARGETS=(&quot;${E_ARR[@]}&quot;)
+        EMU_TARGET=&quot;${HOST_P_CPUS}&quot;
+        ;;
+    unpinned)
+        ALL_RANGE=&quot;0-$(($(nproc) - 1))&quot;
+        VCPU_TARGETS=(&quot;${ALL_RANGE}&quot; &quot;${ALL_RANGE}&quot; &quot;${ALL_RANGE}&quot; &quot;${ALL_RANGE}&quot;)
+        EMU_TARGET=&quot;${ALL_RANGE}&quot;
+        ;;
+    *)
+        echo &quot;ERROR: Unknown mode &#x27;${MODE}&#x27;. Use --help for valid modes.&quot; &gt;&amp;2
+        exit 1
+        ;;
+esac
+
+FLAGS=(--live)
+if [[ &quot;${PERSIST}&quot; -eq 1 ]]; then
+    FLAGS+=(--config)
+fi
+
+echo &quot;[$(TZ=&quot;Asia/Tokyo&quot; date -Iseconds)] Applying KVM pinning mode=&#x27;${MODE}&#x27; to VM &#x27;${VM_NAME}&#x27; (flags: ${FLAGS[*]})&quot;
+for idx in 0 1 2 3; do
+    virsh vcpupin &quot;${VM_NAME}&quot; &quot;${idx}&quot; &quot;${VCPU_TARGETS[${idx}]}&quot; &quot;${FLAGS[@]}&quot;
+done
+virsh emulatorpin &quot;${VM_NAME}&quot; &quot;${EMU_TARGET}&quot; &quot;${FLAGS[@]}&quot;
+
+# 専用 IOThread が存在する場合はすべて EMU_TARGET へピン留めする
+iothread_ids=$(virsh iothreadinfo &quot;${VM_NAME}&quot; --live 2&gt;/dev/null | awk &#x27;NR&gt;2 &amp;&amp; $1 ~ /^[0-9]+$/ {print $1}&#x27; || true)
+if [[ -n &quot;${iothread_ids}&quot; ]]; then
+    for tid in ${iothread_ids}; do
+        virsh iothreadpin &quot;${VM_NAME}&quot; &quot;${tid}&quot; &quot;${EMU_TARGET}&quot; &quot;${FLAGS[@]}&quot;
+    done
+fi
+
+echo &quot;===== Current Live Pinning (${VM_NAME}) =====&quot;
+virsh vcpupin &quot;${VM_NAME}&quot; --live
+virsh emulatorpin &quot;${VM_NAME}&quot; --live
+if [[ -n &quot;${iothread_ids}&quot; ]]; then
+    virsh iothreadinfo &quot;${VM_NAME}&quot; --live
+fi
+
+TIMESTAMP=&quot;$(TZ=&quot;Asia/Tokyo&quot; date +&quot;%Y%m%d-%H%M%S-JST&quot;)&quot;
+EVIDENCE_DIR=&quot;${HOME}/benchmark-results/kvm-host-evidence/${TIMESTAMP}-${VM_NAME}-${MODE}&quot;
+bash &quot;${KVM_DIR}/collect_kvm_host_info.sh&quot; &quot;${VM_NAME}&quot; &quot;${EVIDENCE_DIR}&quot;
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/kvm/collect_kvm_host_info.sh</span><span class="acc-meta">68行 · KVM ホスト側証跡採取（virsh vcpuinfo / emulatorpin / iothreadinfo / dumpxml）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/kvm/collect_kvm_host_info.sh（68 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+# =============================================================================
+# collect_kvm_host_info.sh
+# ホストUbuntu側で実行し、KVM / DOK の外側VMのピン留め・メモリ・ディスク・NIC設定を
+# 証跡として保存する専用スクリプトです。
+# =============================================================================
+set -euo pipefail
+
+KVM_DIR=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+# shellcheck source=/dev/null
+source &quot;${KVM_DIR}/kvm.conf&quot;
+
+if [[ &quot;${1:-}&quot; == &quot;--help&quot; || &quot;${1:-}&quot; == &quot;-h&quot; ]]; then
+    cat &lt;&lt;EOF
+Usage: bash $0 [VM_NAME] [OUTPUT_DIR]
+
+ホストUbuntu側で実行し、KVM/DOK実験の証跡（virsh vcpupin, emulatorpin,
+iothreadinfo, dominfo, domblklist, domiflist, dumpxml, ホストCPU/温度/割り込み）を保存します。
+
+既定の VM_NAME: ${KVM_VM_NAME}
+EOF
+    exit 0
+fi
+
+VM_NAME=&quot;${1:-${KVM_VM_NAME}}&quot;
+TIMESTAMP=&quot;$(TZ=&quot;Asia/Tokyo&quot; date +&quot;%Y%m%d-%H%M%S-JST&quot;)&quot;
+OUT_DIR=&quot;${2:-${HOME}/benchmark-results/kvm-host-evidence/${TIMESTAMP}-${VM_NAME}}&quot;
+
+if ! command -v virsh &gt;/dev/null 2&gt;&amp;1; then
+    echo &quot;ERROR: virsh is not installed. Run this script on the KVM Host.&quot; &gt;&amp;2
+    exit 1
+fi
+
+mkdir -p &quot;${OUT_DIR}&quot;
+
+echo &quot;[$(TZ=&quot;Asia/Tokyo&quot; date -Iseconds)] Collecting KVM host evidence for VM &#x27;${VM_NAME}&#x27; -&gt; ${OUT_DIR}&quot;
+
+virsh dominfo &quot;${VM_NAME}&quot; &gt; &quot;${OUT_DIR}/virsh_dominfo.txt&quot; 2&gt;&amp;1 || true
+virsh vcpupin &quot;${VM_NAME}&quot; --live &gt; &quot;${OUT_DIR}/virsh_vcpupin_live.txt&quot; 2&gt;&amp;1 || true
+virsh emulatorpin &quot;${VM_NAME}&quot; --live &gt; &quot;${OUT_DIR}/virsh_emulatorpin_live.txt&quot; 2&gt;&amp;1 || true
+virsh iothreadinfo &quot;${VM_NAME}&quot; --live &gt; &quot;${OUT_DIR}/virsh_iothreadinfo_live.txt&quot; 2&gt;&amp;1 || true
+virsh domblklist &quot;${VM_NAME}&quot; --details &gt; &quot;${OUT_DIR}/virsh_domblklist.txt&quot; 2&gt;&amp;1 || true
+virsh domiflist &quot;${VM_NAME}&quot; &gt; &quot;${OUT_DIR}/virsh_domiflist.txt&quot; 2&gt;&amp;1 || true
+virsh dumpxml &quot;${VM_NAME}&quot; &gt; &quot;${OUT_DIR}/virsh_dumpxml_live.xml&quot; 2&gt;&amp;1 || true
+virsh list --all &gt; &quot;${OUT_DIR}/virsh_list_all.txt&quot; 2&gt;&amp;1 || true
+
+{
+    echo &quot;timestamp_jst=$(TZ=&quot;Asia/Tokyo&quot; date -Iseconds)&quot;
+    echo &quot;===== Intel hybrid PMU =====&quot;
+    for f in /sys/bus/event_source/devices/cpu_core/cpus /sys/bus/event_source/devices/cpu_atom/cpus; do
+        [[ -r &quot;$f&quot; ]] &amp;&amp; printf &#x27;%s: %s\n&#x27; &quot;$f&quot; &quot;$(cat &quot;$f&quot;)&quot;
+    done
+    echo
+    echo &quot;===== Host lscpu -e =====&quot;
+    lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE,MAXMHZ 2&gt;&amp;1 || lscpu -e 2&gt;&amp;1 || true
+    echo
+    echo &quot;===== Host cpufreq / turbo / smt =====&quot;
+    for f in /sys/devices/system/cpu/smt/active \
+             /sys/devices/system/cpu/intel_pstate/no_turbo \
+             /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor; do
+        [[ -r &quot;$f&quot; ]] &amp;&amp; printf &#x27;%s: %s\n&#x27; &quot;$f&quot; &quot;$(cat &quot;$f&quot;)&quot;
+    done
+} &gt; &quot;${OUT_DIR}/host_cpu_state.txt&quot; 2&gt;&amp;1
+
+cp /proc/interrupts &quot;${OUT_DIR}/host_interrupts.txt&quot; 2&gt;/dev/null || true
+cp /proc/softirqs &quot;${OUT_DIR}/host_softirqs.txt&quot; 2&gt;/dev/null || true
+
+echo &quot;Saved KVM host evidence to: ${OUT_DIR}&quot;
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/docker/docker.conf</span><span class="acc-meta">36行 · Host 上 Docker 用設定（--cpuset-cpus・イメージ名・モニター先）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/docker/docker.conf（36 lines）</span><button class="copy-btn">コピー</button></div>
+<pre># =============================================================================
+# docker.conf (Host 上の Docker コンテナ専用設定)
+# =============================================================================
+
+# コンテナ内から見た出力先（launch-docker.sh 経由時は自動バインドマウントされる）
+BASE_DIR=&quot;${BENCHMARK_OUTPUT_DIR:-/results}&quot;
+
+# ホスト側の保存先・fioデータ領域（launch-docker.sh がホスト側で使用）
+DOCKER_HOST_RESULTS_DIR=&quot;${DOCKER_HOST_RESULTS_DIR:-${HOME}/benchmark-results/docker}&quot;
+DOCKER_HOST_FIO_DIR=&quot;${DOCKER_HOST_FIO_DIR:-}&quot;
+
+# Host でコンテナに割り当てる論理CPU番号（--cpuset-cpus に渡す異なる物理コア4基）
+HOST_P_CPUS=&quot;0,2,4,6&quot;
+HOST_E_CPUS=&quot;8,10,12,14&quot;
+
+# 使用する共通ベンチマーク用コンテナイメージとネットワークモード
+DOCKER_IMAGE=&quot;${BENCHMARK_DOCKER_IMAGE:-ubuntu-benchmark:26.04}&quot;
+DOCKER_NETWORK=&quot;${BENCHMARK_DOCKER_NETWORK:-bridge}&quot;
+
+# メモリ上限（全4環境でメモリ制限を揃える場合のみ設定。空なら制限なし）
+# swapを禁止する場合は DOCKER_MEMORY_SWAP を DOCKER_MEMORY_LIMIT と同じ値にする
+DOCKER_MEMORY_LIMIT=&quot;${BENCHMARK_DOCKER_MEMORY:-}&quot;
+DOCKER_MEMORY_SWAP=&quot;${BENCHMARK_DOCKER_MEMORY_SWAP:-}&quot;
+
+# コンテナ内の fio 作業ディレクトリ（launch-docker.sh で DOCKER_HOST_FIO_DIR を /bench-data にマウント）
+FIO_WORK_DIR=&quot;${BENCHMARK_FIO_DIR:-}&quot;
+
+# ネットワーク設定
+IPERF_SERVER_IP=&quot;${BENCHMARK_IPERF_SERVER:-192.168.50.65}&quot;
+
+# Host 上の resource-monitor-20261116 連携先
+# launch-docker.sh は --add-host=host.docker.internal:host-gateway を自動付与します
+MONITOR_URL=&quot;${BENCHMARK_MONITOR_URL:-http://host.docker.internal:8765}&quot;
+MONITOR_AUTO_RECORD=&quot;${BENCHMARK_MONITOR_AUTO_RECORD:-1}&quot;
+# ホスト側モニターでDockerコンテナの負荷として追跡するプロセス名
+MONITOR_TARGET_NAMES=&quot;${BENCHMARK_MONITOR_TARGET_NAMES:-sysbench,fio,iperf3}&quot;
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/docker/launch-docker.sh</span><span class="acc-meta">133行 · Host 上 Docker 起動ランチャー（bind mount・cpuset固定・--network切替対応）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/docker/launch-docker.sh（133 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+# =============================================================================
+# launch-docker.sh
+# Host Ubuntu 側から Docker コンテナを統一条件（--cpuset-cpus, --network,
+# --memory, バインドマウント）で起動し、ホスト側の Docker/CPU 証跡も同時に保存します。
+# =============================================================================
+set -euo pipefail
+
+DOCKER_DIR=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+SCRIPTS_ROOT=&quot;$(cd &quot;${DOCKER_DIR}/..&quot; &amp;&amp; pwd)&quot;
+
+if (( $# == 0 )) || [[ &quot;$1&quot; == &quot;--help&quot; || &quot;$1&quot; == &quot;-h&quot; ]]; then
+    cat &lt;&lt;EOF
+Usage: bash $0 P|E cpu|memory|fio|iperf3|all [--runs N] [--cooldown SEC] [--monitor-url URL] [LABEL]
+
+Host Ubuntu 側から Docker ベンチマーク用コンテナを起動します。
+設定ファイル: ${DOCKER_DIR}/docker.conf
+EOF
+    exit 0
+fi
+
+if (( $# &lt; 2 )); then
+    echo &quot;ERROR: Specify core type (P|E) and workload (cpu|memory|fio|iperf3|all).&quot; &gt;&amp;2
+    exit 1
+fi
+
+CORE_TYPE=&quot;$1&quot;
+WORKLOAD=&quot;$2&quot;
+shift 2
+
+# shellcheck source=/dev/null
+source &quot;${SCRIPTS_ROOT}/benchmark.conf&quot;
+# shellcheck source=/dev/null
+source &quot;${DOCKER_DIR}/docker.conf&quot;
+
+if ! command -v docker &gt;/dev/null 2&gt;&amp;1; then
+    echo &quot;ERROR: docker is not installed on Host.&quot; &gt;&amp;2
+    exit 1
+fi
+
+case &quot;${CORE_TYPE}&quot; in
+    P) TARGET_CPUS=&quot;${HOST_P_CPUS}&quot; ;;
+    E) TARGET_CPUS=&quot;${HOST_E_CPUS}&quot; ;;
+    *) echo &quot;ERROR: Core type must be P or E.&quot; &gt;&amp;2; exit 1 ;;
+esac
+
+RESULTS_DIR=&quot;${BENCHMARK_OUTPUT_DIR:-${DOCKER_HOST_RESULTS_DIR}}&quot;
+FIO_HOST_DIR=&quot;${BENCHMARK_FIO_DIR:-${DOCKER_HOST_FIO_DIR}}&quot;
+mkdir -p &quot;${RESULTS_DIR}&quot;
+
+# ホスト側のコンテキスト証跡を一時ディレクトリへ収集し、コンテナ内から結果フォルダへコピーさせる
+HOST_CTX_DIR=&quot;$(mktemp -d &quot;${RESULTS_DIR}/.docker-host-context.XXXXXXXX&quot;)&quot;
+cleanup_ctx() {
+    rm -rf &quot;${HOST_CTX_DIR}&quot;
+}
+trap cleanup_ctx EXIT
+
+{
+    echo &quot;timestamp_jst=$(TZ=&quot;Asia/Tokyo&quot; date -Iseconds)&quot;
+    echo &quot;core_type=${CORE_TYPE}&quot;
+    echo &quot;cpuset_cpus=${TARGET_CPUS}&quot;
+    echo &quot;docker_image=${DOCKER_IMAGE}&quot;
+    echo &quot;docker_network=${DOCKER_NETWORK}&quot;
+    echo &quot;docker_memory_limit=${DOCKER_MEMORY_LIMIT:-unlimited}&quot;
+    echo &quot;docker_memory_swap=${DOCKER_MEMORY_SWAP:-default}&quot;
+    echo
+    echo &quot;===== docker version =====&quot;
+    docker version 2&gt;&amp;1 || true
+    echo
+    echo &quot;===== docker image inspect =====&quot;
+    docker image inspect &quot;${DOCKER_IMAGE}&quot; --format &#x27;Id={{.Id}} Created={{.Created}} Architecture={{.Architecture}}&#x27; 2&gt;&amp;1 || true
+    echo
+    echo &quot;===== docker network inspect ${DOCKER_NETWORK} =====&quot;
+    docker network inspect &quot;${DOCKER_NETWORK}&quot; 2&gt;&amp;1 || true
+} &gt; &quot;${HOST_CTX_DIR}/host_docker_meta.txt&quot; 2&gt;&amp;1
+
+{
+    echo &quot;===== Intel hybrid PMU =====&quot;
+    for f in /sys/bus/event_source/devices/cpu_core/cpus /sys/bus/event_source/devices/cpu_atom/cpus; do
+        [[ -r &quot;$f&quot; ]] &amp;&amp; printf &#x27;%s: %s\n&#x27; &quot;$f&quot; &quot;$(cat &quot;$f&quot;)&quot;
+    done
+    echo
+    echo &quot;===== Host cpufreq / turbo / smt =====&quot;
+    for f in /sys/devices/system/cpu/smt/active \
+             /sys/devices/system/cpu/intel_pstate/no_turbo \
+             /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor; do
+        [[ -r &quot;$f&quot; ]] &amp;&amp; printf &#x27;%s: %s\n&#x27; &quot;$f&quot; &quot;$(cat &quot;$f&quot;)&quot;
+    done
+    echo
+    echo &quot;===== Other running containers/VMs =====&quot;
+    docker ps --format &#x27;{{.Names}} ({{.Image}})&#x27; 2&gt;&amp;1 || true
+    if command -v virsh &gt;/dev/null 2&gt;&amp;1; then
+        virsh list --state-running 2&gt;&amp;1 || true
+    fi
+} &gt; &quot;${HOST_CTX_DIR}/host_hardware_state.txt&quot; 2&gt;&amp;1
+
+docker_args=(
+    run --rm
+    --cpuset-cpus=&quot;${TARGET_CPUS}&quot;
+    --network &quot;${DOCKER_NETWORK}&quot;
+    --add-host=host.docker.internal:host-gateway
+    --mount &quot;type=bind,src=${SCRIPTS_ROOT},dst=/scripts,readonly&quot;
+    --mount &quot;type=bind,src=${RESULTS_DIR},dst=/results&quot;
+    --mount &quot;type=bind,src=${HOST_CTX_DIR},dst=/external_context,readonly&quot;
+    -e BENCHMARK_OUTPUT_DIR=/results
+    -e BENCHMARK_EXTERNAL_CONTEXT_DIR=/external_context
+    -e BENCHMARK_IPERF_SERVER=&quot;${IPERF_SERVER_IP}&quot;
+    -e BENCHMARK_DOCKER_IMAGE=&quot;${DOCKER_IMAGE}&quot;
+    -e BENCHMARK_DOCKER_NETWORK=&quot;${DOCKER_NETWORK}&quot;
+)
+
+if [[ -n &quot;${DOCKER_MEMORY_LIMIT}&quot; ]]; then
+    docker_args+=(--memory=&quot;${DOCKER_MEMORY_LIMIT}&quot;)
+fi
+if [[ -n &quot;${DOCKER_MEMORY_SWAP}&quot; ]]; then
+    docker_args+=(--memory-swap=&quot;${DOCKER_MEMORY_SWAP}&quot;)
+fi
+if [[ -n &quot;${FIO_HOST_DIR}&quot; ]]; then
+    if [[ ! -d &quot;${FIO_HOST_DIR}&quot; ]]; then
+        echo &quot;ERROR: DOCKER_HOST_FIO_DIR does not exist: ${FIO_HOST_DIR}&quot; &gt;&amp;2
+        exit 1
+    fi
+    docker_args+=(
+        --mount &quot;type=bind,src=${FIO_HOST_DIR},dst=/bench-data&quot;
+        -e BENCHMARK_FIO_DIR=/bench-data
+    )
+fi
+if [[ -n &quot;${MONITOR_URL:-}&quot; ]]; then
+    docker_args+=(-e BENCHMARK_MONITOR_URL=&quot;${MONITOR_URL}&quot;)
+fi
+
+echo &quot;[$(TZ=&quot;Asia/Tokyo&quot; date -Iseconds)] Launching Docker benchmark (core=${CORE_TYPE}, cpus=${TARGET_CPUS}, workload=${WORKLOAD}, image=${DOCKER_IMAGE})&quot;
+docker &quot;${docker_args[@]}&quot; &quot;${DOCKER_IMAGE}&quot; bash /scripts/docker/run-docker.sh &quot;${CORE_TYPE}&quot; &quot;${WORKLOAD}&quot; &quot;$@&quot;
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/dok/dok.conf</span><span class="acc-meta">39行 · DOK（KVM 上 Docker）用設定</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/dok/dok.conf（39 lines）</span><button class="copy-btn">コピー</button></div>
+<pre># =============================================================================
+# dok.conf (DOK: KVM ゲスト上の Docker コンテナ専用設定)
+# =============================================================================
+
+# コンテナ内から見た出力先（launch-dok.sh 経由時は自動バインドマウントされる）
+BASE_DIR=&quot;${BENCHMARK_OUTPUT_DIR:-/results}&quot;
+
+# KVMゲスト側の保存先・fioデータ領域（launch-dok.sh がKVMゲスト側で使用）
+DOK_GUEST_RESULTS_DIR=&quot;${DOK_GUEST_RESULTS_DIR:-${HOME}/benchmark-results/dok}&quot;
+DOK_GUEST_FIO_DIR=&quot;${DOK_GUEST_FIO_DIR:-}&quot;
+
+# KVMゲスト内から見える論理CPU番号（--cpuset-cpus に渡すゲスト側4 vCPU）
+GUEST_CPUS=&quot;0,1,2,3&quot;
+
+# ホスト側で外側KVM VMへピン留めしている物理CPU番号（メタデータ記録・ホスト側モニター連携用）
+# ※実際のピン留めはホスト側 virsh vcpupin で実施し、scripts/kvm/collect_kvm_host_info.sh で証跡を保存する
+HOST_P_CPUS=&quot;0,2,4,6&quot;
+HOST_E_CPUS=&quot;8,10,12,14&quot;
+KVM_VM_NAME=&quot;${BENCHMARK_KVM_VM_NAME:-ubuntu-bench}&quot;
+
+# 使用する共通ベンチマーク用コンテナイメージとネットワークモード（Docker単体と揃える）
+DOCKER_IMAGE=&quot;${BENCHMARK_DOCKER_IMAGE:-ubuntu-benchmark:26.04}&quot;
+DOCKER_NETWORK=&quot;${BENCHMARK_DOCKER_NETWORK:-bridge}&quot;
+
+# メモリ上限（全4環境でメモリ制限を揃える場合のみ設定。空なら制限なし）
+DOCKER_MEMORY_LIMIT=&quot;${BENCHMARK_DOCKER_MEMORY:-}&quot;
+DOCKER_MEMORY_SWAP=&quot;${BENCHMARK_DOCKER_MEMORY_SWAP:-}&quot;
+
+# コンテナ内の fio 作業ディレクトリ
+FIO_WORK_DIR=&quot;${BENCHMARK_FIO_DIR:-}&quot;
+
+# ネットワーク設定
+IPERF_SERVER_IP=&quot;${BENCHMARK_IPERF_SERVER:-192.168.50.65}&quot;
+
+# ホスト上で動いている resource-monitor-20261116 のURL（例: http://192.168.50.10:8765）
+MONITOR_URL=&quot;${BENCHMARK_MONITOR_URL:-http://192.168.50.13:8765}&quot;
+MONITOR_AUTO_RECORD=&quot;${BENCHMARK_MONITOR_AUTO_RECORD:-1}&quot;
+# ホスト側モニターでは DOK の負荷も qemu-system-x86 として観測される
+MONITOR_TARGET_NAMES=&quot;${BENCHMARK_MONITOR_TARGET_NAMES:-qemu-system-x86,vhost}&quot;
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/dok/launch-dok.sh</span><span class="acc-meta">136行 · DOK（KVM 上 Docker）起動ランチャー</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/dok/launch-dok.sh（136 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+# =============================================================================
+# launch-dok.sh
+# KVM ゲスト Ubuntu 側から DOK (Docker on KVM) コンテナを統一条件で起動し、
+# ゲスト側の Docker・virtio・CPU/RAM 証跡も同時に保存します。
+# =============================================================================
+set -euo pipefail
+
+DOK_DIR=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+SCRIPTS_ROOT=&quot;$(cd &quot;${DOK_DIR}/..&quot; &amp;&amp; pwd)&quot;
+
+if (( $# == 0 )) || [[ &quot;$1&quot; == &quot;--help&quot; || &quot;$1&quot; == &quot;-h&quot; ]]; then
+    cat &lt;&lt;EOF
+Usage: bash $0 P|E cpu|memory|fio|iperf3|all [--runs N] [--cooldown SEC] [--monitor-url URL] [LABEL]
+
+KVM ゲスト Ubuntu 側から DOK（Docker on KVM）ベンチマーク用コンテナを起動します。
+設定ファイル: ${DOK_DIR}/dok.conf
+※外側VMのホストピン留め証跡はホスト側で scripts/kvm/collect_kvm_host_info.sh を実行して保存してください。
+EOF
+    exit 0
+fi
+
+if (( $# &lt; 2 )); then
+    echo &quot;ERROR: Specify core type (P|E) and workload (cpu|memory|fio|iperf3|all).&quot; &gt;&amp;2
+    exit 1
+fi
+
+CORE_TYPE=&quot;$1&quot;
+WORKLOAD=&quot;$2&quot;
+shift 2
+
+# shellcheck source=/dev/null
+source &quot;${SCRIPTS_ROOT}/benchmark.conf&quot;
+# shellcheck source=/dev/null
+source &quot;${DOK_DIR}/dok.conf&quot;
+
+if ! command -v docker &gt;/dev/null 2&gt;&amp;1; then
+    echo &quot;ERROR: docker is not installed inside the KVM guest.&quot; &gt;&amp;2
+    exit 1
+fi
+if ! grep -qw &#x27;hypervisor&#x27; /proc/cpuinfo 2&gt;/dev/null; then
+    echo &quot;ERROR: Hypervisor not detected. Run launch-dok.sh inside the KVM guest, not on bare-metal Host.&quot; &gt;&amp;2
+    exit 1
+fi
+
+case &quot;${CORE_TYPE}&quot; in
+    P|E) ;;
+    *) echo &quot;ERROR: Core type must be P or E.&quot; &gt;&amp;2; exit 1 ;;
+esac
+
+RESULTS_DIR=&quot;${BENCHMARK_OUTPUT_DIR:-${DOK_GUEST_RESULTS_DIR}}&quot;
+FIO_GUEST_DIR=&quot;${BENCHMARK_FIO_DIR:-${DOK_GUEST_FIO_DIR}}&quot;
+mkdir -p &quot;${RESULTS_DIR}&quot;
+
+# KVMゲスト側のコンテキスト証跡を収集し、コンテナ内の結果フォルダへ引き渡す
+GUEST_CTX_DIR=&quot;$(mktemp -d &quot;${RESULTS_DIR}/.dok-guest-context.XXXXXXXX&quot;)&quot;
+cleanup_ctx() {
+    rm -rf &quot;${GUEST_CTX_DIR}&quot;
+}
+trap cleanup_ctx EXIT
+
+{
+    echo &quot;timestamp_jst=$(TZ=&quot;Asia/Tokyo&quot; date -Iseconds)&quot;
+    echo &quot;kvm_vm_name=${KVM_VM_NAME:-unspecified}&quot;
+    echo &quot;core_type=${CORE_TYPE}&quot;
+    echo &quot;guest_cpuset_cpus=${GUEST_CPUS}&quot;
+    echo &quot;docker_image=${DOCKER_IMAGE}&quot;
+    echo &quot;docker_network=${DOCKER_NETWORK}&quot;
+    echo &quot;docker_memory_limit=${DOCKER_MEMORY_LIMIT:-unlimited}&quot;
+    echo &quot;docker_memory_swap=${DOCKER_MEMORY_SWAP:-default}&quot;
+    echo
+    echo &quot;===== docker version (in KVM guest) =====&quot;
+    docker version 2&gt;&amp;1 || true
+    echo
+    echo &quot;===== docker image inspect =====&quot;
+    docker image inspect &quot;${DOCKER_IMAGE}&quot; --format &#x27;Id={{.Id}} Created={{.Created}} Architecture={{.Architecture}}&#x27; 2&gt;&amp;1 || true
+    echo
+    echo &quot;===== docker network inspect ${DOCKER_NETWORK} =====&quot;
+    docker network inspect &quot;${DOCKER_NETWORK}&quot; 2&gt;&amp;1 || true
+} &gt; &quot;${GUEST_CTX_DIR}/guest_docker_meta.txt&quot; 2&gt;&amp;1
+
+{
+    echo &quot;===== KVM guest systemd-detect-virt =====&quot;
+    systemd-detect-virt 2&gt;&amp;1 || true
+    echo
+    echo &quot;===== KVM guest lscpu -e =====&quot;
+    lscpu -e=CPU,CORE,ONLINE 2&gt;&amp;1 || lscpu -e 2&gt;&amp;1 || true
+    echo
+    echo &quot;===== KVM guest free -h &amp; swapon =====&quot;
+    free -h 2&gt;&amp;1 || true
+    swapon --show 2&gt;&amp;1 || true
+    echo
+    echo &quot;===== KVM guest lspci =====&quot;
+    lspci -nn 2&gt;&amp;1 || true
+    echo
+    echo &quot;===== KVM guest ip route get ${IPERF_SERVER_IP} =====&quot;
+    ip route get &quot;${IPERF_SERVER_IP}&quot; 2&gt;&amp;1 || true
+} &gt; &quot;${GUEST_CTX_DIR}/guest_vm_state.txt&quot; 2&gt;&amp;1
+
+docker_args=(
+    run --rm
+    --cpuset-cpus=&quot;${GUEST_CPUS}&quot;
+    --network &quot;${DOCKER_NETWORK}&quot;
+    --mount &quot;type=bind,src=${SCRIPTS_ROOT},dst=/scripts,readonly&quot;
+    --mount &quot;type=bind,src=${RESULTS_DIR},dst=/results&quot;
+    --mount &quot;type=bind,src=${GUEST_CTX_DIR},dst=/external_context,readonly&quot;
+    -e BENCHMARK_OUTPUT_DIR=/results
+    -e BENCHMARK_EXTERNAL_CONTEXT_DIR=/external_context
+    -e BENCHMARK_IPERF_SERVER=&quot;${IPERF_SERVER_IP}&quot;
+    -e BENCHMARK_DOCKER_IMAGE=&quot;${DOCKER_IMAGE}&quot;
+    -e BENCHMARK_DOCKER_NETWORK=&quot;${DOCKER_NETWORK}&quot;
+    -e BENCHMARK_KVM_VM_NAME=&quot;${KVM_VM_NAME}&quot;
+)
+
+if [[ -n &quot;${DOCKER_MEMORY_LIMIT}&quot; ]]; then
+    docker_args+=(--memory=&quot;${DOCKER_MEMORY_LIMIT}&quot;)
+fi
+if [[ -n &quot;${DOCKER_MEMORY_SWAP}&quot; ]]; then
+    docker_args+=(--memory-swap=&quot;${DOCKER_MEMORY_SWAP}&quot;)
+fi
+if [[ -n &quot;${FIO_GUEST_DIR}&quot; ]]; then
+    if [[ ! -d &quot;${FIO_GUEST_DIR}&quot; ]]; then
+        echo &quot;ERROR: DOK_GUEST_FIO_DIR does not exist: ${FIO_GUEST_DIR}&quot; &gt;&amp;2
+        exit 1
+    fi
+    docker_args+=(
+        --mount &quot;type=bind,src=${FIO_GUEST_DIR},dst=/bench-data&quot;
+        -e BENCHMARK_FIO_DIR=/bench-data
+    )
+fi
+if [[ -n &quot;${MONITOR_URL:-}&quot; ]]; then
+    docker_args+=(-e BENCHMARK_MONITOR_URL=&quot;${MONITOR_URL}&quot;)
+fi
+
+echo &quot;[$(TZ=&quot;Asia/Tokyo&quot; date -Iseconds)] Launching DOK benchmark (core=${CORE_TYPE}, guest_cpus=${GUEST_CPUS}, workload=${WORKLOAD}, image=${DOCKER_IMAGE})&quot;
+docker &quot;${docker_args[@]}&quot; &quot;${DOCKER_IMAGE}&quot; bash /scripts/dok/run-dok.sh &quot;${CORE_TYPE}&quot; &quot;${WORKLOAD}&quot; &quot;$@&quot;
+</pre>
+          </div>
+        </details>
+      </div>
+      <div class="tab-panel" data-tabgroup="scripts" data-panel="sc-core">
+        <p>タイムライン記録・resource-monitor v3 自動同期・環境整合性検証（common.sh / env_*.sh）</p>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/common.sh</span><span class="acc-meta">633行 · 全環境共通ライブラリ（JST タイムライン・monitor v3 API 連携・uutils date %N 回避）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/common.sh（633 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+CONFIG_FILE=&quot;${SCRIPT_DIR}/benchmark.conf&quot;
+
+# =============================================================================
+# 設定読み込み（共通既定値 -&gt; 環境別設定ファイル -&gt; 環境変数オーバーライド）
+# =============================================================================
+
+if [ ! -f &quot;${CONFIG_FILE}&quot; ]; then
+    echo &quot;ERROR: Configuration file not found: ${CONFIG_FILE}&quot; &gt;&amp;2
+    exit 1
+fi
+
+# shellcheck source=/dev/null
+source &quot;${CONFIG_FILE}&quot;
+
+# 環境別設定ファイル（例: host/host.conf, kvm/kvm.conf, docker/docker.conf, dok/dok.conf）
+if [[ -n &quot;${BENCHMARK_ENV_CONFIG:-}&quot; ]]; then
+    if [[ ! -f &quot;${BENCHMARK_ENV_CONFIG}&quot; ]]; then
+        echo &quot;ERROR: Environment config file not found: ${BENCHMARK_ENV_CONFIG}&quot; &gt;&amp;2
+        exit 1
+    fi
+    # shellcheck source=/dev/null
+    source &quot;${BENCHMARK_ENV_CONFIG}&quot;
+fi
+
+# 環境別モジュール（例: host/env_host.sh）を読み込み、検証・情報収集関数を有効化
+if [[ -n &quot;${BENCHMARK_ENV_MODULE:-}&quot; ]]; then
+    if [[ ! -f &quot;${BENCHMARK_ENV_MODULE}&quot; ]]; then
+        echo &quot;ERROR: Environment module not found: ${BENCHMARK_ENV_MODULE}&quot; &gt;&amp;2
+        exit 1
+    fi
+    # shellcheck source=/dev/null
+    source &quot;${BENCHMARK_ENV_MODULE}&quot;
+fi
+
+# 環境変数による明示オーバーライド（Docker/CLI実行時の優先適用）
+BASE_DIR=&quot;${BENCHMARK_OUTPUT_DIR:-${BASE_DIR}}&quot;
+FIO_WORK_DIR=&quot;${BENCHMARK_FIO_DIR:-${FIO_WORK_DIR:-}}&quot;
+IPERF_SERVER_IP=&quot;${BENCHMARK_IPERF_SERVER:-${IPERF_SERVER_IP}}&quot;
+IPERF_UDP_TARGET_RATE=&quot;${BENCHMARK_IPERF_UDP_RATE:-${IPERF_UDP_TARGET_RATE:-1G}}&quot;
+MONITOR_URL=&quot;${BENCHMARK_MONITOR_URL:-${MONITOR_URL:-}}&quot;
+MONITOR_AUTO_RECORD=&quot;${BENCHMARK_MONITOR_AUTO_RECORD:-${MONITOR_AUTO_RECORD:-1}}&quot;
+MONITOR_PROCESS_LOG_MODE=&quot;${BENCHMARK_MONITOR_PROCESS_LOG_MODE:-${MONITOR_PROCESS_LOG_MODE:-active}}&quot;
+BENCHMARK_CPU_CORES=&quot;${BENCHMARK_PROFILE_CPUS:-${BENCHMARK_CPU_CORES:-}}&quot;
+
+if [ -z &quot;${SYSBENCH_THREADS:-}&quot; ]; then
+    SYSBENCH_THREADS=$(nproc)
+fi
+
+# CPU affinity: use environment-visible logical CPU IDs
+CPU_PREFIX=()
+if [ -n &quot;${BENCHMARK_CPU_CORES:-}&quot; ]; then
+    command -v taskset &gt;/dev/null || { echo &quot;ERROR: taskset missing&quot; &gt;&amp;2; exit 1; }
+    CPU_PREFIX=(taskset -c &quot;${BENCHMARK_CPU_CORES}&quot;)
+fi
+
+# =============================================================================
+# ユーティリティ
+# =============================================================================
+
+jst_now() {
+    # Avoid %3N due to Ubuntu 26.04 uutils date 0.10.0 dropping leading zeros in %3N.
+    local ts_sec ts_ns
+    read -r ts_sec ts_ns &lt;&lt;&lt; &quot;$(TZ=&quot;Asia/Tokyo&quot; date +&quot;%Y-%m-%dT%H:%M:%S %N&quot;)&quot;
+    if [[ &quot;${ts_ns}&quot; =~ ^[0-9]{3} ]]; then
+        printf &#x27;%s.%s+09:00\n&#x27; &quot;${ts_sec}&quot; &quot;${ts_ns:0:3}&quot;
+    else
+        printf &#x27;%s+09:00\n&#x27; &quot;${ts_sec}&quot;
+    fi
+}
+
+epoch_now() {
+    local ts_sec ts_ns
+    read -r ts_sec ts_ns &lt;&lt;&lt; &quot;$(date +&quot;%s %N&quot;)&quot;
+    if [[ &quot;${ts_ns}&quot; =~ ^[0-9]{3} ]]; then
+        printf &#x27;%s.%s\n&#x27; &quot;${ts_sec}&quot; &quot;${ts_ns:0:3}&quot;
+    else
+        printf &#x27;%s\n&#x27; &quot;${ts_sec}&quot;
+    fi
+}
+
+log() {
+    echo &quot;[$(jst_now)] $*&quot;
+}
+
+cpu_list_count() {
+    local list=&quot;$1&quot; item first last count=0
+    if [[ -z &quot;$list&quot; ]]; then
+        echo 0
+        return
+    fi
+    local -a items
+    IFS=, read -ra items &lt;&lt;&lt; &quot;$list&quot;
+    for item in &quot;${items[@]}&quot;; do
+        first=&quot;${item%-*}&quot;
+        last=&quot;${item#*-}&quot;
+        count=$((count + last - first + 1))
+    done
+    echo &quot;$count&quot;
+}
+
+expand_cpu_list() {
+    local list=&quot;$1&quot; item first last i
+    local -a items
+    if [[ -z &quot;$list&quot; ]]; then
+        return
+    fi
+    IFS=, read -ra items &lt;&lt;&lt; &quot;$list&quot;
+    for item in &quot;${items[@]}&quot;; do
+        first=&quot;${item%-*}&quot;
+        last=&quot;${item#*-}&quot;
+        for ((i=first; i&lt;=last; i++)); do
+            echo &quot;$i&quot;
+        done
+    done
+}
+
+validate_four_distinct_cpus() {
+    local ids=&quot;$1&quot; label=&quot;$2&quot;
+    local four_ids=&#x27;^(0|[1-9][0-9]*)(,(0|[1-9][0-9]*)){3}$&#x27;
+    if [[ ! &quot;$ids&quot; =~ $four_ids ]] ||
+        [[ $(tr &#x27;,&#x27; &#x27;\n&#x27; &lt;&lt;&lt; &quot;$ids&quot; | sort -u | wc -l) -ne 4 ]]; then
+        echo &quot;ERROR: ${label} must specify four distinct comma-separated logical CPU IDs (got: &#x27;${ids}&#x27;).&quot; &gt;&amp;2
+        return 1
+    fi
+}
+
+require_command() {
+    local cmd=&quot;$1&quot;
+    if ! command -v &quot;${cmd}&quot; &amp;&gt; /dev/null; then
+        log &quot;ERROR: &#x27;${cmd}&#x27; is not installed.&quot;
+        exit 1
+    fi
+}
+
+# =============================================================================
+# CLI引数解析
+# =============================================================================
+
+parse_benchmark_args() {
+    LABEL=&quot;&quot;
+    local label_seen=0
+    while (( $# )); do
+        case &quot;$1&quot; in
+            --runs)
+                if (( $# &lt; 2 )); then echo &#x27;ERROR: --runs requires a number&#x27; &gt;&amp;2; exit 1; fi
+                BENCHMARK_RUNS=&quot;$2&quot;
+                shift 2
+                ;;
+            --cooldown)
+                if (( $# &lt; 2 )); then echo &#x27;ERROR: --cooldown requires seconds&#x27; &gt;&amp;2; exit 1; fi
+                BENCHMARK_COOLDOWN_SECONDS=&quot;$2&quot;
+                shift 2
+                ;;
+            --monitor-url)
+                if (( $# &lt; 2 )); then echo &#x27;ERROR: --monitor-url requires a URL&#x27; &gt;&amp;2; exit 1; fi
+                MONITOR_URL=&quot;$2&quot;
+                shift 2
+                ;;
+            --help|-h)
+                echo &quot;Usage: $0 [--runs 1|10] [--cooldown SEC] [--monitor-url URL] [LABEL]&quot;
+                exit 0
+                ;;
+            -*) echo &quot;ERROR: Unknown option: $1&quot; &gt;&amp;2; exit 1 ;;
+            *)
+                if (( label_seen )); then echo &#x27;ERROR: Specify only one label&#x27; &gt;&amp;2; exit 1; fi
+                LABEL=&quot;$1&quot;
+                label_seen=1
+                shift
+                ;;
+        esac
+    done
+    if [[ ! &quot;${BENCHMARK_RUNS}&quot; =~ ^[1-9][0-9]*$ ]]; then
+        echo &#x27;ERROR: Run count must be a positive integer&#x27; &gt;&amp;2
+        exit 1
+    fi
+    if [[ ! &quot;${BENCHMARK_COOLDOWN_SECONDS}&quot; =~ ^(0|[1-9][0-9]*)$ ]]; then
+        echo &#x27;ERROR: Cooldown seconds must be a nonnegative integer&#x27; &gt;&amp;2
+        exit 1
+    fi
+    if [[ &quot;${LABEL}&quot; == *&#x27;/&#x27;* || &quot;${LABEL}&quot; == *&#x27;\\&#x27;* ]]; then
+        echo &#x27;ERROR: Label must not contain path separators&#x27; &gt;&amp;2
+        exit 1
+    fi
+}
+
+# =============================================================================
+# タイムライン記録（resource-monitor CSV との1秒単位突合用）
+# =============================================================================
+
+init_timeline() {
+    TIMELINE_FILE=&quot;${RUN_DIR}/runs_timeline.csv&quot;
+    printf &#x27;timestamp_jst,unix_epoch_s,event,workload,run_number,phase,pid,exit_code,note\n&#x27; &gt; &quot;${TIMELINE_FILE}&quot;
+}
+
+record_timeline_event() {
+    local event=&quot;$1&quot;
+    local workload=&quot;$2&quot;
+    local run_number=&quot;${3:-}&quot;
+    local phase=&quot;${4:-}&quot;
+    local pid=&quot;${5:-}&quot;
+    local exit_code=&quot;${6:-}&quot;
+    local note=&quot;${7:-}&quot;
+    local ts epoch
+    ts=&quot;$(jst_now)&quot;
+    epoch=&quot;$(epoch_now)&quot;
+    note=&quot;${note//,/ ;}&quot;
+    printf &#x27;%s,%s,%s,%s,%s,%s,%s,%s,%s\n&#x27; \
+        &quot;${ts}&quot; &quot;${epoch}&quot; &quot;${event}&quot; &quot;${workload}&quot; &quot;${run_number}&quot; &quot;${phase}&quot; &quot;${pid}&quot; &quot;${exit_code}&quot; &quot;${note}&quot; \
+        &gt;&gt; &quot;${TIMELINE_FILE}&quot;
+    monitor_send_mark &quot;${event}&quot; &quot;${workload}&quot; &quot;${run_number}&quot; &quot;${phase}&quot; &quot;${note}&quot;
+}
+
+# =============================================================================
+# resource-monitor-20261116 連携（任意）
+# =============================================================================
+
+MONITOR_STARTED_BY_SCRIPT=0
+
+_monitor_post_json() {
+    local route=&quot;$1&quot;
+    local json_body=&quot;$2&quot;
+    if [[ -z &quot;${MONITOR_URL:-}&quot; ]]; then
+        return 0
+    fi
+    local url=&quot;${MONITOR_URL%/}${route}&quot;
+    if command -v python3 &gt;/dev/null 2&gt;&amp;1; then
+        python3 - &quot;${url}&quot; &quot;${json_body}&quot; &lt;&lt;&#x27;PY&#x27; &gt;/dev/null 2&gt;&amp;1 || return 1
+import sys, urllib.request
+url, body = sys.argv[1], sys.argv[2].encode(&quot;utf-8&quot;)
+req = urllib.request.Request(url, data=body, headers={&quot;Content-Type&quot;: &quot;application/json&quot;}, method=&quot;POST&quot;)
+with urllib.request.urlopen(req, timeout=5) as resp:
+    resp.read()
+PY
+        return 0
+    elif command -v curl &gt;/dev/null 2&gt;&amp;1; then
+        curl -fsS --max-time 5 -H &quot;Content-Type: application/json&quot; -d &quot;${json_body}&quot; &quot;${url}&quot; &gt;/dev/null 2&gt;&amp;1 || return 1
+        return 0
+    fi
+    return 1
+}
+
+monitor_start_recording() {
+    local workload=&quot;$1&quot;
+    local target_names=&quot;$2&quot;
+    if [[ -z &quot;${MONITOR_URL:-}&quot; || &quot;${MONITOR_AUTO_RECORD:-1}&quot; != &quot;1&quot; ]]; then
+        return 0
+    fi
+    local target_cpus=&quot;${BENCHMARK_HOST_CPUS:-${BENCHMARK_CPU_CORES:-}}&quot;
+    local payload
+    if command -v python3 &gt;/dev/null 2&gt;&amp;1; then
+        payload=$(python3 - &quot;${RUN_NAME}&quot; &quot;${BENCHMARK_ENVIRONMENT:-unspecified}&quot; &quot;${BENCHMARK_CORE_TYPE:-unspecified}&quot; &quot;${workload}&quot; &quot;${target_names}&quot; &quot;${target_cpus}&quot; &quot;${MONITOR_PROCESS_LOG_MODE:-active}&quot; &lt;&lt;&#x27;PY&#x27;
+import json, sys
+run_name, env, core, workload, names, cpus, proc_mode = sys.argv[1:8]
+name_list = [x.strip() for x in names.split(&quot;,&quot;) if x.strip()]
+cpu_list = [int(x.strip()) for x in cpus.split(&quot;,&quot;) if x.strip().isdigit()]
+print(json.dumps({
+    &quot;target_pids&quot;: [],
+    &quot;target_names&quot;: name_list,
+    &quot;target_cpus&quot;: cpu_list,
+    &quot;track_children&quot;: True,
+    &quot;process_log_mode&quot;: proc_mode,
+    &quot;label&quot;: run_name,
+    &quot;context&quot;: {
+        &quot;environment&quot;: env,
+        &quot;core_type&quot;: core,
+        &quot;workload&quot;: workload,
+        &quot;run_name&quot;: run_name,
+    },
+}, ensure_ascii=False))
+PY
+        )
+        if _monitor_post_json &quot;/api/recording/start&quot; &quot;${payload}&quot;; then
+            MONITOR_STARTED_BY_SCRIPT=1
+            log &quot;Started resource-monitor recording at ${MONITOR_URL} (label=${RUN_NAME})&quot;
+        else
+            log &quot;WARN: Could not start resource-monitor at ${MONITOR_URL} (already recording or unreachable); will still try sending marks.&quot;
+        fi
+    fi
+}
+
+monitor_send_mark() {
+    local event=&quot;$1&quot; workload=&quot;$2&quot; run_number=&quot;${3:-}&quot; phase=&quot;${4:-}&quot; note=&quot;${5:-}&quot;
+    if [[ -z &quot;${MONITOR_URL:-}&quot; ]]; then
+        return 0
+    fi
+    if command -v python3 &gt;/dev/null 2&gt;&amp;1; then
+        local payload
+        payload=$(python3 - &quot;${event}&quot; &quot;${workload}&quot; &quot;${run_number}&quot; &quot;${phase}&quot; &quot;${note}&quot; &quot;${BENCHMARK_ENVIRONMENT:-}&quot; &quot;${BENCHMARK_CORE_TYPE:-}&quot; &lt;&lt;&#x27;PY&#x27;
+import json, sys
+event, workload, run_num, phase, note, env, core = sys.argv[1:8]
+print(json.dumps({
+    &quot;event&quot;: event,
+    &quot;workload&quot;: workload,
+    &quot;run_number&quot;: run_num,
+    &quot;phase&quot;: phase,
+    &quot;note&quot;: note,
+    &quot;environment&quot;: env,
+    &quot;core_type&quot;: core,
+}, ensure_ascii=False))
+PY
+        )
+        _monitor_post_json &quot;/api/recording/mark&quot; &quot;${payload}&quot; || true
+    fi
+}
+
+monitor_stop_recording() {
+    if [[ &quot;${MONITOR_STARTED_BY_SCRIPT}&quot; -eq 1 &amp;&amp; -n &quot;${MONITOR_URL:-}&quot; ]]; then
+        if _monitor_post_json &quot;/api/recording/stop&quot; &quot;{}&quot;; then
+            log &quot;Stopped resource-monitor recording at ${MONITOR_URL}&quot;
+        else
+            log &quot;WARN: Failed to stop resource-monitor recording at ${MONITOR_URL}&quot;
+        fi
+        MONITOR_STARTED_BY_SCRIPT=0
+    fi
+}
+
+# =============================================================================
+# ベンチマークライフサイクル
+# =============================================================================
+
+start_benchmark() {
+    local kind=&quot;$1&quot;
+    local tool=&quot;$2&quot;
+    local monitor_names=&quot;${3:-${tool}}&quot;
+    CURRENT_WORKLOAD=&quot;${kind}&quot;
+    require_command &quot;${tool}&quot;
+
+    if (( ${#CPU_PREFIX[@]} )); then
+        EFFECTIVE_CPU_CORES=$(&quot;${CPU_PREFIX[@]}&quot; awk &#x27;/^Cpus_allowed_list:/ {print $2}&#x27; /proc/self/status)
+    else
+        EFFECTIVE_CPU_CORES=$(awk &#x27;/^Cpus_allowed_list:/ {print $2}&#x27; /proc/self/status)
+    fi
+
+    # 環境別の事前検証フック（env_host.sh / env_kvm.sh / env_docker.sh / env_dok.sh で定義）
+    if declare -F validate_environment &gt;/dev/null 2&gt;&amp;1; then
+        validate_environment
+    elif [[ -n &quot;${BENCHMARK_ENVIRONMENT:-}&quot; ]]; then
+        if [[ $(cpu_list_count &quot;${EFFECTIVE_CPU_CORES:-}&quot;) -ne 4 ]]; then
+            log &quot;ERROR: Requested ${BENCHMARK_CPU_CORES} but got ${EFFECTIVE_CPU_CORES:-none}&quot;
+            exit 1
+        fi
+    fi
+
+    local dir_kind=&quot;${kind}&quot;
+    if [[ -n &quot;${BENCHMARK_ENVIRONMENT:-}&quot; ]]; then
+        dir_kind+=&quot;-${BENCHMARK_ENVIRONMENT}-${BENCHMARK_CORE_TYPE}&quot;
+    fi
+    if [[ &quot;${BENCHMARK_LOCAL_ONLY:-0}&quot; != 1 ]]; then
+        require_command git
+    fi
+
+    init_experiment &quot;${dir_kind}${LABEL:+-${LABEL}}&quot;
+    init_timeline
+    collect_system_info
+    save_config_snapshot
+    write_metadata
+    &quot;${tool}&quot; --version &gt; &quot;${RUN_DIR}/system_info/tool_version.txt&quot; 2&gt;&amp;1 || true
+
+    # 測定前スナップショット（温度・割り込み・メモリ/swap/pgmajfault）
+    collect_phase_snapshot &quot;before&quot;
+
+    # resource-monitor 連携
+    trap &#x27;monitor_stop_recording&#x27; EXIT
+    monitor_start_recording &quot;${kind}&quot; &quot;${monitor_names}&quot;
+    record_timeline_event &quot;benchmark_start&quot; &quot;${kind}&quot; &quot;&quot; &quot;&quot; &quot;$$&quot; &quot;0&quot; &quot;env=${BENCHMARK_ENVIRONMENT:-unspecified} core=${BENCHMARK_CORE_TYPE:-unspecified}&quot;
+}
+
+finish_benchmark() {
+    record_timeline_event &quot;benchmark_end&quot; &quot;${CURRENT_WORKLOAD:-unknown}&quot; &quot;&quot; &quot;&quot; &quot;$$&quot; &quot;0&quot; &quot;&quot;
+    collect_phase_snapshot &quot;after&quot;
+    monitor_stop_recording
+    trap - EXIT
+    touch &quot;${RUN_DIR}/COMPLETE&quot;
+    if [[ &quot;${BENCHMARK_LOCAL_ONLY:-0}&quot; != 1 ]]; then
+        upload_to_github
+    fi
+    log &quot;Benchmark complete: ${RUN_DIR}&quot;
+}
+
+cooldown_between_runs() {
+    local run_number=&quot;$1&quot;
+    if (( run_number &lt; BENCHMARK_RUNS &amp;&amp; BENCHMARK_COOLDOWN_SECONDS &gt; 0 )); then
+        log &quot;Cooling down for ${BENCHMARK_COOLDOWN_SECONDS}s before next run...&quot;
+        record_timeline_event &quot;cooldown_start&quot; &quot;${CURRENT_WORKLOAD:-unknown}&quot; &quot;${run_number}&quot; &quot;cooldown&quot; &quot;&quot; &quot;&quot; &quot;${BENCHMARK_COOLDOWN_SECONDS}s&quot;
+        sleep &quot;${BENCHMARK_COOLDOWN_SECONDS}&quot;
+        record_timeline_event &quot;cooldown_end&quot; &quot;${CURRENT_WORKLOAD:-unknown}&quot; &quot;${run_number}&quot; &quot;cooldown&quot; &quot;&quot; &quot;&quot; &quot;&quot;
+    fi
+}
+
+# =============================================================================
+# 実験ディレクトリ作成
+# =============================================================================
+
+init_experiment() {
+    local run_label=&quot;${1:-}&quot;
+    TIMESTAMP=$(TZ=&quot;Asia/Tokyo&quot; date +&quot;%Y-%m-%d&quot;)
+
+    if [ -n &quot;${run_label}&quot; ]; then
+        RUN_NAME=&quot;${TIMESTAMP}-${run_label}&quot;
+    else
+        RUN_NAME=&quot;${TIMESTAMP}&quot;
+    fi
+
+    # 同日の再実行は連番にして、既存の測定結果への上書きを防ぐ。
+    local base_run_name=&quot;${RUN_NAME}&quot;
+    local suffix=2
+    mkdir -p &quot;${BASE_DIR}&quot;
+    while true; do
+        RUN_DIR=&quot;${BASE_DIR}/${RUN_NAME}&quot;
+        GITHUB_RUN_DIR=&quot;${GITHUB_REPO_DIR}/${RUN_NAME}&quot;
+        if [[ &quot;${BENCHMARK_LOCAL_ONLY:-0}&quot; == 1 ]]; then
+            if mkdir &quot;${RUN_DIR}&quot; 2&gt;/dev/null; then
+                break
+            fi
+        else
+            if [ ! -e &quot;${GITHUB_RUN_DIR}&quot; ] &amp;&amp; mkdir &quot;${RUN_DIR}&quot; 2&gt;/dev/null; then
+                break
+            fi
+        fi
+        if [ ! -e &quot;${RUN_DIR}&quot; ] &amp;&amp; { [[ &quot;${BENCHMARK_LOCAL_ONLY:-0}&quot; == 1 ]] || [ ! -e &quot;${GITHUB_RUN_DIR}&quot; ]; }; then
+            log &quot;ERROR: Cannot create experiment directory: ${RUN_DIR}&quot;
+            return 1
+        fi
+        RUN_NAME=&quot;${base_run_name}-${suffix}&quot;
+        suffix=$((suffix + 1))
+    done
+
+    export TIMESTAMP
+    export RUN_NAME
+    export RUN_DIR
+    export GITHUB_RUN_DIR
+
+    log &quot;Experiment directory: ${RUN_DIR}&quot;
+}
+
+# =============================================================================
+# システム情報収集（共通最小情報 + 環境固有モジュールフック）
+# =============================================================================
+
+collect_common_system_info() {
+    local info_dir=&quot;${RUN_DIR}/system_info&quot;
+    mkdir -p &quot;${info_dir}&quot;
+
+    {
+        echo &quot;===== timestamp_jst =====&quot;
+        jst_now
+        echo
+        echo &quot;===== hostname =====&quot;
+        hostname
+        echo
+        echo &quot;===== uname =====&quot;
+        uname -a
+        echo
+        echo &quot;===== OS =====&quot;
+        cat /etc/os-release
+    } &gt; &quot;${info_dir}/os_info.txt&quot; 2&gt;&amp;1
+
+    lscpu &gt; &quot;${info_dir}/cpu_info.txt&quot; 2&gt;&amp;1 || true
+    lscpu -e &gt; &quot;${info_dir}/cpu_topology.txt&quot; 2&gt;&amp;1 || true
+    cat /proc/self/status &gt; &quot;${info_dir}/self_status.txt&quot; 2&gt;&amp;1 || true
+    cat /proc/self/cgroup &gt; &quot;${info_dir}/cgroup_membership.txt&quot; 2&gt;&amp;1 || true
+
+    {
+        echo &quot;===== free -h =====&quot;
+        free -h
+        echo
+        echo &quot;===== swapon --show =====&quot;
+        swapon --show 2&gt;&amp;1 || true
+        echo
+        echo &quot;===== /proc/meminfo =====&quot;
+        cat /proc/meminfo
+    } &gt; &quot;${info_dir}/memory_info.txt&quot; 2&gt;&amp;1
+
+    {
+        echo &quot;===== df -h =====&quot;
+        df -h
+        echo
+        echo &quot;===== findmnt =====&quot;
+        findmnt 2&gt;&amp;1 || true
+    } &gt; &quot;${info_dir}/disk_info.txt&quot; 2&gt;&amp;1
+
+    {
+        echo &quot;===== ip -br link =====&quot;
+        ip -br link 2&gt;&amp;1 || true
+        echo
+        echo &quot;===== ip a =====&quot;
+        ip a 2&gt;&amp;1 || true
+        echo
+        echo &quot;===== ip route get ${IPERF_SERVER_IP} =====&quot;
+        ip route get &quot;${IPERF_SERVER_IP}&quot; 2&gt;&amp;1 || true
+    } &gt; &quot;${info_dir}/network_info.txt&quot; 2&gt;&amp;1
+
+    uptime &gt; &quot;${info_dir}/uptime.txt&quot; 2&gt;&amp;1 || true
+    ps aux --sort=-%cpu | head -n 40 &gt; &quot;${info_dir}/process_list_by_cpu.txt&quot; 2&gt;&amp;1 || true
+    ps aux --sort=-%mem | head -n 40 &gt; &quot;${info_dir}/process_list_by_mem.txt&quot; 2&gt;&amp;1 || true
+}
+
+collect_system_info() {
+    log &quot;Collecting system information (${BENCHMARK_ENVIRONMENT:-legacy})...&quot;
+    collect_common_system_info
+    if declare -F collect_env_system_info &gt;/dev/null 2&gt;&amp;1; then
+        collect_env_system_info &quot;${RUN_DIR}/system_info&quot;
+    fi
+    log &quot;System information collection complete&quot;
+}
+
+collect_phase_snapshot() {
+    local phase=&quot;$1&quot;
+    local snap_dir=&quot;${RUN_DIR}/system_info/snapshots&quot;
+    mkdir -p &quot;${snap_dir}&quot;
+    {
+        echo &quot;timestamp_jst=$(jst_now)&quot;
+        echo &quot;loadavg=$(cat /proc/loadavg 2&gt;/dev/null || echo unknown)&quot;
+        grep -E &#x27;^(MemTotal|MemFree|MemAvailable|SwapTotal|SwapFree|Dirty|Writeback):&#x27; /proc/meminfo 2&gt;/dev/null || true
+        grep -E &#x27;^(pgfault|pgmajfault|pswpin|pswpout|oom_kill) &#x27; /proc/vmstat 2&gt;/dev/null || true
+    } &gt; &quot;${snap_dir}/vm_mem_${phase}.txt&quot; 2&gt;&amp;1
+
+    if [[ -r /proc/interrupts ]]; then
+        cp /proc/interrupts &quot;${snap_dir}/interrupts_${phase}.txt&quot; 2&gt;/dev/null || true
+    fi
+    if [[ -r /proc/softirqs ]]; then
+        cp /proc/softirqs &quot;${snap_dir}/softirqs_${phase}.txt&quot; 2&gt;/dev/null || true
+    fi
+    if declare -F collect_env_phase_snapshot &gt;/dev/null 2&gt;&amp;1; then
+        collect_env_phase_snapshot &quot;${phase}&quot; &quot;${snap_dir}&quot;
+    fi
+}
+
+save_config_snapshot() {
+    local info_dir=&quot;${RUN_DIR}/system_info&quot;
+    mkdir -p &quot;${info_dir}&quot;
+    cp &quot;${CONFIG_FILE}&quot; &quot;${info_dir}/benchmark.conf.snapshot&quot; 2&gt;/dev/null || true
+    if [[ -n &quot;${BENCHMARK_ENV_CONFIG:-}&quot; &amp;&amp; -f &quot;${BENCHMARK_ENV_CONFIG}&quot; ]]; then
+        cp &quot;${BENCHMARK_ENV_CONFIG}&quot; &quot;${info_dir}/$(basename &quot;${BENCHMARK_ENV_CONFIG}&quot;).snapshot&quot; 2&gt;/dev/null || true
+    fi
+    if [[ -n &quot;${BENCHMARK_EXTERNAL_CONTEXT_DIR:-}&quot; &amp;&amp; -d &quot;${BENCHMARK_EXTERNAL_CONTEXT_DIR}&quot; ]]; then
+        cp -a &quot;${BENCHMARK_EXTERNAL_CONTEXT_DIR}&quot; &quot;${info_dir}/external_context&quot; 2&gt;/dev/null || true
+    fi
+}
+
+# =============================================================================
+# メタデータ
+# =============================================================================
+
+write_metadata() {
+    cat &gt; &quot;${RUN_DIR}/metadata.txt&quot; &lt;&lt;EOF
+実行日時(JST)  : $(jst_now)
+ホスト名       : $(hostname)
+実行ユーザー   : $(whoami)
+ラベル         : ${LABEL:-なし}
+CPUスレッド数  : ${SYSBENCH_THREADS}
+CPU affinity   : ${BENCHMARK_CPU_CORES:-none}
+Effective CPUs : ${EFFECTIVE_CPU_CORES:-unrestricted}
+Environment    : ${BENCHMARK_ENVIRONMENT:-unspecified}
+Core type      : ${BENCHMARK_CORE_TYPE:-unspecified}
+Host CPU IDs   : ${BENCHMARK_HOST_CPUS:-unspecified}
+Env config     : ${BENCHMARK_ENV_CONFIG:-benchmark.conf}
+実行回数       : ${BENCHMARK_RUNS}
+クールダウン秒 : ${BENCHMARK_COOLDOWN_SECONDS}
+Monitor URL    : ${MONITOR_URL:-none}
+
+[sysbench]
+CPU max prime  : ${SYSBENCH_CPU_MAX_PRIME}
+CPU time       : ${SYSBENCH_CPU_TIME}
+Memory size    : ${SYSBENCH_MEMORY_TOTAL_SIZE}
+Memory block   : ${SYSBENCH_MEMORY_BLOCK_SIZE:-256M}
+Memory scope   : ${SYSBENCH_MEMORY_SCOPE:-local}
+
+[fio]
+Size           : ${FIO_SIZE}
+Runtime        : ${FIO_RUNTIME}
+Work directory : ${FIO_WORK_DIR:-inside result directory}
+
+[iperf3]
+Server         : ${IPERF_SERVER_IP}
+Duration       : ${IPERF_DURATION}
+UDP target rate: ${IPERF_UDP_TARGET_RATE}
+Interval       : ${IPERF_INTERVAL_SECONDS}
+Retries        : ${IPERF_RETRIES}
+Retry interval : ${IPERF_RETRY_INTERVAL_SECONDS}
+EOF
+}
+
+# =============================================================================
+# GitHubアップロード
+# =============================================================================
+
+upload_to_github() {
+    log &quot;Uploading experiment to GitHub...&quot;
+
+    require_command git
+
+    if [ ! -d &quot;${GITHUB_REPO_DIR}/.git&quot; ]; then
+        log &quot;ERROR: ${GITHUB_REPO_DIR} is not a Git repository.&quot;
+        exit 1
+    fi
+
+    pushd &quot;${GITHUB_REPO_DIR}&quot; &gt; /dev/null
+
+    log &quot;git fetch...&quot;
+    git fetch &quot;${GIT_REMOTE}&quot;
+
+    log &quot;git pull...&quot;
+    if ! git pull &quot;${GIT_REMOTE}&quot; &quot;${GIT_BRANCH}&quot;; then
+        log &quot;Pull failed. Stashing local changes...&quot;
+        git stash push \
+            --include-untracked \
+            -m &quot;auto-stash before benchmark upload ${RUN_NAME}&quot;
+        git pull &quot;${GIT_REMOTE}&quot; &quot;${GIT_BRANCH}&quot;
+        git stash pop || true
+    fi
+
+    mkdir -p &quot;${GITHUB_RUN_DIR}&quot;
+    cp -a &quot;${RUN_DIR}/.&quot; &quot;${GITHUB_RUN_DIR}/&quot;
+
+    git add &quot;${RUN_NAME}&quot;
+
+    if git diff --cached --quiet; then
+        log &quot;No changes to commit&quot;
+    else
+        git commit -m &quot;Benchmark data ${RUN_NAME}&quot;
+        log &quot;git push...&quot;
+        git push &quot;${GIT_REMOTE}&quot; &quot;${GIT_BRANCH}&quot;
+    fi
+
+    popd &gt; /dev/null
+    log &quot;GitHub upload complete&quot;
+}
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/host/env_host.sh</span><span class="acc-meta">230行 · Host 環境検証（非仮想化・PMU P/E 照合・VM/コンテナ停止検証）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/host/env_host.sh（230 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+# =============================================================================
+# env_host.sh (Host ベアメタル環境専用の検証・システム情報収集)
+# =============================================================================
+
+_cpu_in_sysfs_list() {
+    local target_cpu=&quot;$1&quot;
+    local sysfs_file=&quot;$2&quot;
+    if [[ ! -r &quot;${sysfs_file}&quot; ]]; then
+        return 2
+    fi
+    local content
+    content=&quot;$(tr -d &#x27;[:space:]&#x27; &lt; &quot;${sysfs_file}&quot;)&quot;
+    local cpu
+    while IFS= read -r cpu; do
+        if [[ &quot;${cpu}&quot; == &quot;${target_cpu}&quot; ]]; then
+            return 0
+        fi
+    done &lt; &lt;(expand_cpu_list &quot;${content}&quot;)
+    return 1
+}
+
+validate_environment() {
+    # 1. コンテナやVM内で誤って Host スクリプトを実行していないか確認
+    if [[ -f /.dockerenv ]]; then
+        log &quot;ERROR: Detected /.dockerenv. Do not run Host benchmark inside a Docker container (use docker/run-docker.sh or dok/run-dok.sh).&quot;
+        exit 1
+    fi
+    if command -v systemd-detect-virt &gt;/dev/null 2&gt;&amp;1; then
+        local virt
+        virt=&quot;$(systemd-detect-virt 2&gt;/dev/null || true)&quot;
+        if [[ -n &quot;${virt}&quot; &amp;&amp; &quot;${virt}&quot; != &quot;none&quot; ]]; then
+            log &quot;ERROR: Virtualization detected (${virt}). Do not run Host benchmark inside a VM/container.&quot;
+            exit 1
+        fi
+    fi
+
+    # 2. 実効CPU数=4の検証
+    if [[ $(cpu_list_count &quot;${EFFECTIVE_CPU_CORES:-}&quot;) -ne 4 ]]; then
+        log &quot;ERROR: Host benchmark requested ${BENCHMARK_CPU_CORES} but effective CPUs are ${EFFECTIVE_CPU_CORES:-none}&quot;
+        exit 1
+    fi
+
+    # 3. Intel hybrid PMU (cpu_core / cpu_atom) と指定 P/E コアの整合性検証
+    local core_file=&quot;&quot;
+    if [[ &quot;${BENCHMARK_CORE_TYPE:-}&quot; == &quot;P&quot; ]]; then
+        core_file=&quot;/sys/bus/event_source/devices/cpu_core/cpus&quot;
+    elif [[ &quot;${BENCHMARK_CORE_TYPE:-}&quot; == &quot;E&quot; ]]; then
+        core_file=&quot;/sys/bus/event_source/devices/cpu_atom/cpus&quot;
+    fi
+
+    if [[ -n &quot;${core_file}&quot; &amp;&amp; -r &quot;${core_file}&quot; ]]; then
+        local cpu rc
+        for cpu in ${BENCHMARK_CPU_CORES//,/ }; do
+            rc=0
+            _cpu_in_sysfs_list &quot;${cpu}&quot; &quot;${core_file}&quot; || rc=$?
+            if [[ &quot;${rc}&quot; -eq 1 ]]; then
+                log &quot;ERROR: CPU ${cpu} is NOT in ${core_file} ($(cat &quot;${core_file}&quot;)). Fix HOST_${BENCHMARK_CORE_TYPE}_CPUS in scripts/host/host.conf.&quot;
+                exit 1
+            fi
+        done
+        log &quot;Verified all requested CPUs (${BENCHMARK_CPU_CORES}) belong to ${BENCHMARK_CORE_TYPE}-core list (${core_file}).&quot;
+    fi
+
+    # 4. 干渉元（稼働中のVM・Dockerコンテナ）のチェック
+    local active_vms=&quot;&quot; active_containers=&quot;&quot;
+    if command -v virsh &gt;/dev/null 2&gt;&amp;1; then
+        active_vms=&quot;$(virsh list --name --state-running 2&gt;/dev/null | sed &#x27;/^$/d&#x27; || true)&quot;
+    fi
+    if command -v docker &gt;/dev/null 2&gt;&amp;1; then
+        active_containers=&quot;$(docker ps --format &#x27;{{.Names}}&#x27; 2&gt;/dev/null || true)&quot;
+    fi
+    if [[ -n &quot;${active_vms}&quot; || -n &quot;${active_containers}&quot; ]]; then
+        log &quot;WARN: Background VMs/containers detected during Host benchmark! VMs=[${active_vms:-none}] Containers=[${active_containers:-none}]&quot;
+        if [[ &quot;${HOST_STRICT_IDLE_CHECK:-1}&quot; == &quot;2&quot; ]]; then
+            log &quot;ERROR: Stopping because HOST_STRICT_IDLE_CHECK=2. Stop VMs/containers before Host measurement.&quot;
+            exit 1
+        fi
+    fi
+}
+
+collect_env_system_info() {
+    local info_dir=&quot;$1&quot;
+
+    # 1. Host CPUトポロジー・P/Eコア・周波数・ガバナー・Turbo・SMT
+    {
+        echo &quot;===== Intel hybrid PMU =====&quot;
+        for f in /sys/bus/event_source/devices/cpu_core/cpus /sys/bus/event_source/devices/cpu_atom/cpus \
+                 /sys/devices/cpu_core/cpus /sys/devices/cpu_atom/cpus; do
+            if [[ -r &quot;$f&quot; ]]; then
+                printf &#x27;%s: %s\n&#x27; &quot;$f&quot; &quot;$(cat &quot;$f&quot;)&quot;
+            fi
+        done
+
+        echo
+        echo &quot;===== lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE,MAXMHZ,MINMHZ =====&quot;
+        lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE,MAXMHZ,MINMHZ 2&gt;&amp;1 || lscpu -e 2&gt;&amp;1 || true
+
+        echo
+        echo &quot;===== SMT / Turbo / Scaling Driver =====&quot;
+        for f in /sys/devices/system/cpu/smt/active \
+                 /sys/devices/system/cpu/smt/control \
+                 /sys/devices/system/cpu/intel_pstate/status \
+                 /sys/devices/system/cpu/intel_pstate/no_turbo \
+                 /sys/devices/system/cpu/intel_pstate/hwp_dynamic_boost \
+                 /sys/devices/system/cpu/cpufreq/boost; do
+            if [[ -r &quot;$f&quot; ]]; then
+                printf &#x27;%s: %s\n&#x27; &quot;$f&quot; &quot;$(cat &quot;$f&quot;)&quot;
+            fi
+        done
+
+        echo
+        echo &quot;===== Selected CPUs (${BENCHMARK_CPU_CORES}) cpufreq &amp; topology =====&quot;
+        local cpu
+        for cpu in ${BENCHMARK_CPU_CORES//,/ }; do
+            local base=&quot;/sys/devices/system/cpu/cpu${cpu}&quot;
+            printf &#x27;cpu%s: core_id=%s pkg=%s siblings=%s driver=%s gov=%s epp=%s min=%s max=%s cur=%s\n&#x27; \
+                &quot;${cpu}&quot; \
+                &quot;$(cat &quot;${base}/topology/core_id&quot; 2&gt;/dev/null || echo NA)&quot; \
+                &quot;$(cat &quot;${base}/topology/physical_package_id&quot; 2&gt;/dev/null || echo NA)&quot; \
+                &quot;$(cat &quot;${base}/topology/thread_siblings_list&quot; 2&gt;/dev/null || echo NA)&quot; \
+                &quot;$(cat &quot;${base}/cpufreq/scaling_driver&quot; 2&gt;/dev/null || echo NA)&quot; \
+                &quot;$(cat &quot;${base}/cpufreq/scaling_governor&quot; 2&gt;/dev/null || echo NA)&quot; \
+                &quot;$(cat &quot;${base}/cpufreq/energy_performance_preference&quot; 2&gt;/dev/null || echo NA)&quot; \
+                &quot;$(cat &quot;${base}/cpufreq/cpuinfo_min_freq&quot; 2&gt;/dev/null || echo NA)&quot; \
+                &quot;$(cat &quot;${base}/cpufreq/cpuinfo_max_freq&quot; 2&gt;/dev/null || echo NA)&quot; \
+                &quot;$(cat &quot;${base}/cpufreq/scaling_cur_freq&quot; 2&gt;/dev/null || echo NA)&quot;
+        done
+    } &gt; &quot;${info_dir}/host_cpu_hardware.txt&quot; 2&gt;&amp;1
+
+    # 2. メモリ・NUMA・THP
+    {
+        echo &quot;===== transparent_hugepage =====&quot;
+        for f in /sys/kernel/mm/transparent_hugepage/enabled /sys/kernel/mm/transparent_hugepage/defrag; do
+            [[ -r &quot;$f&quot; ]] &amp;&amp; printf &#x27;%s: %s\n&#x27; &quot;$f&quot; &quot;$(cat &quot;$f&quot;)&quot;
+        done
+        echo
+        echo &quot;===== numactl --hardware =====&quot;
+        if command -v numactl &gt;/dev/null 2&gt;&amp;1; then
+            numactl --hardware 2&gt;&amp;1 || true
+        else
+            echo &quot;numactl not installed&quot;
+        fi
+    } &gt; &quot;${info_dir}/host_memory_numa.txt&quot; 2&gt;&amp;1
+
+    # 3. 物理ストレージ詳細
+    {
+        echo &quot;===== lsblk detail =====&quot;
+        lsblk -o NAME,MODEL,SIZE,ROTA,DISC-GRAN,TRAN,FSTYPE,MOUNTPOINT 2&gt;&amp;1 || lsblk 2&gt;&amp;1 || true
+        echo
+        echo &quot;===== block schedulers =====&quot;
+        for f in /sys/block/*/queue/scheduler; do
+            [[ -r &quot;$f&quot; ]] &amp;&amp; printf &#x27;%s: %s\n&#x27; &quot;$f&quot; &quot;$(cat &quot;$f&quot;)&quot;
+        done
+    } &gt; &quot;${info_dir}/host_storage_hardware.txt&quot; 2&gt;&amp;1
+
+    # 4. 物理NIC詳細 (ethtool)
+    {
+        local nic=&quot;${HOST_NIC:-}&quot;
+        if [[ -z &quot;${nic}&quot; ]] &amp;&amp; command -v ip &gt;/dev/null 2&gt;&amp;1; then
+            nic=&quot;$(ip route get &quot;${IPERF_SERVER_IP}&quot; 2&gt;/dev/null | awk &#x27;{for(i=1;i&lt;=NF;i++) if($i==&quot;dev&quot;) {print $(i+1); exit}}&#x27; || true)&quot;
+        fi
+        echo &quot;detected_nic=${nic:-unknown}&quot;
+        if [[ -n &quot;${nic}&quot; ]] &amp;&amp; command -v ethtool &gt;/dev/null 2&gt;&amp;1; then
+            echo &quot;===== ethtool ${nic} =====&quot;
+            ethtool &quot;${nic}&quot; 2&gt;&amp;1 || true
+            echo
+            echo &quot;===== ethtool -i ${nic} =====&quot;
+            ethtool -i &quot;${nic}&quot; 2&gt;&amp;1 || true
+        else
+            echo &quot;ethtool unavailable or NIC undetected&quot;
+        fi
+    } &gt; &quot;${info_dir}/host_network_hardware.txt&quot; 2&gt;&amp;1
+
+    # 5. ホスト稼働サービス・他VM/コンテナ確認
+    {
+        echo &quot;===== systemd-detect-virt =====&quot;
+        systemd-detect-virt 2&gt;&amp;1 || true
+        echo
+        echo &quot;===== virsh list --all =====&quot;
+        if command -v virsh &gt;/dev/null 2&gt;&amp;1; then
+            virsh list --all 2&gt;&amp;1 || true
+        else
+            echo &quot;virsh not installed&quot;
+        fi
+        echo
+        echo &quot;===== docker ps -a =====&quot;
+        if command -v docker &gt;/dev/null 2&gt;&amp;1; then
+            docker ps -a 2&gt;&amp;1 || true
+        else
+            echo &quot;docker not installed&quot;
+        fi
+        echo
+        echo &quot;===== running systemd services =====&quot;
+        systemctl list-units --type=service --state=running --no-pager 2&gt;&amp;1 || true
+    } &gt; &quot;${info_dir}/host_interference_and_services.txt&quot; 2&gt;&amp;1
+}
+
+collect_env_phase_snapshot() {
+    local phase=&quot;$1&quot;
+    local snap_dir=&quot;$2&quot;
+
+    # Host 温度・RAPL・選択CPU現在クロックのスナップショット
+    {
+        echo &quot;timestamp_jst=$(jst_now)&quot;
+        echo &quot;===== selected CPU frequencies (kHz) =====&quot;
+        local cpu
+        for cpu in ${BENCHMARK_CPU_CORES//,/ }; do
+            printf &#x27;cpu%s_scaling_cur_freq=%s\n&#x27; &quot;${cpu}&quot; &quot;$(cat &quot;/sys/devices/system/cpu/cpu${cpu}/cpufreq/scaling_cur_freq&quot; 2&gt;/dev/null || echo NA)&quot;
+        done
+        echo &quot;===== hwmon temperatures (millidegree C) =====&quot;
+        local hw name t label val
+        for hw in /sys/class/hwmon/hwmon*; do
+            [[ -d &quot;${hw}&quot; ]] || continue
+            name=&quot;$(cat &quot;${hw}/name&quot; 2&gt;/dev/null || basename &quot;${hw}&quot;)&quot;
+            for t in &quot;${hw}&quot;/temp*_input; do
+                [[ -r &quot;${t}&quot; ]] || continue
+                label=&quot;$(cat &quot;${t%_input}_label&quot; 2&gt;/dev/null || basename &quot;${t%_input}&quot;)&quot;
+                val=&quot;$(cat &quot;${t}&quot; 2&gt;/dev/null || echo NA)&quot;
+                printf &#x27;%s | %s = %s\n&#x27; &quot;${name}&quot; &quot;${label}&quot; &quot;${val}&quot;
+            done
+        done
+        echo &quot;===== RAPL energy_uj =====&quot;
+        local rapl
+        for rapl in /sys/class/powercap/intel-rapl*/energy_uj /sys/class/powercap/intel-rapl*/*/energy_uj; do
+            [[ -r &quot;${rapl}&quot; ]] || continue
+            printf &#x27;%s (%s) = %s\n&#x27; &quot;${rapl}&quot; &quot;$(cat &quot;$(dirname &quot;${rapl}&quot;)/name&quot; 2&gt;/dev/null || echo NA)&quot; &quot;$(cat &quot;${rapl}&quot; 2&gt;/dev/null || echo NA)&quot;
+        done
+    } &gt; &quot;${snap_dir}/host_thermal_power_${phase}.txt&quot; 2&gt;&amp;1
+}
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/kvm/env_kvm.sh</span><span class="acc-meta">138行 · KVM 環境検証（ハイパーバイザ検出・4 vCPU・virtio デバイス採取）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/kvm/env_kvm.sh（138 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+# =============================================================================
+# env_kvm.sh (KVM ゲスト環境専用の検証・システム情報収集)
+# =============================================================================
+
+validate_environment() {
+    # 1. Dockerコンテナ内で誤実行していないか確認（DOKとの取り違え防止）
+    if [[ -f /.dockerenv ]]; then
+        log &quot;ERROR: Detected /.dockerenv. Inside a container on KVM, use scripts/dok/run-dok.sh instead of run-kvm.sh.&quot;
+        exit 1
+    fi
+
+    # 2. KVM / ハイパーバイザ環境であることを確認（Hostでの誤実行防止）
+    local virt=&quot;&quot;
+    if command -v systemd-detect-virt &gt;/dev/null 2&gt;&amp;1; then
+        virt=&quot;$(systemd-detect-virt 2&gt;/dev/null || true)&quot;
+    fi
+    if [[ &quot;${virt}&quot; == &quot;none&quot; ]] || { [[ -z &quot;${virt}&quot; ]] &amp;&amp; ! grep -qw &#x27;hypervisor&#x27; /proc/cpuinfo; }; then
+        log &quot;ERROR: Hypervisor not detected (systemd-detect-virt=&#x27;${virt:-unknown}&#x27;). Run KVM benchmark inside the KVM guest, not on the bare-metal Host.&quot;
+        exit 1
+    fi
+
+    # 3. ゲスト内実効CPU数=4の検証
+    if [[ $(cpu_list_count &quot;${EFFECTIVE_CPU_CORES:-}&quot;) -ne 4 ]]; then
+        log &quot;ERROR: KVM guest requested ${BENCHMARK_CPU_CORES} but effective CPUs are ${EFFECTIVE_CPU_CORES:-none}&quot;
+        exit 1
+    fi
+    local online_cpus
+    online_cpus=&quot;$(nproc)&quot;
+    if [[ &quot;${online_cpus}&quot; -ne 4 ]]; then
+        log &quot;WARN: KVM guest has ${online_cpus} vCPUs online (expected 4). Check VM XML &lt;vcpu&gt;.&quot;
+    fi
+
+    # 4. ゲスト内で不要なDockerコンテナが動いていないか確認（DOK干渉防止）
+    if command -v docker &gt;/dev/null 2&gt;&amp;1; then
+        local active_containers
+        active_containers=&quot;$(docker ps --format &#x27;{{.Names}}&#x27; 2&gt;/dev/null || true)&quot;
+        if [[ -n &quot;${active_containers}&quot; ]]; then
+            log &quot;WARN: Running Docker containers detected inside KVM guest during KVM-only benchmark: ${active_containers}&quot;
+        fi
+    fi
+
+    log &quot;Verified KVM guest environment (virt=${virt:-hypervisor}, guest CPUs=${EFFECTIVE_CPU_CORES}, expected host ${BENCHMARK_CORE_TYPE}-CPUs=${BENCHMARK_HOST_CPUS}).&quot;
+}
+
+collect_env_system_info() {
+    local info_dir=&quot;$1&quot;
+
+    # 1. KVM ゲスト仮想化・CPU・クロックソース情報
+    {
+        echo &quot;===== KVM VM Metadata =====&quot;
+        echo &quot;KVM_VM_NAME=${KVM_VM_NAME:-unspecified}&quot;
+        echo &quot;DECLARED_HOST_CORE_TYPE=${BENCHMARK_CORE_TYPE:-unspecified}&quot;
+        echo &quot;DECLARED_HOST_CPUS=${BENCHMARK_HOST_CPUS:-unspecified}&quot;
+        echo &quot;GUEST_EFFECTIVE_CPUS=${EFFECTIVE_CPU_CORES:-unspecified}&quot;
+        echo &quot;NOTE: Verify actual host vCPU pinning via scripts/kvm/collect_kvm_host_info.sh on the Host.&quot;
+
+        echo
+        echo &quot;===== systemd-detect-virt =====&quot;
+        systemd-detect-virt 2&gt;&amp;1 || true
+
+        echo
+        echo &quot;===== hypervisor &amp; model in /proc/cpuinfo =====&quot;
+        grep -E &#x27;^(model name|flags)&#x27; /proc/cpuinfo | head -n 4 || true
+
+        echo
+        echo &quot;===== clocksource =====&quot;
+        cat /sys/devices/system/clocksource/clocksource0/current_clocksource 2&gt;&amp;1 || true
+        cat /sys/devices/system/clocksource/clocksource0/available_clocksource 2&gt;&amp;1 || true
+
+        echo
+        echo &quot;===== guest lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE =====&quot;
+        lscpu -e=CPU,CORE,SOCKET,NODE,ONLINE 2&gt;&amp;1 || lscpu -e 2&gt;&amp;1 || true
+    } &gt; &quot;${info_dir}/kvm_guest_cpu_virt.txt&quot; 2&gt;&amp;1
+
+    # 2. 仮想デバイス (virtio-blk, virtio-scsi, virtio-net, virtio-balloon)
+    {
+        echo &quot;===== lspci (virtio / storage / network) =====&quot;
+        if command -v lspci &gt;/dev/null 2&gt;&amp;1; then
+            lspci -nn 2&gt;&amp;1 || true
+        else
+            echo &quot;lspci not installed&quot;
+        fi
+
+        echo
+        echo &quot;===== lsblk detail =====&quot;
+        lsblk -o NAME,MODEL,SIZE,ROTA,DISC-GRAN,TRAN,FSTYPE,MOUNTPOINT 2&gt;&amp;1 || lsblk 2&gt;&amp;1 || true
+
+        echo
+        echo &quot;===== block queue settings =====&quot;
+        local q
+        for q in /sys/block/*/queue/scheduler; do
+            [[ -r &quot;$q&quot; ]] &amp;&amp; printf &#x27;%s: %s\n&#x27; &quot;$q&quot; &quot;$(cat &quot;$q&quot;)&quot;
+        done
+    } &gt; &quot;${info_dir}/kvm_guest_devices.txt&quot; 2&gt;&amp;1
+
+    # 3. KVM ゲストネットワーク (virtio_net ドライバ・オフロード・MTU)
+    {
+        local nic=&quot;${KVM_NIC:-}&quot;
+        if [[ -z &quot;${nic}&quot; ]] &amp;&amp; command -v ip &gt;/dev/null 2&gt;&amp;1; then
+            nic=&quot;$(ip route get &quot;${IPERF_SERVER_IP}&quot; 2&gt;/dev/null | awk &#x27;{for(i=1;i&lt;=NF;i++) if($i==&quot;dev&quot;) {print $(i+1); exit}}&#x27; || true)&quot;
+        fi
+        echo &quot;detected_guest_nic=${nic:-unknown}&quot;
+        if [[ -n &quot;${nic}&quot; ]] &amp;&amp; command -v ethtool &gt;/dev/null 2&gt;&amp;1; then
+            echo &quot;===== ethtool -i ${nic} =====&quot;
+            ethtool -i &quot;${nic}&quot; 2&gt;&amp;1 || true
+            echo
+            echo &quot;===== ethtool -k ${nic} (offloads) =====&quot;
+            ethtool -k &quot;${nic}&quot; 2&gt;&amp;1 || true
+        else
+            echo &quot;ethtool unavailable or NIC undetected&quot;
+        fi
+    } &gt; &quot;${info_dir}/kvm_guest_network.txt&quot; 2&gt;&amp;1
+
+    # 4. ゲスト内 cgroup・サービス一覧
+    {
+        for setting in cpuset.cpus.effective cpu.max memory.max memory.swap.max; do
+            if [[ -r &quot;/sys/fs/cgroup/${setting}&quot; ]]; then
+                printf &#x27;%s: %s\n&#x27; &quot;${setting}&quot; &quot;$(cat &quot;/sys/fs/cgroup/${setting}&quot;)&quot;
+            fi
+        done
+        echo
+        echo &quot;===== running systemd services (guest) =====&quot;
+        systemctl list-units --type=service --state=running --no-pager 2&gt;&amp;1 || true
+    } &gt; &quot;${info_dir}/kvm_guest_services_cgroup.txt&quot; 2&gt;&amp;1
+}
+
+collect_env_phase_snapshot() {
+    local phase=&quot;$1&quot;
+    local snap_dir=&quot;$2&quot;
+    {
+        echo &quot;timestamp_jst=$(jst_now)&quot;
+        echo &quot;===== guest /proc/stat cpu lines =====&quot;
+        grep &#x27;^cpu&#x27; /proc/stat 2&gt;/dev/null || true
+        echo &quot;===== steal / virtio irq summary =====&quot;
+        grep -iE &#x27;virtio|vring|timer|rescheduling&#x27; /proc/interrupts 2&gt;/dev/null || true
+    } &gt; &quot;${snap_dir}/kvm_guest_stat_${phase}.txt&quot; 2&gt;&amp;1
+}
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/docker/env_docker.sh</span><span class="acc-meta">109行 · Docker 環境検証（cgroup v2 cpuset 一致確認・非ハイパーバイザ確認）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/docker/env_docker.sh（109 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+# =============================================================================
+# env_docker.sh (Host 上の Docker コンテナ内専用検証・システム情報収集)
+# =============================================================================
+
+validate_environment() {
+    # 1. コンテナ内であることを確認
+    local in_container=0
+    if [[ -f /.dockerenv ]] || grep -qaE &#x27;docker|containerd|kubepods&#x27; /proc/1/cgroup 2&gt;/dev/null; then
+        in_container=1
+    elif command -v systemd-detect-virt &gt;/dev/null 2&gt;&amp;1 &amp;&amp; systemd-detect-virt -c &gt;/dev/null 2&gt;&amp;1; then
+        in_container=1
+    fi
+    if [[ &quot;${in_container}&quot; -ne 1 ]]; then
+        log &quot;ERROR: Not running inside a Docker container. Use scripts/docker/launch-docker.sh on Host, or scripts/host/run-host.sh for Host.&quot;
+        exit 1
+    fi
+
+    # 2. ハイパーバイザ（KVM）上でないことを確認（DOKとの取り違え防止）
+    if grep -qw &#x27;hypervisor&#x27; /proc/cpuinfo 2&gt;/dev/null; then
+        log &quot;ERROR: Hypervisor CPU flag detected inside Docker container. For Docker on KVM, use scripts/dok/run-dok.sh (or launch-dok.sh).&quot;
+        exit 1
+    fi
+
+    # 3. コンテナの --cpuset-cpus 実効設定が指定CPUと完全一致することを確認
+    if [[ $(cpu_list_count &quot;${EFFECTIVE_CPU_CORES:-}&quot;) -ne 4 ]]; then
+        log &quot;ERROR: Docker benchmark requested ${BENCHMARK_CPU_CORES} but got ${EFFECTIVE_CPU_CORES:-none}&quot;
+        exit 1
+    fi
+    local inherited
+    inherited=&quot;$(awk &#x27;/^Cpus_allowed_list:/ {print $2}&#x27; /proc/self/status)&quot;
+    if [[ &quot;${inherited}&quot; != &quot;${EFFECTIVE_CPU_CORES}&quot; ]]; then
+        log &quot;ERROR: Container cpuset mismatch. Start container with --cpuset-cpus=${BENCHMARK_CPU_CORES} (inherited=&#x27;${inherited}&#x27;, effective=&#x27;${EFFECTIVE_CPU_CORES}&#x27;).&quot;
+        exit 1
+    fi
+
+    log &quot;Verified Host-Docker container environment (cpuset=${inherited}, core_type=${BENCHMARK_CORE_TYPE}).&quot;
+}
+
+collect_env_system_info() {
+    local info_dir=&quot;$1&quot;
+
+    # 1. コンテナ cgroup v2 制限値・実効 cpuset / memory / swap / pids
+    {
+        echo &quot;===== Container Identity =====&quot;
+        echo &quot;HOSTNAME=$(hostname)&quot;
+        echo &quot;DOCKERENV=$( [[ -f /.dockerenv ]] &amp;&amp; echo present || echo absent )&quot;
+        echo &quot;DECLARED_HOST_CORE_TYPE=${BENCHMARK_CORE_TYPE:-unspecified}&quot;
+        echo &quot;DECLARED_HOST_CPUS=${BENCHMARK_HOST_CPUS:-unspecified}&quot;
+        echo &quot;DOCKER_IMAGE=${DOCKER_IMAGE:-unspecified}&quot;
+        echo &quot;DOCKER_NETWORK=${DOCKER_NETWORK:-unspecified}&quot;
+
+        echo
+        echo &quot;===== /proc/self/status (Cpus/Mems allowed) =====&quot;
+        grep -E &#x27;^(Cpus_allowed|Mems_allowed)&#x27; /proc/self/status 2&gt;/dev/null || true
+
+        echo
+        echo &quot;===== /proc/1/cgroup =====&quot;
+        cat /proc/1/cgroup 2&gt;/dev/null || true
+
+        echo
+        echo &quot;===== cgroup v2 limits (/sys/fs/cgroup) =====&quot;
+        local setting
+        for setting in cpuset.cpus cpuset.cpus.effective cpuset.mems cpuset.mems.effective \
+                       cpu.max cpu.weight memory.max memory.swap.max memory.current pids.max; do
+            if [[ -r &quot;/sys/fs/cgroup/${setting}&quot; ]]; then
+                printf &#x27;%s: %s\n&#x27; &quot;${setting}&quot; &quot;$(cat &quot;/sys/fs/cgroup/${setting}&quot;)&quot;
+            fi
+        done
+    } &gt; &quot;${info_dir}/docker_container_cgroup.txt&quot; 2&gt;&amp;1
+
+    # 2. コンテナ内のファイルシステム・バインドマウント・overlayfs 確認
+    {
+        echo &quot;===== findmnt (overlayfs vs bind mounts) =====&quot;
+        findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS 2&gt;&amp;1 || mount 2&gt;&amp;1 || true
+        echo
+        echo &quot;===== /proc/self/mountinfo =====&quot;
+        cat /proc/self/mountinfo 2&gt;/dev/null || true
+    } &gt; &quot;${info_dir}/docker_container_storage.txt&quot; 2&gt;&amp;1
+
+    # 3. コンテナネットワーク・MTU・DNS・経路
+    {
+        echo &quot;===== ip -br link =====&quot;
+        ip -br link 2&gt;&amp;1 || true
+        echo
+        echo &quot;===== ip route =====&quot;
+        ip route 2&gt;&amp;1 || true
+        echo
+        echo &quot;===== ip route get ${IPERF_SERVER_IP} =====&quot;
+        ip route get &quot;${IPERF_SERVER_IP}&quot; 2&gt;&amp;1 || true
+        echo
+        echo &quot;===== /etc/resolv.conf =====&quot;
+        cat /etc/resolv.conf 2&gt;/dev/null || true
+    } &gt; &quot;${info_dir}/docker_container_network.txt&quot; 2&gt;&amp;1
+}
+
+collect_env_phase_snapshot() {
+    local phase=&quot;$1&quot;
+    local snap_dir=&quot;$2&quot;
+    {
+        echo &quot;timestamp_jst=$(jst_now)&quot;
+        for f in cpu.stat memory.stat memory.events memory.current memory.swap.current; do
+            if [[ -r &quot;/sys/fs/cgroup/${f}&quot; ]]; then
+                echo &quot;===== cgroup ${f} =====&quot;
+                cat &quot;/sys/fs/cgroup/${f}&quot; 2&gt;/dev/null || true
+            fi
+        done
+    } &gt; &quot;${snap_dir}/docker_cgroup_stat_${phase}.txt&quot; 2&gt;&amp;1
+}
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/dok/env_dok.sh</span><span class="acc-meta">115行 · DOK 環境検証（二重仮想化環境の確認・cgroup v2 検証）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/dok/env_dok.sh（115 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+# =============================================================================
+# env_dok.sh (DOK: KVM ゲスト上の Docker コンテナ内専用検証・システム情報収集)
+# =============================================================================
+
+validate_environment() {
+    # 1. コンテナ内であることを確認
+    local in_container=0
+    if [[ -f /.dockerenv ]] || grep -qaE &#x27;docker|containerd|kubepods&#x27; /proc/1/cgroup 2&gt;/dev/null; then
+        in_container=1
+    elif command -v systemd-detect-virt &gt;/dev/null 2&gt;&amp;1 &amp;&amp; systemd-detect-virt -c &gt;/dev/null 2&gt;&amp;1; then
+        in_container=1
+    fi
+    if [[ &quot;${in_container}&quot; -ne 1 ]]; then
+        log &quot;ERROR: Not running inside a Docker container. Use scripts/dok/launch-dok.sh on the KVM guest.&quot;
+        exit 1
+    fi
+
+    # 2. 外側がハイパーバイザ（KVM）であることを確認（Host上のDockerとの取り違え防止）
+    if ! grep -qw &#x27;hypervisor&#x27; /proc/cpuinfo 2&gt;/dev/null; then
+        log &quot;ERROR: Hypervisor CPU flag NOT detected. This looks like Docker directly on Host, not Docker on KVM (use scripts/docker/launch-docker.sh).&quot;
+        exit 1
+    fi
+
+    # 3. ゲスト内4 vCPUへの --cpuset-cpus 一致を厳密確認
+    if [[ $(cpu_list_count &quot;${EFFECTIVE_CPU_CORES:-}&quot;) -ne 4 ]]; then
+        log &quot;ERROR: DOK benchmark requested ${BENCHMARK_CPU_CORES} but got ${EFFECTIVE_CPU_CORES:-none}&quot;
+        exit 1
+    fi
+    local inherited
+    inherited=&quot;$(awk &#x27;/^Cpus_allowed_list:/ {print $2}&#x27; /proc/self/status)&quot;
+    if [[ &quot;${inherited}&quot; != &quot;${EFFECTIVE_CPU_CORES}&quot; ]]; then
+        log &quot;ERROR: DOK container cpuset mismatch. Start container with --cpuset-cpus=${BENCHMARK_CPU_CORES} (inherited=&#x27;${inherited}&#x27;, effective=&#x27;${EFFECTIVE_CPU_CORES}&#x27;).&quot;
+        exit 1
+    fi
+
+    log &quot;Verified DOK (Docker on KVM) environment (guest cpuset=${inherited}, declared host ${BENCHMARK_CORE_TYPE}-CPUs=${BENCHMARK_HOST_CPUS}).&quot;
+}
+
+collect_env_system_info() {
+    local info_dir=&quot;$1&quot;
+
+    # 1. 二重仮想化（KVM + Docker）メタデータ・cgroup v2 制限
+    {
+        echo &quot;===== DOK (Docker on KVM) Identity =====&quot;
+        echo &quot;HOSTNAME=$(hostname)&quot;
+        echo &quot;KVM_VM_NAME=${KVM_VM_NAME:-unspecified}&quot;
+        echo &quot;DECLARED_HOST_CORE_TYPE=${BENCHMARK_CORE_TYPE:-unspecified}&quot;
+        echo &quot;DECLARED_HOST_CPUS=${BENCHMARK_HOST_CPUS:-unspecified}&quot;
+        echo &quot;GUEST_EFFECTIVE_CPUS=${EFFECTIVE_CPU_CORES:-unspecified}&quot;
+        echo &quot;DOCKER_IMAGE=${DOCKER_IMAGE:-unspecified}&quot;
+        echo &quot;DOCKER_NETWORK=${DOCKER_NETWORK:-unspecified}&quot;
+        echo &quot;NOTE: Verify actual outer-VM host pinning via scripts/kvm/collect_kvm_host_info.sh on the Host.&quot;
+
+        echo
+        echo &quot;===== hypervisor CPU flag =====&quot;
+        grep -E &#x27;^(model name|flags)&#x27; /proc/cpuinfo | head -n 4 || true
+
+        echo
+        echo &quot;===== /proc/self/status (Cpus/Mems allowed) =====&quot;
+        grep -E &#x27;^(Cpus_allowed|Mems_allowed)&#x27; /proc/self/status 2&gt;/dev/null || true
+
+        echo
+        echo &quot;===== /proc/1/cgroup =====&quot;
+        cat /proc/1/cgroup 2&gt;/dev/null || true
+
+        echo
+        echo &quot;===== cgroup v2 limits (/sys/fs/cgroup) =====&quot;
+        local setting
+        for setting in cpuset.cpus cpuset.cpus.effective cpuset.mems cpuset.mems.effective \
+                       cpu.max cpu.weight memory.max memory.swap.max memory.current pids.max; do
+            if [[ -r &quot;/sys/fs/cgroup/${setting}&quot; ]]; then
+                printf &#x27;%s: %s\n&#x27; &quot;${setting}&quot; &quot;$(cat &quot;/sys/fs/cgroup/${setting}&quot;)&quot;
+            fi
+        done
+    } &gt; &quot;${info_dir}/dok_container_cgroup.txt&quot; 2&gt;&amp;1
+
+    # 2. コンテナ内ファイルシステム・バインドマウント
+    {
+        echo &quot;===== findmnt (overlayfs vs guest bind mounts) =====&quot;
+        findmnt -o TARGET,SOURCE,FSTYPE,OPTIONS 2&gt;&amp;1 || mount 2&gt;&amp;1 || true
+        echo
+        echo &quot;===== /proc/self/mountinfo =====&quot;
+        cat /proc/self/mountinfo 2&gt;/dev/null || true
+    } &gt; &quot;${info_dir}/dok_container_storage.txt&quot; 2&gt;&amp;1
+
+    # 3. コンテナ内ネットワーク（コンテナbridge -&gt; KVM virtio_net -&gt; ホスト経路の末端情報）
+    {
+        echo &quot;===== ip -br link =====&quot;
+        ip -br link 2&gt;&amp;1 || true
+        echo
+        echo &quot;===== ip route =====&quot;
+        ip route 2&gt;&amp;1 || true
+        echo
+        echo &quot;===== ip route get ${IPERF_SERVER_IP} =====&quot;
+        ip route get &quot;${IPERF_SERVER_IP}&quot; 2&gt;&amp;1 || true
+        echo
+        echo &quot;===== /etc/resolv.conf =====&quot;
+        cat /etc/resolv.conf 2&gt;/dev/null || true
+    } &gt; &quot;${info_dir}/dok_container_network.txt&quot; 2&gt;&amp;1
+}
+
+collect_env_phase_snapshot() {
+    local phase=&quot;$1&quot;
+    local snap_dir=&quot;$2&quot;
+    {
+        echo &quot;timestamp_jst=$(jst_now)&quot;
+        for f in cpu.stat memory.stat memory.events memory.current memory.swap.current; do
+            if [[ -r &quot;/sys/fs/cgroup/${f}&quot; ]]; then
+                echo &quot;===== cgroup ${f} =====&quot;
+                cat &quot;/sys/fs/cgroup/${f}&quot; 2&gt;/dev/null || true
+            fi
+        done
+    } &gt; &quot;${snap_dir}/dok_cgroup_stat_${phase}.txt&quot; 2&gt;&amp;1
+}
+</pre>
+          </div>
+        </details>
+      </div>
+      <div class="tab-panel" data-tabgroup="scripts" data-panel="sc-opt">
+        <p>ネットワーク最適化（UDP スイープ）・実用 Nginx / PostgreSQL 18 ベンチマーク・KVM DNAT 転送</p>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/opt4_network_sweep.sh</span><span class="acc-meta">92行 · OPT-4: iperf3 UDP 目標レートスイープ（200M / 500M / 800M / 1G）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/opt4_network_sweep.sh（92 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+# =============================================================================
+# opt4_network_sweep.sh
+# Phase 2 ネットワーク最適化実験（OPT-4）を一括実行するスクリプトです：
+#   1. Docker --network bridge vs --network host 比較（P/E）
+#   2. UDP 目標送信レートスイープ（200M / 500M / 800M / 1G）＋ --get-server-output
+# ※実行前に対向機 (192.168.50.65) で `iperf3 -s` を起動しておいてください。
+# =============================================================================
+set -euo pipefail
+
+SCRIPTS_ROOT=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+# shellcheck source=/dev/null
+source &quot;${SCRIPTS_ROOT}/benchmark.conf&quot;
+
+RUNS=5
+RATES=&quot;200M,500M,800M,1G&quot;
+CORES=&quot;P,E&quot;
+INCLUDE_KVM=1
+KVM_SSH_TARGET=&quot;${BENCHMARK_KVM_SSH:-benchmark@192.168.122.241}&quot;
+
+while (( $# )); do
+    case &quot;$1&quot; in
+        --runs) RUNS=&quot;$2&quot;; shift 2 ;;
+        --rates) RATES=&quot;$2&quot;; shift 2 ;;
+        --cores) CORES=&quot;$2&quot;; shift 2 ;;
+        --no-kvm) INCLUDE_KVM=0; shift ;;
+        --help|-h)
+            cat &lt;&lt;EOF
+Usage: bash $0 [--runs N] [--rates 200M,500M,800M,1G] [--cores P,E] [--no-kvm]
+対向機 ${IPERF_SERVER_IP}:5201 で iperf3 -s が稼働している状態で Host 上から実行します。
+EOF
+            exit 0
+            ;;
+        *) echo &quot;ERROR: Unknown option: $1&quot; &gt;&amp;2; exit 1 ;;
+    esac
+done
+
+echo &quot;[$(TZ=&quot;Asia/Tokyo&quot; date -Iseconds)] Checking iperf3 server ${IPERF_SERVER_IP}:5201 ...&quot;
+if ! timeout 3 bash -c &quot;&lt;/dev/tcp/${IPERF_SERVER_IP}/5201&quot; 2&gt;/dev/null; then
+    echo &quot;ERROR: ${IPERF_SERVER_IP}:5201 is unreachable. Start &#x27;iperf3 -s&#x27; on the peer PC first.&quot; &gt;&amp;2
+    exit 1
+fi
+
+IFS=&#x27;,&#x27; read -r -a RATE_ARR &lt;&lt;&lt; &quot;${RATES}&quot;
+IFS=&#x27;,&#x27; read -r -a CORE_ARR &lt;&lt;&lt; &quot;${CORES}&quot;
+
+# 1. Host &amp; Docker (bridge vs host)
+for core in &quot;${CORE_ARR[@]}&quot;; do
+    for rate in &quot;${RATE_ARR[@]}&quot;; do
+        echo &quot;=== OPT-4 Host core=${core} udp=${rate} (runs=${RUNS}) ===&quot;
+        BENCHMARK_IPERF_UDP_RATE=&quot;${rate}&quot; bash &quot;${SCRIPTS_ROOT}/host/run-host.sh&quot; &quot;${core}&quot; iperf3 --runs &quot;${RUNS}&quot; &quot;opt4-udp-${rate}&quot;
+        sleep 4
+
+        echo &quot;=== OPT-4 Docker(bridge) core=${core} udp=${rate} (runs=${RUNS}) ===&quot;
+        BENCHMARK_DOCKER_NETWORK=&quot;bridge&quot; BENCHMARK_IPERF_UDP_RATE=&quot;${rate}&quot; \
+            bash &quot;${SCRIPTS_ROOT}/docker/launch-docker.sh&quot; &quot;${core}&quot; iperf3 --runs &quot;${RUNS}&quot; &quot;opt4-bridge-udp-${rate}&quot;
+        sleep 4
+
+        echo &quot;=== OPT-4 Docker(host) core=${core} udp=${rate} (runs=${RUNS}) ===&quot;
+        BENCHMARK_DOCKER_NETWORK=&quot;host&quot; BENCHMARK_IPERF_UDP_RATE=&quot;${rate}&quot; \
+            BENCHMARK_MONITOR_URL=&quot;http://127.0.0.1:8765&quot; \
+            bash &quot;${SCRIPTS_ROOT}/docker/launch-docker.sh&quot; &quot;${core}&quot; iperf3 --runs &quot;${RUNS}&quot; &quot;opt4-hostnet-udp-${rate}&quot;
+        sleep 4
+    done
+done
+
+# 2. KVM &amp; DOK (bridge vs host)
+if [[ &quot;${INCLUDE_KVM}&quot; -eq 1 ]]; then
+    for core in &quot;${CORE_ARR[@]}&quot;; do
+        pin_mode=&quot;p-shared&quot;
+        [[ &quot;${core}&quot; == &quot;E&quot; ]] &amp;&amp; pin_mode=&quot;e-shared&quot;
+        bash &quot;${SCRIPTS_ROOT}/kvm/set_kvm_pinning.sh&quot; &quot;${pin_mode}&quot; ubuntu-bench
+        for rate in &quot;${RATE_ARR[@]}&quot;; do
+            echo &quot;=== OPT-4 KVM core=${core} udp=${rate} (runs=${RUNS}) ===&quot;
+            ssh -o BatchMode=yes &quot;${KVM_SSH_TARGET}&quot; \
+                &quot;cd ~/Laboratory-Data-File &amp;&amp; BENCHMARK_IPERF_UDP_RATE=${rate} bash scripts/kvm/run-kvm.sh ${core} iperf3 --runs ${RUNS} opt4-udp-${rate}&quot;
+            sleep 4
+
+            echo &quot;=== OPT-4 DOK(bridge) core=${core} udp=${rate} (runs=${RUNS}) ===&quot;
+            ssh -o BatchMode=yes &quot;${KVM_SSH_TARGET}&quot; \
+                &quot;cd ~/Laboratory-Data-File &amp;&amp; BENCHMARK_DOCKER_NETWORK=bridge BENCHMARK_IPERF_UDP_RATE=${rate} bash scripts/dok/launch-dok.sh ${core} iperf3 --runs ${RUNS} opt4-bridge-udp-${rate}&quot;
+            sleep 4
+
+            echo &quot;=== OPT-4 DOK(host) core=${core} udp=${rate} (runs=${RUNS}) ===&quot;
+            ssh -o BatchMode=yes &quot;${KVM_SSH_TARGET}&quot; \
+                &quot;cd ~/Laboratory-Data-File &amp;&amp; BENCHMARK_DOCKER_NETWORK=host BENCHMARK_IPERF_UDP_RATE=${rate} bash scripts/dok/launch-dok.sh ${core} iperf3 --runs ${RUNS} opt4-hostnet-udp-${rate}&quot;
+            sleep 4
+        done
+    done
+fi
+
+echo &quot;[$(TZ=&quot;Asia/Tokyo&quot; date -Iseconds)] OPT-4 network optimization sweep complete!&quot;
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/web_nginx_benchmark.sh</span><span class="acc-meta">118行 · Phase 3A: Nginx + wrk 外部負荷測定スクリプト</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/web_nginx_benchmark.sh（118 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+# =============================================================================
+# web_nginx_benchmark.sh
+# 外部負荷生成機から Nginx 静的配信を wrk で測定するスクリプトです。
+# ウォームアップ30秒＋本測定60秒を各同時接続数（既定: 16,128）で実行し、
+# runs_timeline.csv と resource-monitor-20261116 への同期マーカーを自動記録します。
+# =============================================================================
+set -euo pipefail
+
+SCRIPT_DIR=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+# shellcheck source=/dev/null
+source &quot;${SCRIPT_DIR}/common.sh&quot;
+
+WEB_TARGET_URL=&quot;&quot;
+WEB_CONCURRENCIES=&quot;${BENCHMARK_WRK_CONCURRENCIES:-16,128}&quot;
+WEB_THREADS=&quot;${BENCHMARK_WRK_THREADS:-4}&quot;
+WEB_WARMUP=&quot;${BENCHMARK_WRK_WARMUP:-30s}&quot;
+WEB_DURATION=&quot;${BENCHMARK_WRK_DURATION:-60s}&quot;
+WEB_TIMEOUT=&quot;${BENCHMARK_WRK_TIMEOUT:-5s}&quot;
+TARGET_ENV=&quot;Host&quot;
+TARGET_CORE=&quot;P&quot;
+TARGET_HOST_CPUS=&quot;${HOST_P_CPUS}&quot;
+LABEL=&quot;&quot;
+
+usage() {
+    cat &lt;&lt;EOF
+Usage: bash $0 --url URL --env Host|KVM|Docker|DOK --core P|E [options] [LABEL]
+
+Options:
+  --url URL            測定対象URL（例: http://192.168.50.13/bench.bin）
+  --env ENV            対象環境（Host | KVM | Docker | DOK）
+  --core P|E           対象コア種別（P | E）
+  --runs N             反復回数（既定: ${BENCHMARK_RUNS}）
+  --conns LIST         同時接続数カンマ区切り（既定: ${WEB_CONCURRENCIES}）
+  --threads N          wrkスレッド数（既定: ${WEB_THREADS}）
+  --warmup DUR         ウォームアップ時間（既定: ${WEB_WARMUP}）
+  --duration DUR       本測定時間（既定: ${WEB_DURATION}）
+  --cooldown SEC       run間クールダウン秒（既定: ${BENCHMARK_COOLDOWN_SECONDS}）
+  --monitor-url URL    対象ホストの resource-monitor URL（例: http://192.168.50.13:8765）
+EOF
+}
+
+while (( $# )); do
+    case &quot;$1&quot; in
+        --url) WEB_TARGET_URL=&quot;$2&quot;; shift 2 ;;
+        --env) TARGET_ENV=&quot;$2&quot;; shift 2 ;;
+        --core) TARGET_CORE=&quot;$2&quot;; shift 2 ;;
+        --runs) BENCHMARK_RUNS=&quot;$2&quot;; shift 2 ;;
+        --conns) WEB_CONCURRENCIES=&quot;$2&quot;; shift 2 ;;
+        --threads) WEB_THREADS=&quot;$2&quot;; shift 2 ;;
+        --warmup) WEB_WARMUP=&quot;$2&quot;; shift 2 ;;
+        --duration) WEB_DURATION=&quot;$2&quot;; shift 2 ;;
+        --cooldown) BENCHMARK_COOLDOWN_SECONDS=&quot;$2&quot;; shift 2 ;;
+        --monitor-url) MONITOR_URL=&quot;$2&quot;; shift 2 ;;
+        --help|-h) usage; exit 0 ;;
+        -*) echo &quot;ERROR: Unknown option: $1&quot; &gt;&amp;2; exit 1 ;;
+        *) LABEL=&quot;$1&quot;; shift ;;
+    esac
+done
+
+if [[ -z &quot;${WEB_TARGET_URL}&quot; ]]; then
+    echo &quot;ERROR: --url is required.&quot; &gt;&amp;2
+    usage
+    exit 1
+fi
+case &quot;${TARGET_CORE}&quot; in
+    P) TARGET_HOST_CPUS=&quot;${HOST_P_CPUS}&quot; ;;
+    E) TARGET_HOST_CPUS=&quot;${HOST_E_CPUS}&quot; ;;
+    *) echo &quot;ERROR: --core must be P or E.&quot; &gt;&amp;2; exit 1 ;;
+esac
+
+export BENCHMARK_ENVIRONMENT=&quot;${TARGET_ENV}&quot;
+export BENCHMARK_CORE_TYPE=&quot;${TARGET_CORE}&quot;
+export BENCHMARK_HOST_CPUS=&quot;${TARGET_HOST_CPUS}&quot;
+export BENCHMARK_LOCAL_ONLY=1
+CPU_PREFIX=()
+validate_environment() { :; }
+
+if [[ &quot;${TARGET_ENV}&quot; == &quot;KVM&quot; || &quot;${TARGET_ENV}&quot; == &quot;DOK&quot; ]]; then
+    MONITOR_NAMES=&quot;qemu-system-x86,vhost&quot;
+else
+    MONITOR_NAMES=&quot;nginx&quot;
+fi
+
+start_benchmark web-nginx wrk &quot;${MONITOR_NAMES}&quot;
+
+# 事前疎通確認（HTTP 200 とSHA-256記録）
+if command -v curl &gt;/dev/null 2&gt;&amp;1; then
+    curl -fsSI --max-time 5 &quot;${WEB_TARGET_URL}&quot; &gt; &quot;${RUN_DIR}/system_info/web_preflight_headers.txt&quot;
+    curl -fsS --max-time 10 &quot;${WEB_TARGET_URL}&quot; | sha256sum &gt; &quot;${RUN_DIR}/system_info/web_preflight_sha256.txt&quot;
+fi
+
+IFS=&#x27;,&#x27; read -r -a CONN_LIST &lt;&lt;&lt; &quot;${WEB_CONCURRENCIES}&quot;
+
+for ((RUN_NUMBER=1; RUN_NUMBER&lt;=BENCHMARK_RUNS; RUN_NUMBER++)); do
+    OUT_DIR=&quot;${RUN_DIR}/wrk/run$(printf &#x27;%02d&#x27; &quot;${RUN_NUMBER}&quot;)&quot;
+    mkdir -p &quot;${OUT_DIR}&quot;
+    record_timeline_event &quot;run_start&quot; &quot;web-nginx&quot; &quot;${RUN_NUMBER}&quot; &quot;all&quot; &quot;&quot; &quot;&quot; &quot;url=${WEB_TARGET_URL}&quot;
+
+    for conn in &quot;${CONN_LIST[@]}&quot;; do
+        log &quot;wrk warmup: run ${RUN_NUMBER}/${BENCHMARK_RUNS}, c=${conn} (${WEB_WARMUP})&quot;
+        record_timeline_event &quot;phase_start&quot; &quot;web-nginx&quot; &quot;${RUN_NUMBER}&quot; &quot;warmup_c${conn}&quot; &quot;&quot; &quot;&quot; &quot;c=${conn} t=${WEB_THREADS} d=${WEB_WARMUP}&quot;
+        wrk -t&quot;${WEB_THREADS}&quot; -c&quot;${conn}&quot; -d&quot;${WEB_WARMUP}&quot; --timeout &quot;${WEB_TIMEOUT}&quot; &quot;${WEB_TARGET_URL}&quot; \
+            &gt; &quot;${OUT_DIR}/wrk_c${conn}_warmup.txt&quot; 2&gt;&amp;1
+        record_timeline_event &quot;phase_end&quot; &quot;web-nginx&quot; &quot;${RUN_NUMBER}&quot; &quot;warmup_c${conn}&quot; &quot;&quot; &quot;0&quot; &quot;&quot;
+
+        log &quot;wrk measure: run ${RUN_NUMBER}/${BENCHMARK_RUNS}, c=${conn} (${WEB_DURATION})&quot;
+        record_timeline_event &quot;phase_start&quot; &quot;web-nginx&quot; &quot;${RUN_NUMBER}&quot; &quot;measure_c${conn}&quot; &quot;&quot; &quot;&quot; &quot;c=${conn} t=${WEB_THREADS} d=${WEB_DURATION}&quot;
+        wrk -t&quot;${WEB_THREADS}&quot; -c&quot;${conn}&quot; -d&quot;${WEB_DURATION}&quot; --timeout &quot;${WEB_TIMEOUT}&quot; --latency &quot;${WEB_TARGET_URL}&quot; \
+            &gt; &quot;${OUT_DIR}/wrk_c${conn}.txt&quot; 2&gt;&amp;1
+        record_timeline_event &quot;phase_end&quot; &quot;web-nginx&quot; &quot;${RUN_NUMBER}&quot; &quot;measure_c${conn}&quot; &quot;&quot; &quot;0&quot; &quot;&quot;
+    done
+
+    record_timeline_event &quot;run_end&quot; &quot;web-nginx&quot; &quot;${RUN_NUMBER}&quot; &quot;all&quot; &quot;&quot; &quot;0&quot; &quot;&quot;
+    cooldown_between_runs &quot;${RUN_NUMBER}&quot;
+done
+
+finish_benchmark
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/db_pgbench_benchmark.sh</span><span class="acc-meta">144行 · Phase 3B: PostgreSQL + pgbench 外部負荷測定スクリプト</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/db_pgbench_benchmark.sh（144 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+# =============================================================================
+# db_pgbench_benchmark.sh
+# 外部負荷生成機から PostgreSQL を pgbench で測定するスクリプトです。
+# select-only（読み取り専用）および tpcb-like（読み書き混在）を各接続数（既定: 8,32）で
+# ウォームアップ30秒＋本測定120秒実行し、取引ログ・runs_timeline.csv・monitorマーカーを保存します。
+# =============================================================================
+set -euo pipefail
+
+SCRIPT_DIR=&quot;$(cd &quot;$(dirname &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)&quot;
+# shellcheck source=/dev/null
+source &quot;${SCRIPT_DIR}/common.sh&quot;
+
+PG_HOST=&quot;&quot;
+PG_PORT=&quot;${BENCHMARK_PG_PORT:-5432}&quot;
+PG_USER=&quot;${BENCHMARK_PG_USER:-bench}&quot;
+PG_DB=&quot;${BENCHMARK_PG_DB:-benchdb}&quot;
+PG_CLIENTS=&quot;${BENCHMARK_PG_CLIENTS:-8,32}&quot;
+PG_JOBS=&quot;${BENCHMARK_PG_JOBS:-4}&quot;
+PG_WARMUP=&quot;${BENCHMARK_PG_WARMUP:-30}&quot;
+PG_DURATION=&quot;${BENCHMARK_PG_DURATION:-120}&quot;
+PG_MODES=&quot;${BENCHMARK_PG_MODES:-select-only,tpcb-like}&quot;
+PG_RESET_CMD=&quot;${BENCHMARK_PG_RESET_CMD:-}&quot;
+TARGET_ENV=&quot;Host&quot;
+TARGET_CORE=&quot;P&quot;
+TARGET_HOST_CPUS=&quot;${HOST_P_CPUS}&quot;
+LABEL=&quot;&quot;
+
+usage() {
+    cat &lt;&lt;EOF
+Usage: bash $0 --host DB_HOST --env Host|KVM|Docker|DOK --core P|E [options] [LABEL]
+
+Options:
+  --host HOST          PostgreSQL接続先IP/ホスト名
+  --port PORT          ポート番号（既定: ${PG_PORT}）
+  --user USER          接続ユーザー（既定: ${PG_USER}）
+  --db DBNAME          対象DB名（既定: ${PG_DB}）
+  --env ENV            対象環境（Host | KVM | Docker | DOK）
+  --core P|E           対象コア種別（P | E）
+  --runs N             反復回数（既定: ${BENCHMARK_RUNS}）
+  --clients LIST       同時接続数カンマ区切り（既定: ${PG_CLIENTS}）
+  --jobs N             pgbenchスレッド数（既定: ${PG_JOBS}）
+  --modes LIST         負荷種別（既定: ${PG_MODES}）
+  --warmup SEC         ウォームアップ秒（既定: ${PG_WARMUP}）
+  --duration SEC       本測定秒（既定: ${PG_DURATION}）
+  --reset-cmd CMD      tpcb-like各試行前に初期状態へ戻す任意コマンド
+  --cooldown SEC       run間クールダウン秒（既定: ${BENCHMARK_COOLDOWN_SECONDS}）
+  --monitor-url URL    対象ホストの resource-monitor URL（例: http://192.168.50.13:8765）
+EOF
+}
+
+while (( $# )); do
+    case &quot;$1&quot; in
+        --host) PG_HOST=&quot;$2&quot;; shift 2 ;;
+        --port) PG_PORT=&quot;$2&quot;; shift 2 ;;
+        --user) PG_USER=&quot;$2&quot;; shift 2 ;;
+        --db) PG_DB=&quot;$2&quot;; shift 2 ;;
+        --env) TARGET_ENV=&quot;$2&quot;; shift 2 ;;
+        --core) TARGET_CORE=&quot;$2&quot;; shift 2 ;;
+        --runs) BENCHMARK_RUNS=&quot;$2&quot;; shift 2 ;;
+        --clients) PG_CLIENTS=&quot;$2&quot;; shift 2 ;;
+        --jobs) PG_JOBS=&quot;$2&quot;; shift 2 ;;
+        --modes) PG_MODES=&quot;$2&quot;; shift 2 ;;
+        --warmup) PG_WARMUP=&quot;$2&quot;; shift 2 ;;
+        --duration) PG_DURATION=&quot;$2&quot;; shift 2 ;;
+        --reset-cmd) PG_RESET_CMD=&quot;$2&quot;; shift 2 ;;
+        --cooldown) BENCHMARK_COOLDOWN_SECONDS=&quot;$2&quot;; shift 2 ;;
+        --monitor-url) MONITOR_URL=&quot;$2&quot;; shift 2 ;;
+        --help|-h) usage; exit 0 ;;
+        -*) echo &quot;ERROR: Unknown option: $1&quot; &gt;&amp;2; exit 1 ;;
+        *) LABEL=&quot;$1&quot;; shift ;;
+    esac
+done
+
+if [[ -z &quot;${PG_HOST}&quot; ]]; then
+    echo &quot;ERROR: --host is required.&quot; &gt;&amp;2
+    usage
+    exit 1
+fi
+case &quot;${TARGET_CORE}&quot; in
+    P) TARGET_HOST_CPUS=&quot;${HOST_P_CPUS}&quot; ;;
+    E) TARGET_HOST_CPUS=&quot;${HOST_E_CPUS}&quot; ;;
+    *) echo &quot;ERROR: --core must be P or E.&quot; &gt;&amp;2; exit 1 ;;
+esac
+
+export BENCHMARK_ENVIRONMENT=&quot;${TARGET_ENV}&quot;
+export BENCHMARK_CORE_TYPE=&quot;${TARGET_CORE}&quot;
+export BENCHMARK_HOST_CPUS=&quot;${TARGET_HOST_CPUS}&quot;
+export BENCHMARK_LOCAL_ONLY=1
+CPU_PREFIX=()
+validate_environment() { :; }
+
+if [[ &quot;${TARGET_ENV}&quot; == &quot;KVM&quot; || &quot;${TARGET_ENV}&quot; == &quot;DOK&quot; ]]; then
+    MONITOR_NAMES=&quot;qemu-system-x86,vhost&quot;
+else
+    MONITOR_NAMES=&quot;postgres&quot;
+fi
+
+start_benchmark db-pgbench pgbench &quot;${MONITOR_NAMES}&quot;
+
+# PostgreSQL サーバー設定スナップショット（psqlがあれば取得）
+if command -v psql &gt;/dev/null 2&gt;&amp;1; then
+    psql -h &quot;${PG_HOST}&quot; -p &quot;${PG_PORT}&quot; -U &quot;${PG_USER}&quot; -d &quot;${PG_DB}&quot; -c \
+        &quot;SELECT name, setting, unit FROM pg_settings WHERE name IN (&#x27;shared_buffers&#x27;,&#x27;max_connections&#x27;,&#x27;fsync&#x27;,&#x27;synchronous_commit&#x27;,&#x27;wal_level&#x27;,&#x27;max_wal_size&#x27;,&#x27;checkpoint_timeout&#x27;,&#x27;effective_cache_size&#x27;) ORDER BY name;&quot; \
+        &gt; &quot;${RUN_DIR}/system_info/postgres_settings.txt&quot; 2&gt;&amp;1 || true
+fi
+
+IFS=&#x27;,&#x27; read -r -a CLIENT_LIST &lt;&lt;&lt; &quot;${PG_CLIENTS}&quot;
+IFS=&#x27;,&#x27; read -r -a MODE_LIST &lt;&lt;&lt; &quot;${PG_MODES}&quot;
+
+for ((RUN_NUMBER=1; RUN_NUMBER&lt;=BENCHMARK_RUNS; RUN_NUMBER++)); do
+    OUT_DIR=&quot;${RUN_DIR}/pgbench/run$(printf &#x27;%02d&#x27; &quot;${RUN_NUMBER}&quot;)&quot;
+    mkdir -p &quot;${OUT_DIR}&quot;
+    record_timeline_event &quot;run_start&quot; &quot;db-pgbench&quot; &quot;${RUN_NUMBER}&quot; &quot;all&quot; &quot;&quot; &quot;&quot; &quot;host=${PG_HOST}&quot;
+
+    for mode in &quot;${MODE_LIST[@]}&quot;; do
+        for clients in &quot;${CLIENT_LIST[@]}&quot;; do
+            if [[ &quot;${mode}&quot; == &quot;tpcb-like&quot; &amp;&amp; -n &quot;${PG_RESET_CMD}&quot; ]]; then
+                log &quot;Resetting DB before ${mode} c=${clients}...&quot;
+                bash -c &quot;${PG_RESET_CMD}&quot;
+            fi
+
+            log &quot;pgbench warmup: run ${RUN_NUMBER}/${BENCHMARK_RUNS}, mode=${mode}, c=${clients} (${PG_WARMUP}s)&quot;
+            record_timeline_event &quot;phase_start&quot; &quot;db-pgbench&quot; &quot;${RUN_NUMBER}&quot; &quot;warmup_${mode}_c${clients}&quot; &quot;&quot; &quot;&quot; &quot;&quot;
+            pgbench -h &quot;${PG_HOST}&quot; -p &quot;${PG_PORT}&quot; -U &quot;${PG_USER}&quot; \
+                -n -b &quot;${mode}&quot; -c &quot;${clients}&quot; -j &quot;${PG_JOBS}&quot; -T &quot;${PG_WARMUP}&quot; &quot;${PG_DB}&quot; \
+                &gt; &quot;${OUT_DIR}/pgbench_${mode}_c${clients}_warmup.txt&quot; 2&gt;&amp;1
+            record_timeline_event &quot;phase_end&quot; &quot;db-pgbench&quot; &quot;${RUN_NUMBER}&quot; &quot;warmup_${mode}_c${clients}&quot; &quot;&quot; &quot;0&quot; &quot;&quot;
+
+            log &quot;pgbench measure: run ${RUN_NUMBER}/${BENCHMARK_RUNS}, mode=${mode}, c=${clients} (${PG_DURATION}s)&quot;
+            record_timeline_event &quot;phase_start&quot; &quot;db-pgbench&quot; &quot;${RUN_NUMBER}&quot; &quot;measure_${mode}_c${clients}&quot; &quot;&quot; &quot;&quot; &quot;&quot;
+            pgbench -h &quot;${PG_HOST}&quot; -p &quot;${PG_PORT}&quot; -U &quot;${PG_USER}&quot; \
+                -n -b &quot;${mode}&quot; -c &quot;${clients}&quot; -j &quot;${PG_JOBS}&quot; -T &quot;${PG_DURATION}&quot; \
+                -l --log-prefix=&quot;${OUT_DIR}/txlog_${mode}_c${clients}&quot; &quot;${PG_DB}&quot; \
+                &gt; &quot;${OUT_DIR}/pgbench_${mode}_c${clients}.txt&quot; 2&gt;&amp;1
+            record_timeline_event &quot;phase_end&quot; &quot;db-pgbench&quot; &quot;${RUN_NUMBER}&quot; &quot;measure_${mode}_c${clients}&quot; &quot;&quot; &quot;0&quot; &quot;&quot;
+        done
+    done
+
+    record_timeline_event &quot;run_end&quot; &quot;db-pgbench&quot; &quot;${RUN_NUMBER}&quot; &quot;all&quot; &quot;&quot; &quot;0&quot; &quot;&quot;
+    cooldown_between_runs &quot;${RUN_NUMBER}&quot;
+done
+
+finish_benchmark
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">setup_phase3_instances.sh（Phase 3 構築用）</span><span class="acc-meta">155行 · Host / KVM 共通の非特権 Nginx(18080) ＆ PostgreSQL 18(15432, scale=50) 初期化スクリプト</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>setup_phase3_instances.sh（Phase 3 構築用）（155 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+# Configures identical unprivileged Nginx (port 18080) &amp; PostgreSQL 18 (port 15432)
+# benchmark directories on either Host or KVM guest.
+set -euo pipefail
+
+BASE_DIR=&quot;${HOME}/bench-phase3&quot;
+NGINX_DIR=&quot;${BASE_DIR}/nginx&quot;
+PG_DIR=&quot;${BASE_DIR}/pgdata&quot;
+PG_SOCK=&quot;${BASE_DIR}/pgsock&quot;
+PG_BIN=&quot;/usr/lib/postgresql/18/bin&quot;
+
+mkdir -p &quot;${NGINX_DIR}/html&quot; &quot;${NGINX_DIR}/logs&quot; &quot;${NGINX_DIR}/tmp&quot; &quot;${PG_SOCK}&quot;
+chmod 755 &quot;${BASE_DIR}&quot; &quot;${NGINX_DIR}&quot; &quot;${NGINX_DIR}/html&quot; &quot;${NGINX_DIR}/logs&quot; &quot;${NGINX_DIR}/tmp&quot;
+
+# Deterministic static payloads: 1 KiB (CPU/PPS-bound) and 4 KiB
+python3 -c &#x27;
+import os
+open(os.path.expanduser(&quot;~/bench-phase3/nginx/html/bench_1k.bin&quot;), &quot;wb&quot;).write(b&quot;A&quot; * 1024)
+open(os.path.expanduser(&quot;~/bench-phase3/nginx/html/bench_4k.bin&quot;), &quot;wb&quot;).write(b&quot;B&quot; * 4096)
+&#x27;
+
+cat &lt;&lt;EOF &gt; &quot;${NGINX_DIR}/nginx.conf&quot;
+worker_processes 4;
+pid ${NGINX_DIR}/nginx.pid;
+error_log ${NGINX_DIR}/logs/error.log warn;
+
+events {
+    worker_connections 4096;
+    use epoll;
+    multi_accept on;
+}
+
+http {
+    default_type application/octet-stream;
+    access_log off;
+    sendfile on;
+    tcp_nopush on;
+    tcp_nodelay on;
+    keepalive_timeout 65;
+    keepalive_requests 100000;
+
+    client_body_temp_path ${NGINX_DIR}/tmp/body;
+    proxy_temp_path ${NGINX_DIR}/tmp/proxy;
+    fastcgi_temp_path ${NGINX_DIR}/tmp/fastcgi;
+    uwsgi_temp_path ${NGINX_DIR}/tmp/uwsgi;
+    scgi_temp_path ${NGINX_DIR}/tmp/scgi;
+
+    server {
+        listen 0.0.0.0:18080 reuseport;
+        server_name _;
+        root ${NGINX_DIR}/html;
+        location / {
+            try_files \$uri =404;
+        }
+    }
+}
+EOF
+
+# Also create container-ready nginx.conf (same settings, /bench path)
+cat &lt;&lt;&#x27;EOF&#x27; &gt; &quot;${NGINX_DIR}/nginx_docker.conf&quot;
+worker_processes 4;
+pid /tmp/nginx.pid;
+error_log /tmp/nginx_error.log warn;
+
+events {
+    worker_connections 4096;
+    use epoll;
+    multi_accept on;
+}
+
+http {
+    default_type application/octet-stream;
+    access_log off;
+    sendfile on;
+    tcp_nopush on;
+    tcp_nodelay on;
+    keepalive_timeout 65;
+    keepalive_requests 100000;
+
+    client_body_temp_path /tmp/body;
+    proxy_temp_path /tmp/proxy;
+    fastcgi_temp_path /tmp/fastcgi;
+    uwsgi_temp_path /tmp/uwsgi;
+    scgi_temp_path /tmp/scgi;
+
+    server {
+        listen 0.0.0.0:18080 reuseport;
+        server_name _;
+        root /bench/html;
+        location / {
+            try_files $uri =404;
+        }
+    }
+}
+EOF
+
+# Validate native nginx config
+ulimit -n 65536 || true
+/usr/sbin/nginx -t -c &quot;${NGINX_DIR}/nginx.conf&quot; -p &quot;${NGINX_DIR}&quot;
+
+# Initialize dedicated PostgreSQL 18 cluster (unprivileged, identical across all envs)
+if [[ -f &quot;${PG_DIR}/postmaster.pid&quot; ]]; then
+    &quot;${PG_BIN}/pg_ctl&quot; -D &quot;${PG_DIR}&quot; -m fast stop || true
+fi
+rm -rf &quot;${PG_DIR}&quot;
+mkdir -p &quot;${PG_DIR}&quot;
+chmod 700 &quot;${PG_DIR}&quot;
+
+&quot;${PG_BIN}/initdb&quot; -D &quot;${PG_DIR}&quot; -U bench --auth=trust --encoding=UTF8 --locale=C.UTF-8 &gt;/dev/null
+
+cat &lt;&lt;EOF &gt;&gt; &quot;${PG_DIR}/postgresql.conf&quot;
+
+# === Phase 3 Unified Benchmark Settings ===
+listen_addresses = &#x27;*&#x27;
+port = 15432
+unix_socket_directories = &#x27;/tmp&#x27;
+max_connections = 200
+shared_buffers = 1GB
+effective_cache_size = 4GB
+work_mem = 16MB
+maintenance_work_mem = 256MB
+wal_level = replica
+max_wal_size = 2GB
+min_wal_size = 512MB
+checkpoint_timeout = 15min
+checkpoint_completion_target = 0.9
+fsync = on
+synchronous_commit = on
+log_checkpoints = on
+logging_collector = off
+EOF
+
+cat &lt;&lt;&#x27;EOF&#x27; &gt; &quot;${PG_DIR}/pg_hba.conf&quot;
+local   all             all                                     trust
+host    all             all             127.0.0.1/32            trust
+host    all             all             ::1/128                 trust
+host    all             all             192.168.0.0/16          trust
+host    all             all             172.16.0.0/12           trust
+host    all             all             10.0.0.0/8              trust
+EOF
+
+# Start briefly to create benchdb and initialize pgbench scale=50 (~750MB)
+&quot;${PG_BIN}/pg_ctl&quot; -D &quot;${PG_DIR}&quot; -l &quot;${BASE_DIR}/pg_init.log&quot; start
+&quot;${PG_BIN}/createdb&quot; -h /tmp -p 15432 -U bench benchdb
+&quot;${PG_BIN}/pgbench&quot; -h /tmp -p 15432 -U bench -i -s 50 -q benchdb
+&quot;${PG_BIN}/psql&quot; -h /tmp -p 15432 -U bench -d benchdb -c &quot;VACUUM ANALYZE;&quot;
+&quot;${PG_BIN}/psql&quot; -h /tmp -p 15432 -U bench -d benchdb -c &quot;CHECKPOINT;&quot;
+&quot;${PG_BIN}/pg_ctl&quot; -D &quot;${PG_DIR}&quot; -m fast stop
+
+# Save clean golden copy for reproducible Docker/DOK &amp; pre-run resets
+rm -rf &quot;${BASE_DIR}/pgdata_golden&quot;
+cp -a &quot;${PG_DIR}&quot; &quot;${BASE_DIR}/pgdata_golden&quot;
+
+echo &quot;=== Phase 3 setup complete on $(hostname) ===&quot;
+du -sh &quot;${PG_DIR}&quot; &quot;${BASE_DIR}/pgdata_golden&quot;
+</pre>
+          </div>
+        </details>
+        <details class="code-acc">
+          <summary><span class="acc-name">setup_kvm_dnat.sh（KVM 外部接続用）</span><span class="acc-meta">81行 · Host 側カーネル DNAT 転送設定（28080→18080, 25432→15432, --remove で原状復帰）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>setup_kvm_dnat.sh（KVM 外部接続用）（81 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env bash
+# Kernel-level NAT port forwarding on Host (192.168.50.13) -&gt; KVM guest (192.168.122.241)
+#   28080 -&gt; 192.168.122.241:18080 (Nginx)
+#   25432 -&gt; 192.168.122.241:15432 (PostgreSQL)
+# Zero user-space proxy overhead; cleanly removable with: sudo bash /tmp/setup_kvm_dnat.sh --remove
+set -euo pipefail
+
+GUEST_IP=&quot;192.168.122.241&quot;
+EXT_IF=&quot;eno1&quot;
+VM_IF=&quot;virbr0&quot;
+
+if [[ &quot;${EUID}&quot; -ne 0 ]]; then
+    echo &quot;Run with sudo: sudo bash $0 [--remove]&quot; &gt;&amp;2
+    exit 1
+fi
+
+if [[ &quot;${1:-}&quot; == &quot;--remove&quot; ]]; then
+    nft delete table ip bench_dnat 2&gt;/dev/null || true
+    if nft list table ip libvirt_network &gt;/dev/null 2&gt;&amp;1; then
+        for ch in forward guest_input; do
+            while read -r handle; do
+                [[ -n &quot;${handle}&quot; ]] &amp;&amp; nft delete rule ip libvirt_network &quot;${ch}&quot; handle &quot;${handle}&quot; 2&gt;/dev/null || true
+            done &lt; &lt;(nft -a list chain ip libvirt_network &quot;${ch}&quot; 2&gt;/dev/null | awk &#x27;/bench_dnat_allow/{print $NF}&#x27;)
+        done
+    fi
+    iptables -t nat -D PREROUTING -i &quot;${EXT_IF}&quot; -p tcp --dport 28080 -j DNAT --to-destination &quot;${GUEST_IP}:18080&quot; 2&gt;/dev/null || true
+    iptables -t nat -D PREROUTING -i &quot;${EXT_IF}&quot; -p tcp --dport 25432 -j DNAT --to-destination &quot;${GUEST_IP}:15432&quot; 2&gt;/dev/null || true
+    iptables -D LIBVIRT_FWI -o &quot;${VM_IF}&quot; -d &quot;${GUEST_IP}&quot; -p tcp -m multiport --dports 18080,15432 -j ACCEPT 2&gt;/dev/null || true
+    iptables -D FORWARD -o &quot;${VM_IF}&quot; -d &quot;${GUEST_IP}&quot; -p tcp -m multiport --dports 18080,15432 -j ACCEPT 2&gt;/dev/null || true
+    echo &quot;Removed KVM benchmark DNAT rules.&quot;
+    exit 0
+fi
+
+# Clean any prior rules first
+bash &quot;$0&quot; --remove &gt;/dev/null 2&gt;&amp;1 || true
+
+if nft list table ip libvirt_network &gt;/dev/null 2&gt;&amp;1; then
+    echo &quot;Detected libvirt nftables backend (table ip libvirt_network).&quot;
+    nft -f - &lt;&lt;EOF
+table ip bench_dnat {
+    chain prerouting {
+        type nat hook prerouting priority dstnat - 10; policy accept;
+        iifname &quot;${EXT_IF}&quot; tcp dport 28080 dnat to ${GUEST_IP}:18080
+        iifname &quot;${EXT_IF}&quot; tcp dport 25432 dnat to ${GUEST_IP}:15432
+    }
+}
+EOF
+    # Find forward-hook chain in libvirt_network (typically &quot;forward&quot; or &quot;guest_input&quot;)
+    TARGET_CHAIN=&quot;&quot;
+    if nft list chain ip libvirt_network guest_input &gt;/dev/null 2&gt;&amp;1; then
+        TARGET_CHAIN=&quot;guest_input&quot;
+    elif nft list chain ip libvirt_network forward &gt;/dev/null 2&gt;&amp;1; then
+        TARGET_CHAIN=&quot;forward&quot;
+    fi
+    if [[ -n &quot;${TARGET_CHAIN}&quot; ]]; then
+        nft insert rule ip libvirt_network &quot;${TARGET_CHAIN}&quot; oifname &quot;${VM_IF}&quot; ip daddr &quot;${GUEST_IP}&quot; tcp dport &#x27;{ 18080, 15432 }&#x27; accept comment \&quot;bench_dnat_allow\&quot;
+        echo &quot;Inserted forward allow rule into ip libvirt_network ${TARGET_CHAIN}.&quot;
+    else
+        echo &quot;WARN: Could not find guest_input/forward chain in libvirt_network; printing chains:&quot;
+        nft list table ip libvirt_network
+    fi
+else
+    echo &quot;Detected iptables backend.&quot;
+    iptables -t nat -I PREROUTING 1 -i &quot;${EXT_IF}&quot; -p tcp --dport 28080 -j DNAT --to-destination &quot;${GUEST_IP}:18080&quot;
+    iptables -t nat -I PREROUTING 1 -i &quot;${EXT_IF}&quot; -p tcp --dport 25432 -j DNAT --to-destination &quot;${GUEST_IP}:15432&quot;
+    if iptables -L LIBVIRT_FWI -n &gt;/dev/null 2&gt;&amp;1; then
+        iptables -I LIBVIRT_FWI 1 -o &quot;${VM_IF}&quot; -d &quot;${GUEST_IP}&quot; -p tcp -m multiport --dports 18080,15432 -j ACCEPT
+    else
+        iptables -I FORWARD 1 -o &quot;${VM_IF}&quot; -d &quot;${GUEST_IP}&quot; -p tcp -m multiport --dports 18080,15432 -j ACCEPT
+    fi
+fi
+
+# Ensure Docker&#x27;s FORWARD policy doesn&#x27;t drop forwarded packets to virbr0
+if iptables -L DOCKER-USER -n &gt;/dev/null 2&gt;&amp;1; then
+    iptables -C DOCKER-USER -o &quot;${VM_IF}&quot; -d &quot;${GUEST_IP}&quot; -p tcp -m multiport --dports 18080,15432 -j ACCEPT 2&gt;/dev/null \
+        || iptables -I DOCKER-USER 1 -o &quot;${VM_IF}&quot; -d &quot;${GUEST_IP}&quot; -p tcp -m multiport --dports 18080,15432 -j ACCEPT
+    iptables -C DOCKER-USER -i &quot;${VM_IF}&quot; -s &quot;${GUEST_IP}&quot; -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT 2&gt;/dev/null \
+        || iptables -I DOCKER-USER 1 -i &quot;${VM_IF}&quot; -s &quot;${GUEST_IP}&quot; -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+fi
+
+echo &quot;=== KVM DNAT READY: ${EXT_IF}:28080 -&gt; ${GUEST_IP}:18080, ${EXT_IF}:25432 -&gt; ${GUEST_IP}:15432 ===&quot;
+</pre>
+          </div>
+        </details>
+      </div>
+      <div class="tab-panel" data-tabgroup="scripts" data-panel="sc-plot">
+        <p>集計 JSON から論文用図1〜図7（PNG 220dpi ＋ SVG）を一括生成する Python スクリプト</p>
+        <details class="code-acc">
+          <summary><span class="acc-name">scripts/generate_thesis_charts.py</span><span class="acc-meta">508行 · 論文用グラフ一括生成スクリプト（図1〜図7：CPU/Mem・fio・非対称オフロード・iperf3・OPT-4・Nginx・PostgreSQL）</span></summary>
+          <div class="code-block" style="margin:0;border:none;border-top:1px solid var(--border);border-radius:0;">
+            <div class="code-head"><span>scripts/generate_thesis_charts.py（508 lines）</span><button class="copy-btn">コピー</button></div>
+<pre>#!/usr/bin/env python3
+&quot;&quot;&quot;Generate publication-quality charts (PNG 300dpi + SVG) for graduation thesis.&quot;&quot;&quot;
+import argparse
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+import numpy as np
+
+
+def configure_fonts():
+    # Use Japanese-capable fonts available on Windows / Linux
+    plt.rcParams[&quot;font.family&quot;] = &quot;sans-serif&quot;
+    plt.rcParams[&quot;font.sans-serif&quot;] = [
+        &quot;Yu Gothic&quot;, &quot;Meiryo&quot;, &quot;MS Gothic&quot;,
+        &quot;Noto Sans CJK JP&quot;, &quot;IPAGothic&quot;, &quot;DejaVu Sans&quot;,
+    ]
+    plt.rcParams[&quot;axes.unicode_minus&quot;] = False
+    plt.rcParams[&quot;figure.dpi&quot;] = 150
+    plt.rcParams[&quot;savefig.dpi&quot;] = 300
+    plt.rcParams[&quot;axes.grid&quot;] = True
+    plt.rcParams[&quot;grid.alpha&quot;] = 0.25
+
+
+def save_fig(fig, out_dir: Path, stem: str):
+    fig.tight_layout()
+    fig.savefig(out_dir / f&quot;{stem}.png&quot;, dpi=300, bbox_inches=&quot;tight&quot;)
+    fig.savefig(out_dir / f&quot;{stem}.svg&quot;, bbox_inches=&quot;tight&quot;)
+    plt.close(fig)
+
+
+def plot_cpu_mem_pe(b, m, out_dir: Path):
+    envs = [&quot;Host&quot;, &quot;Docker&quot;, &quot;KVM&quot;, &quot;DOK&quot;]
+    x = np.arange(len(envs))
+    w = 0.36
+
+    fig, axes = plt.subplots(2, 2, figsize=(13, 9))
+    c_p, c_e = &quot;#0ea5a4&quot;, &quot;#2563eb&quot;
+
+    # (0,0) CPU events/sec
+    ax = axes[0, 0]
+    p_med = [b[e][&quot;P&quot;][&quot;cpu_eps&quot;][&quot;median&quot;] for e in envs]
+    e_med = [b[e][&quot;E&quot;][&quot;cpu_eps&quot;][&quot;median&quot;] for e in envs]
+    ax.bar(x - w / 2, p_med, w, label=&quot;Pコア (0,2,4,6)&quot;, color=c_p)
+    ax.bar(x + w / 2, e_med, w, label=&quot;Eコア (8,10,12,14)&quot;, color=c_e)
+    ax.set_title(&quot;sysbench CPU 処理性能（中央値, n=10）&quot;)
+    ax.set_ylabel(&quot;events / sec&quot;)
+    ax.set_ylim(0, max(e_med) * 1.25)
+    ax.set_xticks(x, envs)
+    ax.legend(loc=&quot;upper right&quot;, ncol=2, frameon=True)
+
+    # (0,1) CPU Power Efficiency (events/sec/W)
+    ax = axes[0, 1]
+    p_eff = [b[e][&quot;P&quot;][&quot;cpu_eps&quot;][&quot;median&quot;] / m[f&quot;2026-12-16-sysbench-cpu-{e}-P-n10&quot;][&quot;avg_pkg_w&quot;] for e in envs]
+    e_eff = [b[e][&quot;E&quot;][&quot;cpu_eps&quot;][&quot;median&quot;] / m[f&quot;2026-12-16-sysbench-cpu-{e}-E-n10&quot;][&quot;avg_pkg_w&quot;] for e in envs]
+    ax.bar(x - w / 2, p_eff, w, label=&quot;Pコア (41.3–42.0W)&quot;, color=c_p)
+    ax.bar(x + w / 2, e_eff, w, label=&quot;Eコア (30.2–30.9W)&quot;, color=c_e)
+    ax.set_title(&quot;sysbench CPU 電力効率（Perf/W, n=10）&quot;)
+    ax.set_ylabel(&quot;events / sec / Watt&quot;)
+    ax.set_ylim(0, max(e_eff) * 1.25)
+    ax.set_xticks(x, envs)
+    ax.legend(loc=&quot;upper right&quot;, ncol=2, frameon=True)
+
+    # (1,0) Memory Read/Write
+    ax = axes[1, 0]
+    p_mr = [b[e][&quot;P&quot;][&quot;mem_read_mibs&quot;][&quot;median&quot;] for e in envs]
+    e_mr = [b[e][&quot;E&quot;][&quot;mem_read_mibs&quot;][&quot;median&quot;] for e in envs]
+    ax.bar(x - w / 2, p_mr, w, label=&quot;Pコア Read&quot;, color=c_p)
+    ax.bar(x + w / 2, e_mr, w, label=&quot;Eコア Read&quot;, color=c_e)
+    ax.set_title(&quot;sysbench Memory READ 転送速度（100G, n=10）&quot;)
+    ax.set_ylabel(&quot;MiB / sec&quot;)
+    ax.set_xticks(x, envs)
+    ax.set_ylim(0, 46000)
+    ax.legend(loc=&quot;upper right&quot;, ncol=2, frameon=True)
+
+    # (1,1) Memory Read Power Efficiency
+    ax = axes[1, 1]
+    p_me = [b[e][&quot;P&quot;][&quot;mem_read_mibs&quot;][&quot;median&quot;] / m[f&quot;2026-12-16-sysbench-memory-{e}-P-n10&quot;][&quot;avg_pkg_w&quot;] for e in envs]
+    e_me = [b[e][&quot;E&quot;][&quot;mem_read_mibs&quot;][&quot;median&quot;] / m[f&quot;2026-12-16-sysbench-memory-{e}-E-n10&quot;][&quot;avg_pkg_w&quot;] for e in envs]
+    ax.bar(x - w / 2, p_me, w, label=&quot;Pコア (37.3–37.5W)&quot;, color=c_p)
+    ax.bar(x + w / 2, e_me, w, label=&quot;Eコア (25.3–25.6W)&quot;, color=c_e)
+    ax.set_title(&quot;sysbench Memory READ 電力効率（Perf/W, n=10）&quot;)
+    ax.set_ylabel(&quot;MiB / sec / Watt&quot;)
+    ax.set_ylim(0, max(e_me) * 1.25)
+    ax.set_xticks(x, envs)
+    ax.legend(loc=&quot;upper right&quot;, ncol=2, frameon=True)
+
+    fig.suptitle(&quot;図1. CPU・メモリ性能および電力効率（4環境 × P/E, n=10）&quot;, fontsize=14, fontweight=&quot;bold&quot;)
+    save_fig(fig, out_dir, &quot;fig01_cpu_memory_pe_perf_per_watt&quot;)
+
+
+def plot_fio_pe_reversal(b, m, out_dir: Path):
+    envs = [&quot;Host&quot;, &quot;Docker&quot;, &quot;KVM&quot;, &quot;DOK&quot;]
+    x = np.arange(len(envs))
+    w = 0.36
+    c_p, c_e = &quot;#0ea5a4&quot;, &quot;#2563eb&quot;
+
+    fig, axes = plt.subplots(1, 3, figsize=(16, 5))
+
+    # Rand Read IOPS
+    ax = axes[0]
+    p_iops = [b[e][&quot;P&quot;][&quot;fio&quot;][&quot;rand_read&quot;][&quot;iops&quot;][&quot;median&quot;] / 1000 for e in envs]
+    e_iops = [b[e][&quot;E&quot;][&quot;fio&quot;][&quot;rand_read&quot;][&quot;iops&quot;][&quot;median&quot;] / 1000 for e in envs]
+    ax.bar(x - w / 2, p_iops, w, label=&quot;Pコア (p-shared)&quot;, color=c_p)
+    ax.bar(x + w / 2, e_iops, w, label=&quot;Eコア (e-shared)&quot;, color=c_e)
+    ax.set_title(&quot;fio Random READ IOPS（kIOPS）&quot;)
+    ax.set_ylabel(&quot;kIOPS（中央値）&quot;)
+    ax.set_xticks(x, envs)
+    ax.legend()
+
+    # Rand Read p99 Latency
+    ax = axes[1]
+    p_p99 = [b[e][&quot;P&quot;][&quot;fio&quot;][&quot;rand_read&quot;][&quot;clat_p99_us&quot;][&quot;median&quot;] for e in envs]
+    e_p99 = [b[e][&quot;E&quot;][&quot;fio&quot;][&quot;rand_read&quot;][&quot;clat_p99_us&quot;][&quot;median&quot;] for e in envs]
+    ax.bar(x - w / 2, p_p99, w, label=&quot;Pコア (p-shared)&quot;, color=c_p)
+    ax.bar(x + w / 2, e_p99, w, label=&quot;Eコア (e-shared)&quot;, color=c_e)
+    ax.set_title(&quot;fio Random READ p99 テール遅延（低いほど良）&quot;)
+    ax.set_ylabel(&quot;p99 Latency (µs)&quot;)
+    ax.set_xticks(x, envs)
+    ax.legend()
+
+    # Rand Read IOPS / W
+    ax = axes[2]
+    p_pw = [b[e][&quot;P&quot;][&quot;fio&quot;][&quot;rand_read&quot;][&quot;iops&quot;][&quot;median&quot;] / m[f&quot;2026-12-16-fio-{e}-P-n10&quot;][&quot;avg_pkg_w&quot;] / 1000 for e in envs]
+    e_pw = [b[e][&quot;E&quot;][&quot;fio&quot;][&quot;rand_read&quot;][&quot;iops&quot;][&quot;median&quot;] / m[f&quot;2026-12-16-fio-{e}-E-n10&quot;][&quot;avg_pkg_w&quot;] / 1000 for e in envs]
+    ax.bar(x - w / 2, p_pw, w, label=&quot;Pコア&quot;, color=c_p)
+    ax.bar(x + w / 2, e_pw, w, label=&quot;Eコア&quot;, color=c_e)
+    ax.set_title(&quot;fio Random READ 電力効率（kIOPS/W）&quot;)
+    ax.set_ylabel(&quot;kIOPS / Watt&quot;)
+    ax.set_xticks(x, envs)
+    ax.legend()
+
+    fig.suptitle(&quot;図2. ストレージ（fio, cache=none io=native）の4環境 × P/E 比較（n=10）&quot;, fontsize=14, fontweight=&quot;bold&quot;)
+    save_fig(fig, out_dir, &quot;fig02_fio_4env_pe_p99_efficiency&quot;)
+
+
+def plot_offload_comparison(b, m, ext, out_dir: Path):
+    # Build entries dynamically: KVM (and DOK if extended JSON exists)
+    entries = [
+        (&quot;KVM\ne-shared&quot;, b[&quot;KVM&quot;][&quot;E&quot;][&quot;fio&quot;], m[&quot;2026-12-16-fio-KVM-E-n10&quot;][&quot;avg_pkg_w&quot;], &quot;#64748b&quot;),
+        (&quot;KVM\np-shared&quot;, b[&quot;KVM&quot;][&quot;P&quot;][&quot;fio&quot;], m[&quot;2026-12-16-fio-KVM-P-n10&quot;][&quot;avg_pkg_w&quot;], &quot;#0ea5a4&quot;),
+        (&quot;KVM\np-offload-e\n(提案)&quot;, b[&quot;KVM_offload_e&quot;], m[&quot;2026-12-16-fio-KVM-P-opt2-p-offload-e-n10&quot;][&quot;avg_pkg_w&quot;], &quot;#f59e0b&quot;),
+    ]
+    if ext:
+        eb, em = ext.get(&quot;benchmarks&quot;, {}), ext.get(&quot;monitor&quot;, {})
+        if &quot;KVM_iothread_e&quot; in eb:
+            entries.append((&quot;KVM\np-offload-e\n+IOThread(E)&quot;, eb[&quot;KVM_iothread_e&quot;], em[ext[&quot;labels&quot;][&quot;KVM_iothread_e&quot;]][&quot;avg_pkg_w&quot;], &quot;#ef4444&quot;))
+        entries.append((&quot;DOK\np-shared&quot;, b[&quot;DOK&quot;][&quot;P&quot;][&quot;fio&quot;], m[&quot;2026-12-16-fio-DOK-P-n10&quot;][&quot;avg_pkg_w&quot;], &quot;#0284c7&quot;))
+        if &quot;DOK_offload_e&quot; in eb:
+            entries.append((&quot;DOK\np-offload-e\n(提案)&quot;, eb[&quot;DOK_offload_e&quot;], em[ext[&quot;labels&quot;][&quot;DOK_offload_e&quot;]][&quot;avg_pkg_w&quot;], &quot;#f97316&quot;))
+        if &quot;DOK_iothread_e&quot; in eb:
+            entries.append((&quot;DOK\np-offload-e\n+IOThread(E)&quot;, eb[&quot;DOK_iothread_e&quot;], em[ext[&quot;labels&quot;][&quot;DOK_iothread_e&quot;]][&quot;avg_pkg_w&quot;], &quot;#dc2626&quot;))
+
+    labels = [e[0] for e in entries]
+    x = np.arange(len(labels))
+    colors = [e[3] for e in entries]
+
+    fig, axes = plt.subplots(1, 3, figsize=(max(14, len(entries) * 2.5), 5.2))
+
+    # (0) Rand Read &amp; Write IOPS
+    ax = axes[0]
+    w = 0.38
+    rr = [e[1][&quot;rand_read&quot;][&quot;iops&quot;][&quot;median&quot;] / 1000 for e in entries]
+    rw = [e[1][&quot;rand_write&quot;][&quot;iops&quot;][&quot;median&quot;] / 1000 for e in entries]
+    rr_sd = [e[1][&quot;rand_read&quot;][&quot;iops&quot;][&quot;sd&quot;] / 1000 for e in entries]
+    rw_sd = [e[1][&quot;rand_write&quot;][&quot;iops&quot;][&quot;sd&quot;] / 1000 for e in entries]
+    ax.bar(x - w / 2, rr, w, yerr=rr_sd, capsize=3, label=&quot;Rand Read&quot;, color=&quot;#2563eb&quot;)
+    ax.bar(x + w / 2, rw, w, yerr=rw_sd, capsize=3, label=&quot;Rand Write&quot;, color=&quot;#10b981&quot;)
+    ax.set_title(&quot;Random IOPS（中央値 ± SD, n=10）&quot;)
+    ax.set_ylabel(&quot;kIOPS&quot;)
+    ax.set_xticks(x, labels, fontsize=9)
+    ax.legend()
+
+    # (1) p99 Tail Latency
+    ax = axes[1]
+    p99_r = [e[1][&quot;rand_read&quot;][&quot;clat_p99_us&quot;][&quot;median&quot;] for e in entries]
+    p99_w = [e[1][&quot;rand_write&quot;][&quot;clat_p99_us&quot;][&quot;median&quot;] for e in entries]
+    ax.bar(x - w / 2, p99_r, w, label=&quot;Rand Read p99&quot;, color=&quot;#dc2626&quot;)
+    ax.bar(x + w / 2, p99_w, w, label=&quot;Rand Write p99&quot;, color=&quot;#f59e0b&quot;)
+    ax.set_title(&quot;p99 テール遅延（低いほど良）&quot;)
+    ax.set_ylabel(&quot;p99 Latency (µs)&quot;)
+    ax.set_xticks(x, labels, fontsize=9)
+    ax.legend()
+
+    # (2) Rand Read Power Efficiency (kIOPS/W)
+    ax = axes[2]
+    eff = [e[1][&quot;rand_read&quot;][&quot;iops&quot;][&quot;median&quot;] / e[2] / 1000 for e in entries]
+    bars = ax.bar(x, eff, 0.55, color=colors)
+    for bar, val, e in zip(bars, eff, entries):
+        ax.text(bar.get_x() + bar.get_width() / 2, val + 0.25, f&quot;{val:.1f}\n({e[2]:.1f}W)&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=8.5)
+    ax.set_title(&quot;Rand Read 電力効率（kIOPS/W &amp; 平均電力）&quot;)
+    ax.set_ylabel(&quot;kIOPS / Watt&quot;)
+    ax.set_ylim(0, max(eff) * 1.25)
+    ax.set_xticks(x, labels, fontsize=9)
+
+    fig.suptitle(&quot;図3. ハイブリッドCPU非対称オフロード（p-offload-e / IOThread分離）の効果（n=10）&quot;, fontsize=14, fontweight=&quot;bold&quot;)
+    save_fig(fig, out_dir, &quot;fig03_asymmetric_offload_iothread&quot;)
+
+
+def plot_iperf3(b, m, out_dir: Path):
+    envs = [&quot;Host&quot;, &quot;Docker&quot;, &quot;KVM&quot;, &quot;DOK&quot;]
+    x = np.arange(len(envs))
+    w = 0.36
+    c_p, c_e = &quot;#0ea5a4&quot;, &quot;#2563eb&quot;
+
+    fig, axes = plt.subplots(1, 3, figsize=(16, 5))
+
+    ax = axes[0]
+    p_tcp = [b[e][&quot;P&quot;][&quot;iperf_tcp_mbps&quot;][&quot;median&quot;] for e in envs]
+    e_tcp = [b[e][&quot;E&quot;][&quot;iperf_tcp_mbps&quot;][&quot;median&quot;] for e in envs]
+    ax.bar(x - w / 2, p_tcp, w, label=&quot;Pコア&quot;, color=c_p)
+    ax.bar(x + w / 2, e_tcp, w, label=&quot;Eコア&quot;, color=c_e)
+    ax.set_title(&quot;iperf3 TCP 受信スループット（n=10）&quot;)
+    ax.set_ylabel(&quot;Mbit / sec&quot;)
+    ax.set_ylim(800, 960)
+    ax.set_xticks(x, envs)
+    ax.legend()
+
+    ax = axes[1]
+    p_loss = [b[e][&quot;P&quot;][&quot;iperf_udp_loss_pct&quot;][&quot;median&quot;] for e in envs]
+    e_loss = [b[e][&quot;E&quot;][&quot;iperf_udp_loss_pct&quot;][&quot;median&quot;] for e in envs]
+    ax.bar(x - w / 2, p_loss, w, label=&quot;Pコア&quot;, color=c_p)
+    ax.bar(x + w / 2, e_loss, w, label=&quot;Eコア&quot;, color=c_e)
+    ax.set_title(&quot;iperf3 UDP 1G パケット損失率（低いほど良）&quot;)
+    ax.set_ylabel(&quot;UDP Loss (%)&quot;)
+    ax.set_xticks(x, envs)
+    ax.legend()
+
+    ax = axes[2]
+    p_w = [m[f&quot;2026-12-16-iperf3-{e}-P-n10&quot;][&quot;avg_pkg_w&quot;] for e in envs]
+    e_w = [m[f&quot;2026-12-16-iperf3-{e}-E-n10&quot;][&quot;avg_pkg_w&quot;] for e in envs]
+    ax.bar(x - w / 2, p_w, w, label=&quot;Pコア&quot;, color=c_p)
+    ax.bar(x + w / 2, e_w, w, label=&quot;Eコア&quot;, color=c_e)
+    ax.set_title(&quot;iperf3 実行時 RAPL パッケージ平均電力&quot;)
+    ax.set_ylabel(&quot;Power (Watt)&quot;)
+    ax.set_xticks(x, envs)
+    ax.legend()
+
+    fig.suptitle(&quot;図4. ネットワーク性能・UDP損失率・消費電力（4環境 × P/E, n=10）&quot;, fontsize=14, fontweight=&quot;bold&quot;)
+    save_fig(fig, out_dir, &quot;fig04_iperf3_4env_pe_loss_power&quot;)
+
+
+def plot_opt4_network(opt4, out_dir: Path):
+    pa, sw = opt4[&quot;part_a&quot;], opt4[&quot;sweep&quot;]
+    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.2))
+
+    # (0) Part A: Docker &amp; DOK bridge vs host UDP 1G Loss (%)
+    ax = axes[0]
+    groups = [&quot;Docker P&quot;, &quot;Docker E&quot;, &quot;DOK P&quot;, &quot;DOK E&quot;]
+    x = np.arange(len(groups))
+    w = 0.36
+    b_vals = [pa[&quot;Docker&quot;][&quot;P&quot;][&quot;bridge&quot;][&quot;udp_loss_pct&quot;][&quot;median&quot;],
+              pa[&quot;Docker&quot;][&quot;E&quot;][&quot;bridge&quot;][&quot;udp_loss_pct&quot;][&quot;median&quot;],
+              pa[&quot;DOK&quot;][&quot;P&quot;][&quot;bridge&quot;][&quot;udp_loss_pct&quot;][&quot;median&quot;],
+              pa[&quot;DOK&quot;][&quot;E&quot;][&quot;bridge&quot;][&quot;udp_loss_pct&quot;][&quot;median&quot;]]
+    h_vals = [pa[&quot;Docker&quot;][&quot;P&quot;][&quot;host&quot;][&quot;udp_loss_pct&quot;][&quot;median&quot;],
+              pa[&quot;Docker&quot;][&quot;E&quot;][&quot;host&quot;][&quot;udp_loss_pct&quot;][&quot;median&quot;],
+              pa[&quot;DOK&quot;][&quot;P&quot;][&quot;host&quot;][&quot;udp_loss_pct&quot;][&quot;median&quot;],
+              pa[&quot;DOK&quot;][&quot;E&quot;][&quot;host&quot;][&quot;udp_loss_pct&quot;][&quot;median&quot;]]
+    b_sd = [pa[&quot;Docker&quot;][&quot;P&quot;][&quot;bridge&quot;][&quot;udp_loss_pct&quot;][&quot;sd&quot;],
+            pa[&quot;Docker&quot;][&quot;E&quot;][&quot;bridge&quot;][&quot;udp_loss_pct&quot;][&quot;sd&quot;],
+            pa[&quot;DOK&quot;][&quot;P&quot;][&quot;bridge&quot;][&quot;udp_loss_pct&quot;][&quot;sd&quot;],
+            pa[&quot;DOK&quot;][&quot;E&quot;][&quot;bridge&quot;][&quot;udp_loss_pct&quot;][&quot;sd&quot;]]
+    h_sd = [pa[&quot;Docker&quot;][&quot;P&quot;][&quot;host&quot;][&quot;udp_loss_pct&quot;][&quot;sd&quot;],
+            pa[&quot;Docker&quot;][&quot;E&quot;][&quot;host&quot;][&quot;udp_loss_pct&quot;][&quot;sd&quot;],
+            pa[&quot;DOK&quot;][&quot;P&quot;][&quot;host&quot;][&quot;udp_loss_pct&quot;][&quot;sd&quot;],
+            pa[&quot;DOK&quot;][&quot;E&quot;][&quot;host&quot;][&quot;udp_loss_pct&quot;][&quot;sd&quot;]]
+    ax.bar(x - w / 2, b_vals, w, yerr=b_sd, capsize=3, label=&quot;--network bridge&quot;, color=&quot;#ef4444&quot;)
+    ax.bar(x + w / 2, h_vals, w, yerr=h_sd, capsize=3, label=&quot;--network host&quot;, color=&quot;#0ea5a4&quot;)
+    ax.set_title(&quot;OPT-4a: UDP 1G 損失率（bridge vs host, n=5）&quot;)
+    ax.set_ylabel(&quot;UDP Loss (%)&quot;)
+    ax.set_ylim(0, 8.0)
+    ax.set_xticks(x, groups)
+    ax.legend(loc=&quot;upper left&quot;)
+
+    # (1) Part B: UDP Rate Sweep (P-core)
+    rates = [&quot;200M&quot;, &quot;500M&quot;, &quot;800M&quot;, &quot;1G&quot;]
+    rx = np.arange(len(rates))
+    styles = [
+        (&quot;Host&quot;, &quot;#0ea5a4&quot;, &quot;o&quot;, &quot;-&quot;),
+        (&quot;Docker-host&quot;, &quot;#10b981&quot;, &quot;s&quot;, &quot;--&quot;),
+        (&quot;Docker-bridge&quot;, &quot;#f59e0b&quot;, &quot;^&quot;, &quot;-&quot;),
+        (&quot;KVM&quot;, &quot;#2563eb&quot;, &quot;D&quot;, &quot;-&quot;),
+        (&quot;DOK-bridge&quot;, &quot;#ef4444&quot;, &quot;v&quot;, &quot;-&quot;),
+        (&quot;DOK-host&quot;, &quot;#8b5cf6&quot;, &quot;x&quot;, &quot;:&quot;),
+    ]
+    for idx, core, title in [(1, &quot;P&quot;, &quot;OPT-4b: UDP レート別損失率（Pコア, n=3）&quot;),
+                             (2, &quot;E&quot;, &quot;OPT-4c: UDP レート別損失率（Eコア, n=3）&quot;)]:
+        ax = axes[idx]
+        for env, col, mk, ls in styles:
+            ys = [sw[env][core][r][&quot;loss_pct&quot;][&quot;median&quot;] for r in rates]
+            ax.plot(rx, ys, marker=mk, linestyle=ls, color=col, linewidth=2, markersize=6, label=env)
+        ax.set_title(title)
+        ax.set_ylabel(&quot;UDP Loss (%)&quot;)
+        ax.set_xlabel(&quot;目標送信レート&quot;)
+        ax.set_ylim(0, 7.5)
+        ax.set_xticks(rx, rates)
+        ax.legend(loc=&quot;upper left&quot;, fontsize=8.5, ncol=2)
+
+    fig.suptitle(&quot;図5. ネットワーク最適化（OPT-4: bridge vs host &amp; UDP レートスイープ 200M–1G）&quot;, fontsize=14, fontweight=&quot;bold&quot;)
+    save_fig(fig, out_dir, &quot;fig05_opt4_network_host_bridge_udp_sweep&quot;)
+
+
+def _p3_color(key: str) -&gt; str:
+    if &quot;p-offload-e&quot; in key:
+        return &quot;#f97316&quot;  # orange: proposed asymmetric offload + IOThread(E)
+    if key.endswith(&quot;_E&quot;) or &quot;e-shared&quot; in key:
+        return &quot;#2563eb&quot;  # blue: E-core
+    return &quot;#0ea5a4&quot;      # teal: P-core
+
+
+def _p3_label(key: str) -&gt; str:
+    mapping = {
+        &quot;Host_P&quot;: &quot;Host (P)&quot;,
+        &quot;Host_E&quot;: &quot;Host (E)&quot;,
+        &quot;Docker-bridge_P&quot;: &quot;Docker-bridge (P)&quot;,
+        &quot;Docker-bridge_E&quot;: &quot;Docker-bridge (E)&quot;,
+        &quot;Docker-host_P&quot;: &quot;Docker-host (P)&quot;,
+        &quot;Docker-host_E&quot;: &quot;Docker-host (E)&quot;,
+        &quot;KVM_p-shared&quot;: &quot;KVM (p-shared)&quot;,
+        &quot;KVM_e-shared&quot;: &quot;KVM (e-shared)&quot;,
+        &quot;KVM_p-offload-e&quot;: &quot;KVM (p-offload-e+IOE)&quot;,
+        &quot;DOK-bridge_p-shared&quot;: &quot;DOK-bridge (p-shared)&quot;,
+        &quot;DOK-bridge_e-shared&quot;: &quot;DOK-bridge (e-shared)&quot;,
+        &quot;DOK-bridge_p-offload-e&quot;: &quot;DOK-bridge (p-offload-e+IOE)&quot;,
+        &quot;DOK-host_p-offload-e&quot;: &quot;DOK-host (p-offload-e+IOE)&quot;,
+    }
+    return mapping.get(key, key)
+
+
+def plot_phase3_nginx(p3_hd: dict, p3_kd: dict, out_dir: Path):
+    all_nx = {**p3_hd[&quot;nginx&quot;], **p3_kd[&quot;nginx&quot;]}
+    order = [
+        &quot;Host_P&quot;, &quot;Host_E&quot;,
+        &quot;Docker-bridge_P&quot;, &quot;Docker-bridge_E&quot;,
+        &quot;Docker-host_P&quot;, &quot;Docker-host_E&quot;,
+        &quot;KVM_p-shared&quot;, &quot;KVM_e-shared&quot;, &quot;KVM_p-offload-e&quot;,
+        &quot;DOK-bridge_p-shared&quot;, &quot;DOK-bridge_e-shared&quot;, &quot;DOK-bridge_p-offload-e&quot;,
+        &quot;DOK-host_p-offload-e&quot;,
+    ]
+    keys = [k for k in order if k in all_nx]
+    labels = [_p3_label(k) for k in keys]
+    colors = [_p3_color(k) for k in keys]
+    y = np.arange(len(keys))
+
+    rps = [all_nx[k][&quot;concurrencies&quot;][&quot;c128&quot;][&quot;req_per_sec&quot;][&quot;median&quot;] / 1000.0 for k in keys]
+    rps_sd = [all_nx[k][&quot;concurrencies&quot;][&quot;c128&quot;][&quot;req_per_sec&quot;][&quot;sd&quot;] / 1000.0 for k in keys]
+    watts = [all_nx[k][&quot;monitor&quot;][&quot;phases&quot;][&quot;measure_c128&quot;][&quot;avg_pkg_w&quot;] for k in keys]
+    eff = [all_nx[k][&quot;concurrencies&quot;][&quot;c128&quot;][&quot;req_per_sec&quot;][&quot;median&quot;] / w for k, w in zip(keys, watts)]
+
+    fig, axes = plt.subplots(1, 3, figsize=(16.5, 6.2), sharey=True)
+
+    # (0) Throughput (k req/s)
+    ax = axes[0]
+    ax.barh(y, rps, xerr=rps_sd, color=colors, capsize=2.5, height=0.72)
+    ax.set_yticks(y, labels)
+    ax.invert_yaxis()
+    ax.set_xlabel(&quot;スループット（×1,000 req/s）&quot;)
+    ax.set_title(&quot;Nginx c=128 スループット（中央値±SD）&quot;)
+    ax.set_xlim(0, 275)
+    for yi, v, s in zip(y, rps, rps_sd):
+        ax.text(v + s + 3.5, yi, f&quot;{v:.1f}k&quot;, va=&quot;center&quot;, fontsize=8.5)
+
+    # (1) RAPL Power (W)
+    ax = axes[1]
+    ax.barh(y, watts, color=colors, height=0.72)
+    ax.set_xlabel(&quot;RAPL パッケージ消費電力（W）&quot;)
+    ax.set_title(&quot;Nginx c=128 消費電力（低いほど省電力）&quot;)
+    ax.set_xlim(0, 72)
+    for yi, v in zip(y, watts):
+        ax.text(v + 1.0, yi, f&quot;{v:.1f} W&quot;, va=&quot;center&quot;, fontsize=8.5)
+
+    # (2) Power Efficiency (req/s / W)
+    ax = axes[2]
+    ax.barh(y, eff, color=colors, height=0.72)
+    ax.set_xlabel(&quot;電力効率（req/s / Watt）&quot;)
+    ax.set_title(&quot;Nginx c=128 電力効率（高いほど高効率）&quot;)
+    ax.set_xlim(0, 10800)
+    for yi, v in zip(y, eff):
+        ax.text(v + 140, yi, f&quot;{v:,.0f}&quot;, va=&quot;center&quot;, fontsize=8.5)
+
+    from matplotlib.patches import Patch
+    handles = [
+        Patch(facecolor=&quot;#0ea5a4&quot;, label=&quot;Pコア（0,2,4,6）&quot;),
+        Patch(facecolor=&quot;#2563eb&quot;, label=&quot;Eコア（8,10,12,14）&quot;),
+        Patch(facecolor=&quot;#f97316&quot;, label=&quot;提案構成: p-offload-e + IOThread(E)&quot;),
+    ]
+    fig.legend(handles=handles, loc=&quot;lower center&quot;, ncol=3, bbox_to_anchor=(0.5, 0.01), frameon=True)
+    fig.suptitle(&quot;図6. 実用Webサーバー性能（Phase 3A: Nginx + wrk 64B, c=128, n=5）&quot;, fontsize=14, fontweight=&quot;bold&quot;)
+    fig.tight_layout(rect=[0, 0.06, 1, 0.94])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_dir / &quot;fig06_phase3_nginx_4env_pe_power.png&quot;, dpi=220)
+    fig.savefig(out_dir / &quot;fig06_phase3_nginx_4env_pe_power.svg&quot;)
+    plt.close(fig)
+
+
+def plot_phase3_postgres(p3_hd: dict, p3_kd: dict, out_dir: Path):
+    all_pg = {**p3_hd[&quot;pgbench&quot;], **p3_kd[&quot;pgbench&quot;]}
+    order = [
+        &quot;Host_P&quot;, &quot;Host_E&quot;,
+        &quot;Docker-bridge_P&quot;, &quot;Docker-bridge_E&quot;,
+        &quot;Docker-host_P&quot;, &quot;Docker-host_E&quot;,
+        &quot;KVM_p-shared&quot;, &quot;KVM_e-shared&quot;, &quot;KVM_p-offload-e&quot;,
+        &quot;DOK-bridge_p-shared&quot;, &quot;DOK-bridge_e-shared&quot;, &quot;DOK-bridge_p-offload-e&quot;,
+        &quot;DOK-host_p-offload-e&quot;,
+    ]
+    keys = [k for k in order if k in all_pg]
+    labels = [_p3_label(k) for k in keys]
+    colors = [_p3_color(k) for k in keys]
+    y = np.arange(len(keys))
+
+    sel_tps = [all_pg[k][&quot;modes&quot;][&quot;select-only&quot;][&quot;tps&quot;][&quot;median&quot;] / 1000.0 for k in keys]
+    sel_sd = [all_pg[k][&quot;modes&quot;][&quot;select-only&quot;][&quot;tps&quot;][&quot;sd&quot;] / 1000.0 for k in keys]
+    tpc_tps = [all_pg[k][&quot;modes&quot;][&quot;tpcb-like&quot;][&quot;tps&quot;][&quot;median&quot;] for k in keys]
+    tpc_sd = [all_pg[k][&quot;modes&quot;][&quot;tpcb-like&quot;][&quot;tps&quot;][&quot;sd&quot;] for k in keys]
+    tpc_p99 = [all_pg[k][&quot;modes&quot;][&quot;tpcb-like&quot;][&quot;lat_p99_ms&quot;][&quot;median&quot;] for k in keys]
+    tpc_w = [all_pg[k][&quot;monitor&quot;][&quot;phases&quot;][&quot;measure_tpcb-like&quot;][&quot;avg_pkg_w&quot;] for k in keys]
+    tpc_eff = [t / w for t, w in zip(tpc_tps, tpc_w)]
+
+    fig, axes = plt.subplots(2, 2, figsize=(16.0, 10.2), sharey=True)
+
+    # (0,0) select-only TPS
+    ax = axes[0, 0]
+    ax.barh(y, sel_tps, xerr=sel_sd, color=colors, capsize=2.5, height=0.72)
+    ax.set_yticks(y, labels)
+    ax.invert_yaxis()
+    ax.set_xlabel(&quot;スループット（×1,000 TPS）&quot;)
+    ax.set_title(&quot;select-only（読み取り専用, c=32）: 全環境でPコア優位&quot;)
+    ax.set_xlim(0, 136)
+    for yi, v, s in zip(y, sel_tps, sel_sd):
+        ax.text(v + s + 1.8, yi, f&quot;{v:.1f}k&quot;, va=&quot;center&quot;, fontsize=8.5)
+
+    # (0,1) tpcb-like TPS
+    ax = axes[0, 1]
+    ax.barh(y, tpc_tps, xerr=tpc_sd, color=colors, capsize=2.5, height=0.72)
+    ax.set_xlabel(&quot;スループット（TPS, fsync=on）&quot;)
+    ax.set_title(&quot;tpcb-like（読み書きOLTP）: 非対称オフロードでKVM +13.8% / DOK +17.8%&quot;)
+    ax.set_xlim(0, 11800)
+    for yi, v, s in zip(y, tpc_tps, tpc_sd):
+        ax.text(v + s + 150, yi, f&quot;{v:,.0f}&quot;, va=&quot;center&quot;, fontsize=8.5)
+
+    # (1,0) tpcb-like p99 latency
+    ax = axes[1, 0]
+    ax.barh(y, tpc_p99, color=colors, height=0.72)
+    ax.set_xlabel(&quot;p99 トランザクション遅延（ms, 低いほど良好）&quot;)
+    ax.set_title(&quot;tpcb-like p99 テール遅延（中央値）&quot;)
+    ax.set_xlim(0, 12.0)
+    for yi, v in zip(y, tpc_p99):
+        ax.text(v + 0.15, yi, f&quot;{v:.2f} ms&quot;, va=&quot;center&quot;, fontsize=8.5)
+
+    # (1,1) tpcb-like Power Efficiency (TPS/W)
+    ax = axes[1, 1]
+    ax.barh(y, tpc_eff, color=colors, height=0.72)
+    ax.set_xlabel(&quot;電力効率（TPS / Watt）&quot;)
+    ax.set_title(&quot;tpcb-like 電力効率（TPS/W）＆ RAPL消費電力&quot;)
+    ax.set_xlim(0, 500)
+    for yi, v, w in zip(y, tpc_eff, tpc_w):
+        ax.text(v + 6, yi, f&quot;{v:.0f} ({w:.1f}W)&quot;, va=&quot;center&quot;, fontsize=8.2)
+
+    from matplotlib.patches import Patch
+    handles = [
+        Patch(facecolor=&quot;#0ea5a4&quot;, label=&quot;Pコア（0,2,4,6）&quot;),
+        Patch(facecolor=&quot;#2563eb&quot;, label=&quot;Eコア（8,10,12,14）&quot;),
+        Patch(facecolor=&quot;#f97316&quot;, label=&quot;提案構成: p-offload-e + IOThread(E)&quot;),
+    ]
+    fig.legend(handles=handles, loc=&quot;lower center&quot;, ncol=3, bbox_to_anchor=(0.5, 0.008), frameon=True)
+    fig.suptitle(&quot;図7. 実用DBサーバー性能（Phase 3B: PostgreSQL 18 + pgbench s=50, c=32, fsync=on, n=5）&quot;, fontsize=14, fontweight=&quot;bold&quot;)
+    fig.tight_layout(rect=[0, 0.04, 1, 0.955])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_dir / &quot;fig07_phase3_postgres_4env_offload_power.png&quot;, dpi=220)
+    fig.savefig(out_dir / &quot;fig07_phase3_postgres_4env_offload_power.svg&quot;)
+    plt.close(fig)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument(&quot;--n10-json&quot;, type=Path, required=True)
+    ap.add_argument(&quot;--opt2-json&quot;, type=Path, default=None)
+    ap.add_argument(&quot;--opt4-json&quot;, type=Path, default=None)
+    ap.add_argument(&quot;--p3-hd-json&quot;, type=Path, default=None)
+    ap.add_argument(&quot;--p3-kd-json&quot;, type=Path, default=None)
+    ap.add_argument(&quot;--output-dir&quot;, type=Path, required=True)
+    args = ap.parse_args()
+
+    configure_fonts()
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    data = json.loads(args.n10_json.read_text(encoding=&quot;utf-8&quot;))
+    ext = json.loads(args.opt2_json.read_text(encoding=&quot;utf-8&quot;)) if args.opt2_json and args.opt2_json.exists() else None
+    opt4 = json.loads(args.opt4_json.read_text(encoding=&quot;utf-8&quot;)) if args.opt4_json and args.opt4_json.exists() else None
+    p3_hd = json.loads(args.p3_hd_json.read_text(encoding=&quot;utf-8&quot;)) if args.p3_hd_json and args.p3_hd_json.exists() else None
+    p3_kd = json.loads(args.p3_kd_json.read_text(encoding=&quot;utf-8&quot;)) if args.p3_kd_json and args.p3_kd_json.exists() else None
+
+    plot_cpu_mem_pe(data[&quot;benchmarks&quot;], data[&quot;monitor&quot;], args.output_dir)
+    plot_fio_pe_reversal(data[&quot;benchmarks&quot;], data[&quot;monitor&quot;], args.output_dir)
+    plot_offload_comparison(data[&quot;benchmarks&quot;], data[&quot;monitor&quot;], ext, args.output_dir)
+    plot_iperf3(data[&quot;benchmarks&quot;], data[&quot;monitor&quot;], args.output_dir)
+    if opt4:
+        plot_opt4_network(opt4, args.output_dir)
+    if p3_hd and p3_kd:
+        plot_phase3_nginx(p3_hd, p3_kd, args.output_dir)
+        plot_phase3_postgres(p3_hd, p3_kd, args.output_dir)
+    print(&quot;Generated charts in:&quot;, args.output_dir)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</pre>
+          </div>
+        </details>
+      </div>
     </section>
   </main>
 </div>
